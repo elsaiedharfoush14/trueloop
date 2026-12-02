@@ -114,7 +114,7 @@
 <script src="../assets/tl-core.js"></script>
 <script>
 (function(){
-var VER='2026.11.19.4',URL_APP='https://elsaiedharfoush14.github.io/trueloop/app/';
+var VER='2026.12.02.1',URL_APP='https://elsaiedharfoush14.github.io/trueloop/app/';
 var IC={
  cuag:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 4c0 0-8 9-8 15a8 8 0 0 0 16 0c0-6-8-15-8-15z"/><circle cx="13" cy="19" r="2" fill="currentColor"/><circle cx="19" cy="21" r="1.6" fill="currentColor"/></svg>',
  booster:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="18" r="8"/><path d="M13 18l5-4M21 18h8M13 10V4h12"/><path d="M9 28h8"/></svg>',
@@ -130,6 +130,7 @@ var IC={
  cards:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="6" width="6" height="20" rx="1"/><rect x="13" y="6" width="6" height="20" rx="1"/><rect x="22" y="6" width="6" height="20" rx="1"/><path d="M7 10v2M16 10v2M25 10v2"/></svg>',
  blend:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 5v6l-3 8a5 5 0 0 0 5 6h0a5 5 0 0 0 5-6l-3-8V5"/><path d="M22 5v6l-3 8a5 5 0 0 0 5 6h0a5 5 0 0 0 5-6l-3-8V5"/><path d="M13 25h6"/></svg>',
  wallet:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="8" width="24" height="18" rx="3"/><path d="M4 13h24M21 19h3"/><path d="M8 8l12-4 2 4"/></svg>',
+ pfd:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="7" height="12" rx="1"/><rect x="22" y="13" width="7" height="12" rx="1"/><path d="M10 15h5v4h7"/><path d="M19 16l3 3-3 3"/></svg>',
  req:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 8v16M8 16h16"/></svg>'};
 var TOOLS=[
  {id:'cuag',url:'../tools/cuag/',ic:'cuag',c:'c1',cats:['water','comm'],nw:1,off:1,ar:['تشغيل النحاس والفضة','لف المتر على الماسورة، وخد إعدادات الفلوميتر وجهاز Cu/Ag، واحسب الجرعة من اختبار النحاس. وفيها الصيانة.'],en:['Cu/Ag Commissioning','Tape the pipe, get flowmeter and Cu/Ag controller settings, set the dose from the copper test. O&M included.']},
@@ -146,6 +147,7 @@ var TOOLS=[
  {id:'sld-studio',ext:1,url:'https://github.com/elsaiedharfoush14/trueloop-sld-studio/releases/latest',ic:'desk',c:'c3',cats:['desk','elec'],ar:['SLD Studio · ديسكتوب','برنامج الكمبيوتر بتاع الـ Single Line Diagram. نزّل آخر نسخة لكمبيوتر جديد، والبرنامج المتسطب بيحدّث نفسه.'],en:['SLD Studio · desktop','The desktop app for single line diagrams. Download the latest release for a new PC; installed apps update themselves.']},
  {id:'docs-studio',ext:1,url:'https://github.com/elsaiedharfoush14/trueloop-docs-studio/releases/latest',ic:'desk',c:'c4',cats:['desk'],ar:['Docs Studio · ديسكتوب','برنامج الكمبيوتر بتاع مستندات المشروع. نزّل آخر نسخة لكمبيوتر جديد، والبرنامج المتسطب بيحدّث نفسه.'],en:['Docs Studio · desktop','The desktop app for project documents. Download the latest release for a new PC; installed apps update themselves.']},
  {id:'petty-cash',ext:1,url:'https://elsaiedharfoush14.github.io/uues-petty-cash/',ic:'wallet',c:'c1',cats:['office'],off:1,ar:['عهدة UUES','سجّل فواتير العهدة بالصوت أو بالكتابة، وطلّع تقرير المصروفات Excel. بياناتك على موبايلك بس.'],en:['UUES Petty Cash','Record custody invoices by voice or typing and export the expenses report to Excel. Data stays on your phone.']},
+ {id:'pfd',url:'../tools/pfd/',ic:'pfd',c:'c2',cats:['water','design'],nw:1,off:1,ar:['رسم PFD للمحطة','اوصف المحطة بالكلام، وخد مخطط سريان العملية: معدات بتاجاتها، جدول تيارات متوازن، ولوجو شركتك. PDF وVisio. فيه نماذج STP وRO ومياه رمادية.'],en:['PFD Generator','Describe the plant and get a process flow diagram: tagged equipment, balanced stream table and your logo. PDF and Visio. STP, RO and grey-water samples.']},
  {id:'parts',url:'../tools/parts/',ic:'parts',c:'c4',cats:['parts'],nw:1,off:1,ar:['دليل قطع الغيار','أرقام القطع للبريكرات والحساسات ووحدات Cu/Ag وكيت الاختبار، ومصدر كل رقم.'],en:['Parts Finder','Part numbers for breakers, transducers, Cu/Ag units and test kits, each with its source.']},
  {id:'loop',url:'../tools/loop-check.html',ic:'loop',c:'c3',cats:['comm','inst'],off:1,ar:['Loop Check و FAT','الصق قائمة الإشارات، واطلع بنماذج فحص الـ loops وقايمة FAT.'],en:['Loop Check & FAT','Paste the I/O list and get loop check sheets and a FAT checklist.']},
  {id:'ro',url:'../tools/ro-normalization.html',ic:'ro',c:'c2',cats:['water'],off:1,ar:['RO Normalization','حالة الأغشية الحقيقية بعد تصحيح الحرارة والضغط والملوحة، وإمتى الغسيل الكيميائي.'],en:['RO Normalization','True membrane condition after temperature, pressure and salinity correction; when CIP is due.']},

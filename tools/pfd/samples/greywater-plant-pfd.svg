@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2150" height="1250" viewBox="0 0 2150 1250" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<defs>
+<linearGradient id="g_vessel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#edf2fa"/><stop offset="0.38" stop-color="#f6f8fc"/><stop offset="1" stop-color="#edf2fa"/></linearGradient>
+<linearGradient id="gh_vessel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#edf2fa"/><stop offset="0.38" stop-color="#f6f8fc"/><stop offset="1" stop-color="#edf2fa"/></linearGradient>
+<radialGradient id="gr_vessel" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#f6f8fc"/><stop offset="1" stop-color="#edf2fa"/></radialGradient>
+<linearGradient id="g_column" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ecf0fa"/><stop offset="0.38" stop-color="#f6f8fc"/><stop offset="1" stop-color="#ecf0fa"/></linearGradient>
+<linearGradient id="gh_column" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecf0fa"/><stop offset="0.38" stop-color="#f6f8fc"/><stop offset="1" stop-color="#ecf0fa"/></linearGradient>
+<radialGradient id="gr_column" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#f6f8fc"/><stop offset="1" stop-color="#ecf0fa"/></radialGradient>
+<linearGradient id="g_hx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6fcfe"/><stop offset="0.38" stop-color="#f2fefe"/><stop offset="1" stop-color="#e6fcfe"/></linearGradient>
+<linearGradient id="gh_hx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6fcfe"/><stop offset="0.38" stop-color="#f2fefe"/><stop offset="1" stop-color="#e6fcfe"/></linearGradient>
+<radialGradient id="gr_hx" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#f2fefe"/><stop offset="1" stop-color="#e6fcfe"/></radialGradient>
+<linearGradient id="g_rot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3f4ed"/><stop offset="0.38" stop-color="#f9faf6"/><stop offset="1" stop-color="#f3f4ed"/></linearGradient>
+<linearGradient id="gh_rot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f4ed"/><stop offset="0.38" stop-color="#f9faf6"/><stop offset="1" stop-color="#f3f4ed"/></linearGradient>
+<radialGradient id="gr_rot" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#f9faf6"/><stop offset="1" stop-color="#f3f4ed"/></radialGradient>
+<linearGradient id="g_reactor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff1e2"/><stop offset="0.38" stop-color="#fff8f0"/><stop offset="1" stop-color="#fff1e2"/></linearGradient>
+<linearGradient id="gh_reactor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1e2"/><stop offset="0.38" stop-color="#fff8f0"/><stop offset="1" stop-color="#fff1e2"/></linearGradient>
+<radialGradient id="gr_reactor" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#fff8f0"/><stop offset="1" stop-color="#fff1e2"/></radialGradient>
+<linearGradient id="g_tank" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eef3f7"/><stop offset="0.38" stop-color="#f6f9fb"/><stop offset="1" stop-color="#eef3f7"/></linearGradient>
+<linearGradient id="gh_tank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3f7"/><stop offset="0.38" stop-color="#f6f9fb"/><stop offset="1" stop-color="#eef3f7"/></linearGradient>
+<radialGradient id="gr_tank" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#f6f9fb"/><stop offset="1" stop-color="#eef3f7"/></radialGradient>
+<linearGradient id="g_fired" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffeae6"/><stop offset="0.38" stop-color="#fff4f2"/><stop offset="1" stop-color="#ffeae6"/></linearGradient>
+<linearGradient id="gh_fired" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffeae6"/><stop offset="0.38" stop-color="#fff4f2"/><stop offset="1" stop-color="#ffeae6"/></linearGradient>
+<radialGradient id="gr_fired" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#fff4f2"/><stop offset="1" stop-color="#ffeae6"/></radialGradient>
+<linearGradient id="g_solid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f0f4eb"/><stop offset="0.38" stop-color="#f8faf5"/><stop offset="1" stop-color="#f0f4eb"/></linearGradient>
+<linearGradient id="gh_solid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0f4eb"/><stop offset="0.38" stop-color="#f8faf5"/><stop offset="1" stop-color="#f0f4eb"/></linearGradient>
+<radialGradient id="gr_solid" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#f8faf5"/><stop offset="1" stop-color="#f0f4eb"/></radialGradient>
+<linearGradient id="g_chem" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eef3f7"/><stop offset="0.38" stop-color="#f6f9fb"/><stop offset="1" stop-color="#eef3f7"/></linearGradient>
+<linearGradient id="gh_chem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3f7"/><stop offset="0.38" stop-color="#f6f9fb"/><stop offset="1" stop-color="#eef3f7"/></linearGradient>
+<radialGradient id="gr_chem" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#f6f9fb"/><stop offset="1" stop-color="#eef3f7"/></radialGradient>
+<pattern id="catalyst" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#404d60" fill-opacity="0.3"/></pattern>
+</defs>
+<rect width="2150" height="1250" fill="#ffffff"/>
+<rect x="16" y="16" width="2118" height="1218" fill="none" stroke="#404d60" stroke-width="1.8"/>
+<text x="40" y="58" font-size="28.0" font-weight="bold" fill="#1c2637" text-anchor="start">GREY-WATER FILTRATION PLANT</text>
+<text x="40" y="87.4" font-size="15.399999999999999" font-weight="normal" fill="#606e84" text-anchor="start">Filtration + UV + chlorination  |  10 m3/h  |  reuse for flushing / irrigation</text>
+<path d="M 200,352.8 L 265.0,330 L 330,352.8 L 330,520 L 200,520 Z" fill="url(#g_tank)" stroke="#404d60" stroke-width="1.5"/>
+<rect x="201" y="380" width="128" height="139" fill="#b7d7fe" fill-opacity="0.8"/>
+<path d="M 394.7,542.95 L 425.3,542.95 L 419.35,530.2 L 400.65,530.2 Z" fill="#9ba4b0"/>
+<rect x="418" y="494" width="9" height="20.9" fill="url(#g_rot)" stroke="#404d60" stroke-width="1.5"/>
+<circle cx="410" cy="520" r="17" fill="url(#gr_rot)" stroke="#404d60" stroke-width="1.5"/>
+<circle cx="410" cy="520" r="4.760000000000001" fill="none" stroke="#404d60" stroke-width="1.1"/>
+<path d="M 560,322.5 A 45.0 22.5 0 0 1 650,322.5 L 650,507.5 A 45.0 22.5 0 0 1 560,507.5 Z" fill="url(#g_vessel)" stroke="#404d60" stroke-width="1.5"/>
+<line x1="560" y1="322.5" x2="650" y2="322.5" stroke="#404d60" stroke-width="0.7" stroke-opacity="0.5"/>
+<line x1="560" y1="507.5" x2="650" y2="507.5" stroke="#404d60" stroke-width="0.7" stroke-opacity="0.5"/>
+<path d="M 780,322.5 A 45.0 22.5 0 0 1 870,322.5 L 870,507.5 A 45.0 22.5 0 0 1 780,507.5 Z" fill="url(#g_vessel)" stroke="#404d60" stroke-width="1.5"/>
+<line x1="780" y1="322.5" x2="870" y2="322.5" stroke="#404d60" stroke-width="0.7" stroke-opacity="0.5"/>
+<line x1="780" y1="507.5" x2="870" y2="507.5" stroke="#404d60" stroke-width="0.7" stroke-opacity="0.5"/>
+<path d="M 990,532.5 A 25.0 12.5 0 0 1 1040,532.5 L 1040,627.5 A 25.0 12.5 0 0 1 990,627.5 Z" fill="url(#g_vessel)" stroke="#404d60" stroke-width="1.5"/>
+<line x1="990" y1="532.5" x2="1040" y2="532.5" stroke="#404d60" stroke-width="0.7" stroke-opacity="0.5"/>
+<line x1="990" y1="627.5" x2="1040" y2="627.5" stroke="#404d60" stroke-width="0.7" stroke-opacity="0.5"/>
+<path d="M 1131.5,690 L 1258.5,690 A 11.5 23.0 0 0 1 1258.5,736 L 1131.5,736 A 11.5 23.0 0 0 1 1131.5,690 Z" fill="url(#gh_vessel)" stroke="#404d60" stroke-width="1.5"/>
+<path d="M 1430,352.8 L 1495.0,330 L 1560,352.8 L 1560,520 L 1430,520 Z" fill="url(#g_tank)" stroke="#404d60" stroke-width="1.5"/>
+<rect x="1431" y="380" width="128" height="139" fill="#b7d7fe" fill-opacity="0.8"/>
+<path d="M 1634.7,542.95 L 1665.3,542.95 L 1659.35,530.2 L 1640.65,530.2 Z" fill="#9ba4b0"/>
+<rect x="1658" y="494" width="9" height="20.9" fill="url(#g_rot)" stroke="#404d60" stroke-width="1.5"/>
+<circle cx="1650" cy="520" r="17" fill="url(#gr_rot)" stroke="#404d60" stroke-width="1.5"/>
+<circle cx="1650" cy="520" r="4.760000000000001" fill="none" stroke="#404d60" stroke-width="1.1"/>
+<defs><marker id="a2f436d12" viewBox="0 0 10 10" refX="3" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0,0.6 L 10,5 L 0,9.4 L 3,5 Z" fill="#2f436d" stroke="#2f436d" stroke-width="0.4" stroke-linejoin="round"/></marker></defs>
+<path d="M 40.00,380.00 L 191.60,380.00" fill="none" stroke="#2f436d" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="butt" marker-end="url(#a2f436d12)"/>
+<text x="44" y="332.20000000000005" font-size="15.399999999999999" font-weight="600" fill="#1c2637" text-anchor="start">Grey water</text>
+<text x="44" y="351.8" font-size="13.299999999999999" font-weight="normal" fill="#606e84" text-anchor="start">from building</text>
+<defs><marker id="a2349ac12" viewBox="0 0 10 10" refX="3" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M 0,0.6 L 10,5 L 0,9.4 L 3,5 Z" fill="#2349ac" stroke="#2349ac" stroke-width="0.4" stroke-linejoin="round"/></marker></defs>
+<path d="M 330.00,500.00 L 369.00,500.00 Q 377.00,500.00 377.00,508.00 L 377.00,516.20 Q 377.00,520.00 380.80,520.00 L 384.60,520.00" fill="none" stroke="#2349ac" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="butt" marker-end="url(#a2349ac12)"/>
+<circle cx="500" cy="250" r="3" fill="#2349ac"/>
+<path d="M 422.50,494.00 L 422.50,258.00 Q 422.50,250.00 430.50,250.00 L 491.60,250.00" fill="none" stroke="#2349ac" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="butt" marker-end="url(#a2349ac12)"/>
+<path d="M 500.00,250.00 L 597.00,250.00 Q 605.00,250.00 605.00,258.00 L 605.00,291.60" fill="none" stroke="#2349ac" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="butt" marker-end="url(#a2349ac12)"/>
+<path d="M 605.00,530.00 L 605.00,548.95 Q 605.00,556.95 613.00,556.95 L 728.33,556.95 Q 736.33,556.95 736.33,548.95 L 736.33,292.00 Q 736.33,284.00 744.33,284.00 L 821.20,284.00 Q 825.00,284.00 825.00,287.80 L 825.00,291.60" fill="none" stroke="#2349ac" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="butt" marker-end="url(#a2349ac12)"/>
+<path d="M 825.00,530.00 L 825.00,572.00 Q 825.00,580.00 833.00,580.00 L 981.60,580.00" fill="none" stroke="#2349ac" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="butt" marker-end="url(#a2349ac12)"/>
+<path d="M 1015.00,640.00 L 1015.00,705.00 Q 1015.00,713.00 1023.00,713.00 L 1111.60,713.00" fill="none" stroke="#2349ac" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="butt" marker-end="url(#a2349ac12)"/>
+<path d="M 1270.00,713.00 L 1342.00,713.00 Q 1350.00,713.00 1350.00,705.00 L 1350.00,478.00 Q 1350.00,470.00 1358.00,470.00 L 1421.60,470.00" fill="none" stroke="#2349ac" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="butt" marker-end="url(#a2349ac12)"/>
+<path d="M 1560.00,500.00 L 1588.50,500.00 Q 1596.50,500.00 1596.50,508.00 L 1596.50,512.00 Q 1596.50,520.00 1604.50,520.00 L 1624.60,520.00" fill="none" stroke="#2349ac" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="butt" marker-end="url(#a2349ac12)"/>
+<path d="M 1662.50,494.00 L 1662.50,438.00 Q 1662.50,430.00 1670.50,430.00 L 2101.60,430.00" fill="none" stroke="#2f436d" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="butt" marker-end="url(#a2f436d12)"/>
+<text x="2106" y="382.20000000000005" font-size="15.399999999999999" font-weight="600" fill="#1c2637" text-anchor="end">Reuse water</text>
+<text x="2106" y="401.8" font-size="13.299999999999999" font-weight="normal" fill="#606e84" text-anchor="end">flushing / irrigation</text>
+<defs><marker id="a606e849" viewBox="0 0 10 10" refX="3" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0,0.6 L 10,5 L 0,9.4 L 3,5 Z" fill="#606e84" stroke="#606e84" stroke-width="0.4" stroke-linejoin="round"/></marker></defs>
+<path d="M 500.00,150.00 L 500.00,243.70" fill="none" stroke="#606e84" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="butt" stroke-dasharray="6,4" marker-end="url(#a606e849)"/>
+<text x="500" y="140" font-size="14.0" font-weight="bold" fill="#606e84" text-anchor="middle" font-style="italic">coagulant</text>
+<defs><marker id="a924e7d9" viewBox="0 0 10 10" refX="3" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0,0.6 L 10,5 L 0,9.4 L 3,5 Z" fill="#924e7d" stroke="#924e7d" stroke-width="0.4" stroke-linejoin="round"/></marker></defs>
+<path d="M 1495.00,230.00 L 1495.00,323.70" fill="none" stroke="#924e7d" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="butt" marker-end="url(#a924e7d9)"/>
+<text x="1495.0" y="220" font-size="14.0" font-weight="bold" fill="#924e7d" text-anchor="middle" font-style="italic">NaOCl</text>
+<path d="M 120.0,364.6 L 135.4,380.0 L 120.0,395.4 L 104.6,380.0 Z" fill="#ffffff" stroke="#2f436d" stroke-width="1.3"/>
+<text x="120.0" y="384.62" font-size="13.299999999999999" font-weight="bold" fill="#2f436d" text-anchor="middle">1</text>
+<path d="M 552.5,234.6 L 567.9,250.0 L 552.5,265.4 L 537.1,250.0 Z" fill="#ffffff" stroke="#2349ac" stroke-width="1.3"/>
+<text x="552.5" y="254.62" font-size="13.299999999999999" font-weight="bold" fill="#2349ac" text-anchor="middle">2</text>
+<path d="M 736.3,405.1 L 751.6999999999999,420.5 L 736.3,435.9 L 720.9,420.5 Z" fill="#ffffff" stroke="#2349ac" stroke-width="1.3"/>
+<text x="736.3" y="425.12" font-size="13.299999999999999" font-weight="bold" fill="#2349ac" text-anchor="middle">3</text>
+<path d="M 907.5,564.6 L 922.9,580.0 L 907.5,595.4 L 892.1,580.0 Z" fill="#ffffff" stroke="#2349ac" stroke-width="1.3"/>
+<text x="907.5" y="584.62" font-size="13.299999999999999" font-weight="bold" fill="#2349ac" text-anchor="middle">4</text>
+<path d="M 1067.5,697.6 L 1082.9,713.0 L 1067.5,728.4 L 1052.1,713.0 Z" fill="#ffffff" stroke="#2349ac" stroke-width="1.3"/>
+<text x="1067.5" y="717.62" font-size="13.299999999999999" font-weight="bold" fill="#2349ac" text-anchor="middle">5</text>
+<path d="M 1350.0,576.1 L 1365.4,591.5 L 1350.0,606.9 L 1334.6,591.5 Z" fill="#ffffff" stroke="#2349ac" stroke-width="1.3"/>
+<text x="1350.0" y="596.12" font-size="13.299999999999999" font-weight="bold" fill="#2349ac" text-anchor="middle">6</text>
+<path d="M 1886.2,414.6 L 1901.6000000000001,430.0 L 1886.2,445.4 L 1870.8,430.0 Z" fill="#ffffff" stroke="#2f436d" stroke-width="1.3"/>
+<text x="1886.2" y="434.62" font-size="13.299999999999999" font-weight="bold" fill="#2f436d" text-anchor="middle">7</text>
+<text x="265.0" y="278.2" font-size="16.099999999999998" font-weight="600" fill="#1c2637" text-anchor="middle">TK-201</text>
+<text x="265.0" y="297.8" font-size="13.299999999999999" font-weight="normal" fill="#606e84" text-anchor="middle">Grey water tank</text>
+<text x="265.0" y="316.0" font-size="12.6" font-weight="normal" fill="#107865" text-anchor="middle">40 m3</text>
+<text x="410.0" y="568.1500000000001" font-size="16.099999999999998" font-weight="600" fill="#1c2637" text-anchor="middle">P-201</text>
+<text x="410.0" y="587.7500000000001" font-size="13.299999999999999" font-weight="normal" fill="#606e84" text-anchor="middle">Filter feed pump</text>
+<text x="410.0" y="605.95" font-size="12.6" font-weight="normal" fill="#107865" text-anchor="middle">10 m3/h</text>
+<text x="550.0" y="399.6" font-size="16.099999999999998" font-weight="600" fill="#1c2637" text-anchor="end">F-201</text>
+<text x="550.0" y="419.20000000000005" font-size="13.299999999999999" font-weight="normal" fill="#606e84" text-anchor="end">Multimedia filter</text>
+<text x="550.0" y="437.40000000000003" font-size="12.6" font-weight="normal" fill="#107865" text-anchor="end">sand / anthracite</text>
+<text x="880.0" y="409.40000000000003" font-size="16.099999999999998" font-weight="600" fill="#1c2637" text-anchor="start">F-202</text>
+<text x="880.0" y="429.00000000000006" font-size="13.299999999999999" font-weight="normal" fill="#606e84" text-anchor="start">Activated carbon filter</text>
+<text x="1015.0" y="468.2" font-size="16.099999999999998" font-weight="600" fill="#1c2637" text-anchor="middle">F-203</text>
+<text x="1015.0" y="487.8" font-size="13.299999999999999" font-weight="normal" fill="#606e84" text-anchor="middle">Cartridge filter</text>
+<text x="1015.0" y="506.0" font-size="12.6" font-weight="normal" fill="#107865" text-anchor="middle">10 um</text>
+<text x="1195.0" y="761.2" font-size="16.099999999999998" font-weight="600" fill="#1c2637" text-anchor="middle">UV-201</text>
+<text x="1195.0" y="780.8000000000001" font-size="13.299999999999999" font-weight="normal" fill="#606e84" text-anchor="middle">UV steriliser</text>
+<text x="1195.0" y="799.0" font-size="12.6" font-weight="normal" fill="#107865" text-anchor="middle">40 mJ/cm2</text>
+<text x="1495.0" y="545.2" font-size="16.099999999999998" font-weight="600" fill="#1c2637" text-anchor="middle">TK-202</text>
+<text x="1495.0" y="564.8000000000001" font-size="13.299999999999999" font-weight="normal" fill="#606e84" text-anchor="middle">Treated water tank</text>
+<text x="1495.0" y="583.0" font-size="12.6" font-weight="normal" fill="#107865" text-anchor="middle">60 m3</text>
+<text x="1650.0" y="568.1500000000001" font-size="16.099999999999998" font-weight="600" fill="#1c2637" text-anchor="middle">P-202</text>
+<text x="1650.0" y="587.7500000000001" font-size="13.299999999999999" font-weight="normal" fill="#606e84" text-anchor="middle">Transfer pump</text>
+<text x="1650.0" y="605.95" font-size="12.6" font-weight="normal" fill="#107865" text-anchor="middle">10 m3/h</text>
+<text x="42" y="853.952" font-size="13.2" font-weight="600" fill="#1c2637" text-anchor="start">Stream</text>
+<text x="355.0" y="853.952" font-size="13.2" font-weight="bold" fill="#107865" text-anchor="middle">1</text>
+<text x="625.0" y="853.952" font-size="13.2" font-weight="bold" fill="#107865" text-anchor="middle">2</text>
+<text x="895.0" y="853.952" font-size="13.2" font-weight="bold" fill="#107865" text-anchor="middle">3</text>
+<text x="1165.0" y="853.952" font-size="13.2" font-weight="bold" fill="#107865" text-anchor="middle">4</text>
+<text x="1435.0" y="853.952" font-size="13.2" font-weight="bold" fill="#107865" text-anchor="middle">5</text>
+<text x="1705.0" y="853.952" font-size="13.2" font-weight="bold" fill="#107865" text-anchor="middle">6</text>
+<text x="1975.0" y="853.952" font-size="13.2" font-weight="bold" fill="#107865" text-anchor="middle">7</text>
+<text x="42" y="880.352" font-size="13.2" font-weight="normal" fill="#606e84" text-anchor="start">Flow (m3/h)</text>
+<text x="355.0" y="880.352" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">10</text>
+<text x="625.0" y="880.352" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">10</text>
+<text x="895.0" y="880.352" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">10</text>
+<text x="1165.0" y="880.352" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">10</text>
+<text x="1435.0" y="880.352" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">10</text>
+<text x="1705.0" y="880.352" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">10</text>
+<text x="1975.0" y="880.352" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">10</text>
+<line x1="40" y1="888.8" x2="2110" y2="888.8" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="42" y="906.752" font-size="13.2" font-weight="normal" fill="#606e84" text-anchor="start">TSS (mg/L)</text>
+<text x="355.0" y="906.752" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">60</text>
+<text x="625.0" y="906.752" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">60</text>
+<text x="895.0" y="906.752" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">10</text>
+<text x="1165.0" y="906.752" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">8</text>
+<text x="1435.0" y="906.752" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">5</text>
+<text x="1705.0" y="906.752" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">5</text>
+<text x="1975.0" y="906.752" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">5</text>
+<line x1="40" y1="915.2" x2="2110" y2="915.2" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="42" y="933.152" font-size="13.2" font-weight="normal" fill="#606e84" text-anchor="start">Turbidity (NTU)</text>
+<text x="355.0" y="933.152" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">40</text>
+<text x="625.0" y="933.152" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">40</text>
+<text x="895.0" y="933.152" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">5</text>
+<text x="1165.0" y="933.152" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">3</text>
+<text x="1435.0" y="933.152" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">2</text>
+<text x="1705.0" y="933.152" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">2</text>
+<text x="1975.0" y="933.152" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">2</text>
+<line x1="40" y1="941.6" x2="2110" y2="941.6" stroke="#e2e8f0" stroke-width="0.8"/>
+<text x="42" y="959.552" font-size="13.2" font-weight="normal" fill="#606e84" text-anchor="start">Pressure (bar g)</text>
+<text x="355.0" y="959.552" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">0.0</text>
+<text x="625.0" y="959.552" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">3.5</text>
+<text x="895.0" y="959.552" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">3.0</text>
+<text x="1165.0" y="959.552" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">2.6</text>
+<text x="1435.0" y="959.552" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">2.3</text>
+<text x="1705.0" y="959.552" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">2.0</text>
+<text x="1975.0" y="959.552" font-size="13.2" font-weight="normal" fill="#1c2637" text-anchor="middle">4.0</text>
+<line x1="40" y1="836.0" x2="2110" y2="836.0" stroke="#1c2637" stroke-width="1.2"/>
+<line x1="40" y1="862.4" x2="2110" y2="862.4" stroke="#1c2637" stroke-width="0.8"/>
+<line x1="40" y1="968.0" x2="2110" y2="968.0" stroke="#1c2637" stroke-width="1.2"/>
+<text x="40" y="1018.4" font-size="12.6" font-weight="bold" fill="#1c2637" text-anchor="start" letter-spacing="0.3">DESIGN BASIS &amp; NOTES</text>
+<text x="40.0" y="1037.6" font-size="11.4" font-weight="normal" fill="#606e84" text-anchor="start">1. Basis: 10 m3/h light grey water (showers, basins); reuse target TSS &lt;= 5 mg/L, turbidity &lt;= 2 NTU, free chlorine 0.5 to 1 mg/L.</text>
+<text x="40.0" y="1053.8" font-size="11.4" font-weight="normal" fill="#606e84" text-anchor="start">2. Filtration only: kitchen or high-BOD grey water needs a biological step first.</text>
+<text x="40.0" y="1070.0" font-size="11.4" font-weight="normal" fill="#606e84" text-anchor="start">3. Filter backwash (from TK-202, waste to sewer), valves, instruments and standby pumps not shown.</text>
+<line x1="40" y1="1200.0" x2="64" y2="1200.0" stroke="#2349ac" stroke-width="2.0" marker-end="url(#a2349ac12)"/>
+<text x="78" y="1204.32" font-size="12.6" font-weight="normal" fill="#606e84" text-anchor="start">Process water</text>
+<line x1="199.29" y1="1200.0" x2="223.29" y2="1200.0" stroke="#2f436d" stroke-width="2.0" marker-end="url(#a2f436d12)"/>
+<text x="237.29" y="1204.32" font-size="12.6" font-weight="normal" fill="#606e84" text-anchor="start">Feed / product</text>
+<line x1="365.51" y1="1200.0" x2="389.51" y2="1200.0" stroke="#924e7d" stroke-width="1.45" marker-end="url(#a924e7d9)"/>
+<text x="403.51" y="1204.32" font-size="12.6" font-weight="normal" fill="#606e84" text-anchor="start">NaOCl dosing</text>
+<line x1="517.87" y1="1200.0" x2="541.87" y2="1200.0" stroke="#606e84" stroke-width="1.45" stroke-dasharray="6,4" marker-end="url(#a606e849)"/>
+<text x="555.87" y="1204.32" font-size="12.6" font-weight="normal" fill="#606e84" text-anchor="start">Coagulant</text>
+<path d="M 663.44,1189.2 L 674.24,1200.0 L 663.44,1210.8 L 652.6400000000001,1200.0 Z" fill="#fff" stroke="#2349ac" stroke-width="1.1"/>
+<text x="663.44" y="1203.96" font-size="10.799999999999999" font-weight="bold" fill="#1c2637" text-anchor="middle">n</text>
+<text x="687.44" y="1204.32" font-size="12.6" font-weight="normal" fill="#606e84" text-anchor="start">Stream no.</text>
+<rect x="1450.0" y="1020.8" width="660.0" height="44.0" fill="#ffffff" stroke="#1c2637" stroke-width="1"/>
+<line x1="1450.0" y1="1042.8" x2="2110.0" y2="1042.8" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="1456.6" y="1057.6499999999999" font-size="11.0" font-weight="normal" fill="#1c2637" text-anchor="start">A</text>
+<text x="1509.3999999999999" y="1057.6499999999999" font-size="11.0" font-weight="normal" fill="#1c2637" text-anchor="start">2026-12-02</text>
+<text x="1634.8" y="1057.6499999999999" font-size="11.0" font-weight="normal" fill="#1c2637" text-anchor="start">Issued for review</text>
+<text x="1958.1999999999998" y="1057.6499999999999" font-size="11.0" font-weight="normal" fill="#1c2637" text-anchor="start"></text>
+<text x="2011.0" y="1057.6499999999999" font-size="11.0" font-weight="normal" fill="#1c2637" text-anchor="start"></text>
+<text x="2063.7999999999997" y="1057.6499999999999" font-size="11.0" font-weight="normal" fill="#1c2637" text-anchor="start"></text>
+<text x="1456.6" y="1035.1" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">REV</text>
+<line x1="1502.8" y1="1020.8" x2="1502.8" y2="1064.8" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="1509.3999999999999" y="1035.1" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">DATE</text>
+<line x1="1628.2" y1="1020.8" x2="1628.2" y2="1064.8" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="1634.8" y="1035.1" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">DESCRIPTION</text>
+<line x1="1951.6" y1="1020.8" x2="1951.6" y2="1064.8" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="1958.1999999999998" y="1035.1" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">BY</text>
+<line x1="2004.4" y1="1020.8" x2="2004.4" y2="1064.8" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="2011.0" y="1035.1" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">CHK</text>
+<line x1="2057.2" y1="1020.8" x2="2057.2" y2="1064.8" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="2063.7999999999997" y="1035.1" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">APP</text>
+<rect x="1901.0" y="985.5999999999999" width="209.00000000000003" height="26.400000000000002" fill="none" stroke="#b91c1c" stroke-width="1"/>
+<text x="2005.5" y="1004.3" font-size="11.55" font-weight="600" fill="#b91c1c" text-anchor="middle" letter-spacing="0.5">NOT FOR CONSTRUCTION</text>
+<rect x="1450.0" y="1064.8" width="660.0" height="145.20000000000002" fill="#ffffff" stroke="#1c2637" stroke-width="1"/>
+<line x1="1593.0" y1="1064.8" x2="1593.0" y2="1210.0" stroke="#cbd5e1" stroke-width="0.8"/>
+<image x="1458.0" y="1072.8" width="127.0" height="129.20000000000002" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMjAwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQwMCI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImdEcm9wIiB4MT0iMjUiIHkxPSI4NSIgeDI9IjcyIiB5Mj0iMzAiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMjY4RDMiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjMTZCOUUwIi8+PHN0b3Agb2Zmc2V0PSIuNzgiIHN0b3AtY29sb3I9IiMxNkI5RTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRkIyMUUiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImdCb2x0IiB4MT0iNjYiIHkxPSIyIiB4Mj0iNjYiIHkyPSI0NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRTA2NiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjRkZCMjFFIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkY4QTAwIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MiA0KSBzY2FsZSgxLjEpIj4KPHBhdGggZD0iTTUwIDkgQzUwIDkgMjEgNDMgMjEgNjEgQTI5IDI5IDAgMCAwIDc5IDYxIEM3OSA1NSA3NyA0OSA3NCA0NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2dEcm9wKSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTcwIDIgTDU0IDI2IEw2NCAyNiBMNTggNDQgTDgwIDE4IEw2OSAxOCBMNzYgMiBaIiBmaWxsPSJ1cmwoI2dCb2x0KSIgc3Ryb2tlPSIjRkY5RjBBIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMzcuMyA2Mi4zIEw0NSA3MCBMNTkuNyA1NS4zIiBmaWxsPSJub25lIiBzdHJva2U9IiMxREI1N0EiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxjaXJjbGUgY3g9IjMzIiBjeT0iNTgiIHI9IjQuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMURCNTdBIiBzdHJva2Utd2lkdGg9IjMiLz4KPGNpcmNsZSBjeD0iNjQiIGN5PSI1MSIgcj0iNC41IiBmaWxsPSJub25lIiBzdHJva2U9IiMxREI1N0EiIHN0cm9rZS13aWR0aD0iMyIvPgo8L2c+Cjx0ZXh0IHg9IjEyMSIgeT0iMTU2IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LWZhbWlseT0iUmVhZGV4IFBybywgSW50ZXIsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iMzAwIiBmaWxsPSIjMDcxQjJCIj5UcnVlPC90ZXh0Pgo8dGV4dCB4PSIxMjEiIHk9IjE1NiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0iUmVhZGV4IFBybywgSW50ZXIsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMDcxQjJCIj5Mb29wPC90ZXh0Pgo8dGV4dCB4PSIxMjAiIHk9IjE4NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlJlYWRleCBQcm8sIEludGVyLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU2NkE3NyIgdGV4dExlbmd0aD0iMjAwIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmdBbmRHbHlwaHMiPkVOR0lORUVSSU5HIElOVEVMTElHRU5UIFdBVEVSPC90ZXh0Pgo8L3N2Zz4K"/>
+<text x="1604.0" y="1090.1" font-size="16.5" font-weight="600" fill="#1c2637" text-anchor="start">GREY-WATER FILTRATION PLANT</text>
+<text x="1604.0" y="1108.8" font-size="11.0" font-weight="normal" fill="#606e84" text-anchor="start">Filtration, UV and chlorination for reuse</text>
+<line x1="1593.0" y1="1117.6" x2="2110.0" y2="1117.6" stroke="#cbd5e1" stroke-width="0.8"/>
+<line x1="1593.0" y1="1163.8" x2="2110.0" y2="1163.8" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="1601.8" y="1133.0" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">DOCUMENT TYPE</text>
+<text x="1601.8" y="1151.7" font-size="11.55" font-weight="normal" fill="#1c2637" text-anchor="start">Process flow diagram</text>
+<line x1="1799.8" y1="1117.6" x2="1799.8" y2="1163.8" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="1808.6" y="1133.0" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">CREATED BY</text>
+<text x="1808.6" y="1151.7" font-size="11.55" font-weight="normal" fill="#1c2637" text-anchor="start">TrueLoop Engineering</text>
+<line x1="1975.58" y1="1117.6" x2="1975.58" y2="1163.8" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="1984.3799999999999" y="1133.0" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">APPROVED BY</text>
+<text x="1984.3799999999999" y="1151.7" font-size="11.55" font-weight="normal" fill="#1c2637" text-anchor="start">–</text>
+<text x="1601.8" y="1181.4" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">DRAWING NO.</text>
+<text x="1601.8" y="1200.1000000000001" font-size="12.100000000000001" font-weight="600" fill="#1c2637" text-anchor="start">PFD-GW-001</text>
+<line x1="1799.8" y1="1163.8" x2="1799.8" y2="1210.0" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="1808.6" y="1181.4" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">REV</text>
+<text x="1808.6" y="1200.1000000000001" font-size="12.100000000000001" font-weight="600" fill="#1c2637" text-anchor="start">A</text>
+<line x1="1861.8400000000001" y1="1163.8" x2="1861.8400000000001" y2="1210.0" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="1870.64" y="1181.4" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">DATE OF ISSUE</text>
+<text x="1870.64" y="1200.1000000000001" font-size="12.100000000000001" font-weight="600" fill="#1c2637" text-anchor="start">2026-12-02</text>
+<line x1="2006.6" y1="1163.8" x2="2006.6" y2="1210.0" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="2015.3999999999999" y="1181.4" font-size="9.9" font-weight="normal" fill="#606e84" text-anchor="start" letter-spacing="0.4">SHEET</text>
+<text x="2015.3999999999999" y="1200.1000000000001" font-size="12.100000000000001" font-weight="600" fill="#1c2637" text-anchor="start">1 / 1</text>
+</svg>

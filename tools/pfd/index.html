@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TrueLoop · PFD Generator</title>
+<meta name="description" content="Process flow diagrams for water and wastewater plants from a plain description: tagged equipment, numbered streams, balanced stream table, ISO title block. SVG, A3 PDF and Visio.">
+<meta name="theme-color" content="#071b2b">
+<link rel="manifest" href="../../app/manifest.webmanifest">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/tl.css">
+<style>.samples{display:grid;gap:14px}
+.smp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;min-width:0}
+.smp a.pic{display:block;background:#fff;border-bottom:1px solid var(--line)}
+.smp img{display:block;width:100%;height:auto}
+.smp .bd{padding:14px;display:grid;gap:8px}
+.smp h3{font-size:1rem}.smp p{font-size:.88rem;color:var(--muted);margin:0}
+.dl{display:flex;flex-wrap:wrap;gap:8px}
+.dl a{font-size:.82rem;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:5px 12px;color:var(--ink);background:var(--soft)}
+.dl a:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+.tg{font-family:var(--f-mono);font-size:.7rem;font-weight:600;letter-spacing:.04em;color:var(--water);text-transform:uppercase}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;counter-reset:s}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px;align-content:start}
+.steps b::before{counter-increment:s;content:counter(s) ". ";color:var(--water)}
+.steps span{font-size:.86rem;color:var(--muted)}
+ul.gets{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:.92rem}
+.note{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:.86rem;color:var(--muted)}</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <a class="home" id="homeLink" href="../../app/"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg><span class="nm"><span class="lt">True</span>Loop · <span data-t="short"></span></span></a>
+  <span class="offline" id="offBadge" hidden></span>
+  <span class="seg" role="group" aria-label="Language"><button type="button" id="lnAr">ع</button><button type="button" id="lnEn">EN</button></span>
+  <span id="toast" class="toast" role="status"></span>
+</div></div>
+<main class="wrap">
+  <a class="back" id="backLink" href="../../"></a>
+  <header class="top">
+    <svg role="img" aria-label="TrueLoop logo"><use href="#mark"/></svg>
+    <div class="t"><div class="brand"><b><span class="lt">True</span>Loop</b> · <span data-t="brandSub"></span></div>
+      <h1 data-t="title"></h1><p class="muted" data-t="intro"></p></div>
+  </header>
+
+  <section class="card"><h2 data-t="howT"></h2>
+    <div class="steps"><div><b data-t="s1"></b><span data-t="s1p"></span></div><div><b data-t="s2"></b><span data-t="s2p"></span></div><div><b data-t="s3"></b><span data-t="s3p"></span></div></div>
+  </section>
+
+  <h2 data-t="smpT"></h2>
+  <div class="samples" id="samples"></div>
+
+  <section class="card"><h2 data-t="getT"></h2><ul class="gets" id="gets"></ul>
+    <p class="note" data-t="honest"></p></section>
+
+  <section class="card"><h2 data-t="reqT"></h2><p class="muted" data-t="reqP"></p><p><a class="back" href="https://wa.me/966560861304?text=PFD%20request%20-%20TrueLoop" target="_blank" rel="noopener" data-t="reqA"></a></p></section>
+  <p class="foot">TrueLoop · PFD Generator · <span id="verTxt"></span></p>
+</main>
+<script src="../../assets/tl-core.js"></script>
+<script>
+(function(){
+var VER='2026.12.02.1';
+var D={ar:{short:'رسم PFD',title:'رسم مخطط سريان العملية (PFD)',intro:'اوصف المحطة بالكلام، وخد PFD جاهز للعرض أو المراجعة: معدات بتاجاتها، أرقام تيارات، جدول تيارات متوازن، وجدول عنوان بلوجو شركتك. بيطلع PDF مقاس A3 وVisio وSVG.',
+  howT:'بيشتغل إزاي',s1:'اوصف المحطة',s1p:'المعدات بالترتيب، الفلو، ونوع المياه. مثال: «خزان موازنة، طلمبة رفع، تهوية، مروّق، خزان كلور».',
+  s2:'بنرسم ونفحص',s2p:'المخطط بيترسم بسكريبت، وبيتفحص لوحده: مفيش كلام تحت خط، ولا خط بيعدّي في معدة، والكميات متوازنة.',
+  s3:'تعدّل بالكلام',s3p:'«حرّك الطلمبة يمين»، «زوّد فلتر كربون»، «غيّر الفلو لـ 2000 m3/d»، ويتطلع نسخة جديدة بنفس رقم الرسمة.',
+  smpT:'نماذج',open:'افتح',pdf:'PDF A3',vsdx:'Visio',svg:'SVG',
+  stp:['محطة صرف صحي STP','تهوية ممتدة 1200 m3/d: مصفاة، خزان موازنة، تهوية بالبلاورات، مروّق ثانوي مع RAS وWAS، خزان حمأة، وخزان تلامس كلور.'],
+  ro:['محطة تحلية RO','مياه آبار 100 m3/h بـ 3000 mg/L: فلتر رملي، antiscalant وحامض، فلتر خراطيش، طلمبة ضغط عالي، RO بـ 75 % recovery، وNaOH للـ pH.'],
+  gw:['فلترة المياه الرمادية','10 m3/h لإعادة الاستخدام: coagulant، فلتر رملي، كربون نشط، خراطيش 10 um، UV، وكلور متبقي في خزان المياه المعالجة.'],
+  getT:'هتستلم إيه',
+  gets:['المعدات بالتاج والاسم والسعة على الرسمة نفسها','أرقام التيارات وجدول تيارات (فلو، TSS، BOD أو TDS) والكميات متوازنة','رموز ISO 10628 وجدول عنوان ISO 7200 بجدول المراجعات ولوجو شركتك','ملف PDF مقاس A3 للطباعة، وملف Visio تعدّل فيه، وSVG، والسكريبت اللي رسمه'],
+  honest:'ده مخطط مبدئي (Concept PFD) عليه ختم NOT FOR CONSTRUCTION: مش P&ID للتنفيذ، ومش حسبة تصميم. أرقام الفلو والجودة أساس توضيحي، ولازم تتراجع بحسبة العملية أو برنامج تصميم الأغشية.',
+  reqT:'عايز PFD لمحطتك؟',reqP:'ابعت وصف المحطة أو قايمة المعدات، ولوجو الشركة لو عايزه على الرسمة.',reqA:'اطلب على واتساب ←'},
+ en:{short:'PFD',title:'Process Flow Diagram (PFD) Generator',intro:'Describe the plant in plain words and get a PFD ready for a proposal or design review: tagged equipment, numbered streams, a balanced stream table and a title block with your logo. Delivered as A3 PDF, Visio and SVG.',
+  howT:'How it works',s1:'Describe the plant',s1p:'Equipment in order, flow and water type. Example: "EQ tank, lift pump, aeration, clarifier, chlorine contact tank".',
+  s2:'We draw and check',s2p:'The sheet is drawn by a script and checked automatically: no text under a line, no line through equipment, balances closed.',
+  s3:'Revise in words',s3p:'"Move the pump right", "add a carbon filter", "change the flow to 2000 m3/d", and a new revision is issued under the same drawing number.',
+  smpT:'Samples',open:'Open',pdf:'PDF A3',vsdx:'Visio',svg:'SVG',
+  stp:['Sewage treatment plant (STP)','Extended aeration, 1200 m3/d: screen, EQ tank, aeration with blowers, secondary clarifier with RAS/WAS, sludge tank and chlorine contact tank.'],
+  ro:['Brackish-water RO','100 m3/h well water at 3000 mg/L: multimedia filter, antiscalant and acid, cartridge filter, HP pump, RO at 75 % recovery, NaOH for pH.'],
+  gw:['Grey-water filtration','10 m3/h for reuse: coagulant, multimedia filter, activated carbon, 10 um cartridge, UV and residual chlorine in the treated water tank.'],
+  getT:'What you receive',
+  gets:['Every item tagged with name and duty on the drawing','Numbered streams and a stream table (flow, TSS, BOD or TDS) with closed balances','ISO 10628 symbols and an ISO 7200 title block with revision table and your logo','A3 PDF for print, an editable Visio file, SVG, and the script that drew it'],
+  honest:'This is a concept PFD stamped NOT FOR CONSTRUCTION: not a construction P&ID and not a process design. Flow and quality values are an illustrative basis; confirm them with a process calculation or membrane projection.',
+  reqT:'Need a PFD for your plant?',reqP:'Send the plant description or equipment list, and your company logo if you want it on the sheet.',reqA:'Request on WhatsApp →'}};
+var S=[['stp','stp-plant-pfd','STP · WASTEWATER',1330],['ro','bwro-plant-pfd','RO · DESALINATION',1200],['gw','greywater-plant-pfd','REUSE · FILTRATION',1250]];
+function render(){
+  TL.$('samples').innerHTML=S.map(function(s){var t=TL.t(s[0]),f='samples/'+s[1];
+    return '<article class="smp"><a class="pic" href="'+f+'.svg" target="_blank" rel="noopener" aria-label="'+TL.esc(t[0])+'"><img src="'+f+'.svg" alt="'+TL.esc(t[0])+' PFD" loading="lazy" width="'+(s[1]==='greywater-plant-pfd'?2150:2050)+'" height="'+s[3]+'"></a>'+
+      '<div class="bd"><span class="tg">'+s[2]+'</span><h3>'+TL.esc(t[0])+'</h3><p>'+TL.esc(t[1])+'</p><div class="dl">'+
+      '<a href="'+f+'.pdf" target="_blank" rel="noopener">'+TL.esc(TL.t('pdf'))+'</a><a href="'+f+'.vsdx" download>'+TL.esc(TL.t('vsdx'))+'</a><a href="'+f+'.svg" target="_blank" rel="noopener">'+TL.esc(TL.t('svg'))+'</a></div></div></article>';}).join('');
+  TL.$('gets').innerHTML=TL.t('gets').map(function(g){return '<li>'+TL.esc(g)+'</li>';}).join('');
+}
+TL.init({root:'../../',dict:D,title:'title',ver:VER,id:'pfd',onLang:render});
+TL.$('verTxt').textContent='v'+VER;
+TL.applyLang();
+})();
+</script>
+</body>
+</html>

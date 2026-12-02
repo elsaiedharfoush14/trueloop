@@ -1,8 +1,8 @@
 /* TrueLoop Field service worker: precaches the app and tools so they open offline; network first (revalidated) for pages so a refresh always gets the newest release. */
-const CACHE='tl-app-2026.11.19.4';
+const CACHE='tl-app-2026.12.02.1';
 const ASSETS=['./','index.html','favicon.svg','assets/tl.css','assets/tl-core.js',
   'app/','app/index.html','app/manifest.webmanifest','app/icon-192.png','app/icon-512.png','app/maskable-512.png','app/apple-touch-icon.png','app/qr.png',
-  'tools/booster/','tools/booster/qr.png','tools/booster/ls-h100/','tools/booster/ls-h100/qr.png','tools/flowmeter/','tools/flowmeter/qr.png','tools/parts/','tools/instruments/','tools/instruments/qr.png','tools/chw/','tools/chw/qr.png','tools/ipc-calculator/',
+  'tools/booster/','tools/booster/qr.png','tools/booster/ls-h100/','tools/booster/ls-h100/qr.png','tools/flowmeter/','tools/flowmeter/qr.png','tools/parts/','tools/pfd/','tools/pfd/samples/stp-plant-pfd.svg','tools/pfd/samples/bwro-plant-pfd.svg','tools/pfd/samples/greywater-plant-pfd.svg','tools/instruments/','tools/instruments/qr.png','tools/chw/','tools/chw/qr.png','tools/ipc-calculator/',
   'assets/highs/worker.js','assets/highs/highs.js','assets/highs/highs.wasm','assets/xlsx-lite.js','assets/tl-opt.js',
   'tools/cable-drums/','tools/cable-drums/engine.js','tools/cable-drums/sample.js',
   'tools/io-cards/','tools/io-cards/engine.js','tools/io-cards/sample.js','tools/blend/','tools/blend/engine.js','tools/blend/sample.js',
