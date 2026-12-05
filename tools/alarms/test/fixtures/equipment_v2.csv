@@ -1,0 +1,11 @@
+Tag,Area,Equip,Desc_EN,Desc_AR,Ref,Unit,Span_Lo,Span_Hi,HH,H,L,LL,DB,Options
+P-1001B,PS,PUMP,Lift pump B,طلمبة الرفع B,,,,,,,,,,SEAL;TEMP
+LT-1001,PS,AI,Wet well level,منسوب البيارة,,m,0,6,5.0,4.2,1.2,0.8,,HH=P1
+SC-1101,PT,MOTOR,Fine screen,المصفاة الدقيقة,,,,,,,,,,ESTOP
+B-2001A,BIO,BLOWER_VFD,Aeration blower A,نافخ التهوية A,,,,,,,,,,VIB;VFDCOMM
+B-2001B,BIO,BLOWER_VFD,Aeration blower B,نافخ التهوية B,,,,,,,,,,VIB;VFDCOMM
+AT-2001,BIO,AI,Aeration tank DO,الأكسجين الذائب بحوض التهوية,,mg/l,0,10,,,1.0,,0.1,DEV=0.8;DH=30
+FV-3001,DIS,VALVE,Filter inlet valve,محبس دخول الفلتر,,,,,,,,,,STROKE=45
+AT-3002,OUT,AI,Treated water chlorine,الكلور بالمياه المعالجة,,mg/l,0,5,,2.0,0.2,,0.05,DH=30
+ET200-01,SYS,DEVICE,Remote IO station,محطة الدخل والخرج البعيدة,,,,,,,,,,
+P-1001C,PS,PUMP,Lift pump C,طلمبة الرفع C,,,,,,,,,,

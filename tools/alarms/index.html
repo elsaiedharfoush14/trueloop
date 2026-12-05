@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TrueLoop · HMI Alarm Generator</title>
+<meta name="description" content="Upload the equipment list and get every general alarm of the plant in seconds: alarm list, PLC SCL block and TIA Portal HMI import files, in Arabic and English. Works offline in your browser.">
+<meta name="theme-color" content="#071b2b">
+<link rel="manifest" href="../../app/manifest.webmanifest">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/tl.css">
+<style>
+.n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps button{border-radius:99px;padding:5px 12px;font-size:.82rem;border-color:var(--line);color:var(--muted);background:var(--card)}
+.steps button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.steps button.done{color:var(--good);border-color:var(--good-bg)}
+.steps button:disabled{opacity:.5;cursor:not-allowed}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;background:var(--card);display:grid;gap:8px;justify-items:center;cursor:pointer}
+.drop.over{border-color:var(--water);background:var(--soft)}
+.drop.sm{padding:10px;border-width:1px}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:var(--f-mono);font-size:.8rem;background:var(--soft);color:var(--ink);direction:ltr}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lnk{border:0;padding:0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:4px}
+.kpi small{color:var(--muted);font-size:.78rem}
+.kpi b{font-family:var(--f-display);font-size:1.4rem}
+.hero{background:var(--navy);color:#fff;border-radius:14px;padding:18px 22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hero .big{font-size:2.2rem;font-weight:700;color:var(--aqua);font-family:var(--f-display);line-height:1}
+.hero small{color:#9fb4c8}
+.hero .chip{color:var(--ink)}
+.files .pri small{color:#d6e8ff}
+.alm .mid{display:none;font-family:var(--f-mono);font-size:.68rem;color:var(--muted);direction:ltr;margin-top:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.78rem;background:var(--soft)}
+.p{display:inline-block;min-width:26px;text-align:center;border-radius:6px;padding:1px 6px;font-size:.72rem;font-weight:600;color:#fff}
+.p1{background:#d62828}.p2{background:#f07b16}.p3{background:#e0b400;color:#3a2a00}.p4{background:#2f6fd6}
+.alm td{font-size:.8rem;padding:5px 6px;vertical-align:top}
+.alm td.id{font-family:var(--f-mono);font-size:.72rem;white-space:nowrap}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.files button{text-align:start;display:grid;gap:2px;padding:10px 12px}
+.files button small{color:var(--muted);font-size:.72rem}
+.types{display:grid;gap:4px;font-size:.8rem}
+.types code{font-family:var(--f-mono);font-size:.78rem}
+.ok{color:var(--good)}.bad{color:var(--crit)}
+@media (max-width:720px){.two,.grid3{grid-template-columns:1fr}.alm .c-id,.alm .c-ty,.alm .c-dl{display:none}.alm .mid{display:block}.kpis{grid-template-columns:1fr 1fr}.hero .big{font-size:1.8rem}}
+@media print{.card{break-inside:auto}.kpi,tr{break-inside:avoid}.lnk,.drop,textarea,.files,.tag{display:none!important}.rep{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <a class="home" id="homeLink" href="../../app/"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg><span class="nm"><span class="lt">True</span>Loop · <span data-t="short"></span></span></a>
+  <span class="offline" id="offBadge" hidden></span>
+  <button class="tb" id="printBtn" type="button" data-t="print"></button>
+  <span class="seg" role="group" aria-label="Language"><button type="button" id="lnAr">ع</button><button type="button" id="lnEn">EN</button></span>
+  <span id="toast" class="toast" role="status"></span>
+</div></div>
+<main class="wrap">
+  <a class="back" id="backLink" href="../../"></a>
+  <header class="top">
+    <svg role="img" aria-label="TrueLoop logo"><use href="#mark"/></svg>
+    <div class="t"><div class="brand"><b><span class="lt">True</span>Loop</b> · SCADA / HMI</div>
+      <h1 data-t="title"></h1><p class="muted" data-t="intro"></p></div>
+  </header>
+  <div id="app" style="display:grid;gap:16px"></div>
+  <p class="foot">TrueLoop · HMI Alarm Generator · <span id="verTxt"></span> · <span data-t="foot"></span></p>
+</main>
+<script src="../../assets/tl-core.js"></script>
+<script src="../../assets/xlsx-lite.js"></script>
+<script src="../../assets/tl-opt.js"></script>
+<script src="engine.js"></script>
+<script src="sample.js"></script>
+<script>
+(function(){
+'use strict';
+var VER='2026.12.05.1', WA='https://wa.me/966560861304?text=', E=AlarmEngine;
+var D={
+ ar:{short:'مولّد الإنذارات',title:'مولّد إنذارات الـ HMI',
+  intro:'ارفع قايمة المعدات، وخد كل الإنذارات العامة للمحطة في ثواني: قايمة الإنذارات، وبلوك الـ PLC بالـ SCL، وملفات الاستيراد لـ TIA Portal، بالعربي والإنجليزي. الإنذارات بتاعة منطق العملية (Interlocks) بس هي اللي بتتكتب بإيدك.',
+  st:['١ قايمة المعدات','٢ الإعدادات','٣ النتيجة'],
+  up:'اسحب قايمة المعدات هنا (.xlsx أو .csv)', choose:'اختار ملف', orpaste:'أو الصق من Excel (أول سطر = أسماء الأعمدة):', sample:'حمّل مثال محطة STP', tpl:'نزّل قالب القايمة',
+  cols:'الأعمدة: Tag, Area, Equip, Desc_EN, Desc_AR, Ref, Unit, Span_Lo, Span_Hi, HH, H, L, LL, DB, Options',
+  typesT:'أنواع المعدات (Equip) وإنذاراتها', nodata:'لسه مفيش معدات. ارفع ملف أو الصق صفوف أو حمّل المثال.',
+  found:function(n,a){return n+' معدة ← '+a+' إنذار';}, needHead:'لازم أول سطر يكون فيه أعمدة Tag و Area و Equip.',
+  next:'التالي: الإعدادات ←', back2:'→ رجوع', gen:'ولّد الإنذارات ←',
+  hmi:'نوع الـ HMI', hC:'Comfort / RT Advanced', hU:'Unified', hB:'الاتنين', ar:'نص عربي كمان (لو المشروع فيه لغة عربية ar-SA)',
+  conn:'اسم الـ Connection', ttab:'جدول التاجات (Tag table)', fb:'اسم الـ FB', db:'اسم الـ DB', proj:'المشروع / العميل',
+  optT:'ملفات اختيارية', logic:'إنذارات المنطق (LOGIC) — csv بنفس أعمدة القايمة + PLC_Cond', keep:'قايمة الإنذارات القديمة alarm_list.csv — عشان الإنذارات الموجودة تفضل بنفس أرقامها',
+  likeA:'تصدير إنذار واحد من TIA (xlsx) — عشان الأعمدة تطابق نسختك', likeT:'تصدير تاج HMI واحد من TIA (xlsx)', cfg:'قوالب المعدات (equipment_types.json) — لو مكتبة الـ PLC بأسماء تانية',
+  loaded:'اتحمّل', rm:'شيل',
+  likeNote:'أعمدة ملفات TIA بتختلف من نسخة للتانية. أول مرة على أي مشروع: صدّر إنذار واحد وتاج واحد من الـ HMI وارفعهم هنا، والأداة هتمشي على نفس الأعمدة.',
+  kA:'إنذار', kW:'Word (كل واحدة ١٦ إنذار)', kP1:'نسبة P1', kWarn:'تحذيرات', hero:'إنذار اتولّد في', sec:'ثانية',
+  byType:'حسب النوع', byPrio:'حسب الأولوية', byArea:'حسب المنطقة', warnT:'راجع دول', none:'مفيش',
+  filesT:'الملفات', all:'نزّل الكل (zip)',
+  fd:{'alarm_list.csv':'القايمة الأساسية + Word و Bit','PLC_Alarms.scl':'FB_Alarms + DB_Alarms للاستيراد في TIA','HMI_Alarms_comfort.xlsx':'Discrete alarms — Comfort / RT Advanced','HMI_Tags_comfort.xlsx':'تاجات ALM_W — Comfort / RT Advanced','HMI_Alarms_unified.xlsx':'Discrete alarms — Unified','HMI_Tags_unified.xlsx':'تاجات ALM_W — Unified','report.txt':'العدد والتحذيرات وخطوات TIA'},
+  listT:'الإنذارات', cId:'ID', cP:'P', cType:'النوع', cText:'النص', cBit:'Word.Bit', cDelay:'تأخير (ث)', more:function(n){return '… و'+n+' إنذار تاني في alarm_list.csv';},
+  stepsT:'خطوات TIA (مرة واحدة في المشروع)',
+  stepsL:['الـ PLC: استورد PLC_Alarms.scl كـ External source ← Generate blocks، ونادي "DB_Alarms"(); في OB1 بعد لوجيك المعدات.','أسماء المتغيرات ({Ref}.Trip, .Cmd, .RunFb, .PV …) لازم تطابق مكتبتك: لو مختلفة غيّر عمود Ref أو ارفع قوالب المعدات.','الـ HMI: اعمل Alarm classes الأربعة P1_Critical … P4_Warning بالألوان، بعدين استورد HMI_Tags ثم HMI_Alarms من Import.','Compile للـ PLC والـ HMI، وجرّب bit من كل نوع على PLCSIM وشوف النص والكلاس والـ Info text.'],
+  talk:'عايزها على مشروعي (واتساب)', again:'عدّل المدخلات', waTxt:'TrueLoop - HMI alarm generator for my project',
+  foot:'الحساب كله في المتصفح، ملفاتك مش بتطلع من جهازك',
+  repT:'قائمة الإنذارات العامة للمحطة', basis:['الإنذارات العامة (عطل المعدة، فشل التشغيل/الإيقاف، المحابس، عطل الإشارة، الحدود العالية والمنخفضة، الانحراف، الاتصال) بتتولّد من نوع كل معدة بقواعد ثابتة (فلسفة الإنذارات: ٩ أنواع و٤ أولويات).','كل إنذار bit في Word: الـ PLC بيحسب الشرط والتأخير والـ deadband، والـ HMI فيها النص والكلاس واللغات.','عطل إشارة الترانسميتر بيخفي إنذارات الحدود بتاعته (مفيش سيل إنذارات من كابل مقطوع).','إنذارات منطق العملية (Interlocks) بتتكتب يدوي وبتتحط في نفس الـ Words.']},
+ en:{short:'Alarm Generator',title:'HMI Alarm Generator',
+  intro:'Upload the equipment list and get every general alarm of the plant in seconds: the alarm list, the PLC SCL block and the TIA Portal import files, in Arabic and English. Only process-logic alarms (interlocks) are written by hand.',
+  st:['1 Equipment list','2 Settings','3 Result'],
+  up:'Drop the equipment list here (.xlsx or .csv)', choose:'Choose file', orpaste:'or paste from Excel (first row = column names):', sample:'Load STP sample', tpl:'Download list template',
+  cols:'Columns: Tag, Area, Equip, Desc_EN, Desc_AR, Ref, Unit, Span_Lo, Span_Hi, HH, H, L, LL, DB, Options',
+  typesT:'Equipment types (Equip) and their alarms', nodata:'No equipment yet. Upload a file, paste rows or load the sample.',
+  found:function(n,a){return n+' equipment → '+a+' alarms';}, needHead:'The first row needs the columns Tag, Area and Equip.',
+  next:'Next: settings →', back2:'← Back', gen:'Generate alarms →',
+  hmi:'HMI type', hC:'Comfort / RT Advanced', hU:'Unified', hB:'Both', ar:'Arabic text too (when the project has the ar-SA language)',
+  conn:'Connection name', ttab:'Tag table', fb:'FB name', db:'DB name', proj:'Project / client',
+  optT:'Optional files', logic:'LOGIC alarms — csv with the list columns + PLC_Cond', keep:'Previous alarm_list.csv — existing alarms keep their numbers',
+  likeA:'One alarm exported from TIA (xlsx) — columns match your version', likeT:'One HMI tag exported from TIA (xlsx)', cfg:'Equipment templates (equipment_types.json) — when your PLC library uses other names',
+  loaded:'loaded', rm:'remove',
+  likeNote:'TIA import columns change between versions. First time on a project: export one alarm and one tag from the HMI and upload them here; the tool then uses the same columns.',
+  kA:'alarms', kW:'words (16 alarms each)', kP1:'P1 share', kWarn:'warnings', hero:'alarms generated in', sec:'s',
+  byType:'By type', byPrio:'By priority', byArea:'By area', warnT:'Check these', none:'none',
+  filesT:'Files', all:'Download all (zip)',
+  fd:{'alarm_list.csv':'Master list + Word and Bit','PLC_Alarms.scl':'FB_Alarms + DB_Alarms for the TIA import','HMI_Alarms_comfort.xlsx':'Discrete alarms — Comfort / RT Advanced','HMI_Tags_comfort.xlsx':'ALM_W tags — Comfort / RT Advanced','HMI_Alarms_unified.xlsx':'Discrete alarms — Unified','HMI_Tags_unified.xlsx':'ALM_W tags — Unified','report.txt':'Counts, warnings and TIA steps'},
+  listT:'Alarms', cId:'ID', cP:'P', cType:'Type', cText:'Text', cBit:'Word.Bit', cDelay:'Delay (s)', more:function(n){return '… and '+n+' more in alarm_list.csv';},
+  stepsT:'TIA steps (once per project)',
+  stepsL:['PLC: import PLC_Alarms.scl as an external source → Generate blocks, call "DB_Alarms"(); in OB1 after the equipment logic.','The variable names ({Ref}.Trip, .Cmd, .RunFb, .PV …) must match your library: if not, fill the Ref column or upload equipment templates.','HMI: create the four alarm classes P1_Critical … P4_Warning with their colours, then Import HMI_Tags and then HMI_Alarms.','Compile PLC and HMI, force one bit of each type in PLCSIM and check text, class and info text.'],
+  talk:'Use it on my project (WhatsApp)', again:'Edit inputs', waTxt:'TrueLoop - HMI alarm generator for my project',
+  foot:'everything runs in your browser; your files never leave your device',
+  repT:'General alarm list of the plant', basis:['General alarms (equipment fault, fail to start / stop, valve not open / closed, signal fault, high / low limits, deviation, communication) are generated from each equipment type with fixed rules (alarm philosophy: 9 types, 4 priorities).','One bit per alarm in trigger words: the PLC computes condition, delay and deadband; the HMI holds text, class and languages.','A transmitter signal fault hides its limit alarms (no alarm flood from one broken cable).','Process-logic alarms (interlocks) are written by hand and packed in the same words.']}};
+var TYPES_HELP=[['PUMP / MOTOR','TRIP · FTS · FTSP (+ VIB SEAL TEMP ESTOP)'],['PUMP_VFD / BLOWER_VFD / MOTOR_VFD','+ VFD (+ VFDCOMM)'],['VALVE','NOPEN · NCLOSE (+ FAULT) · STROKE=45'],['AI','SIG + HH H L LL (columns) + DEV=0.8 · HH=P1'],['DEVICE','COMM (remote IO, analyser, Modbus)']];
+
+var S={step:1,eq:[],logic:null,keep:null,likeA:null,likeT:null,cfg:null,hmi:'comfort',ar:false,connection:'HMI_Connection_1',tagtable:'Default tag table',fb:'FB_Alarms',db:'DB_Alarms',project:'',R:null,ms:0,error:''};
+var x=function(){return D[TL.lang]||D.ar;}, esc=function(s){return TL.esc(String(s==null?'':s));};
+var N=function(s){return '<span class="n">'+esc(s)+'</span>';};
+var LOGIC_COLS=E.MASTER.concat(['PLC_Cond']), KEEP_COLS=E.MASTER.concat(E.EXTRA);
+
+function eqObjs(){return E.toObjects(S.eq,E.EQ_COLS);}
+function hasHead(){var h=(S.eq[0]||[]).map(function(c){return String(c).toLowerCase().trim();});return ['tag','area','equip'].every(function(k){return h.indexOf(k)>-1;});}
+function input(){
+  return {equipment:eqObjs(),logic:S.logic?E.toObjects(S.logic.rows,LOGIC_COLS):[],keep:S.keep?E.toObjects(S.keep.rows,KEEP_COLS):[],cfg:S.cfg?S.cfg.cfg:undefined,
+    hmi:S.hmi,langs:S.ar?['en-US','ar-SA']:['en-US'],likeAlarms:S.likeA&&S.likeA.like,likeTags:S.likeT&&S.likeT.like,connection:S.connection,tagtable:S.tagtable,fb:S.fb,db:S.db};
+}
+function preview(){try{return {R:E.build(Object.assign(input(),{hmi:'none'}))};}catch(e){return {err:e.message};}}
+function build(){
+  S.error='';var t0=performance.now();
+  try{S.R=E.build(input());S.ms=performance.now()-t0;S.step=3;}catch(e){S.error=e.message;}
+  render();
+}
+function blob(name,data){
+  var a=document.createElement('a'),type=/\.xlsx$/.test(name)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':/\.zip$/.test(name)?'application/zip':'text/plain;charset=utf-8';
+  a.href=URL.createObjectURL(new Blob([data],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+}
+function slug(){return (S.project||'').replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'')||'alarms';}
+function template(){
+  TLO.download('equipment_list_template.csv',[E.EQ_COLS,['P-101A','PS','PUMP','Lift pump A','طلمبة الرفع A','','','','','','','','','','SEAL;TEMP'],
+    ['LT-101','PS','AI','Wet well level','منسوب البيارة','','m','0','6','5.0','4.2','1.2','0.8','','HH=P1'],['FV-201','BIO','VALVE','Air valve','محبس الهوا','','','','','','','','','','STROKE=45']]);
+}
+function readInto(file,key){
+  var isX=/\.xlsx$/i.test(file.name),isJ=/\.json$/i.test(file.name);
+  var p=isJ?file.text().then(function(t){var c=JSON.parse(t);if(!c.types)throw new Error('no "types" in '+file.name);return {cfg:c};})
+    :TLO.readFile(file).then(function(rows){
+      if(key==='likeA'||key==='likeT'){if(!isX)throw new Error('TIA export = .xlsx');return {like:E.like(rows,null)};}
+      return {rows:rows};});
+  p.then(function(v){v.name=file.name;if(key==='eq'){S.eq=v.rows;S.R=null;}else{S[key]=v;S.R=null;}S.error='';render();})
+   .catch(function(e){S.error=file.name+': '+e.message;render();});
+}
+
+function steps(){
+  var ok1=hasHead()&&eqObjs().length>0;
+  return '<div class="steps no-print">'+x().st.map(function(s,i){var n=i+1,can=n===1||(n===2&&ok1)||(n===3&&!!S.R);
+    return '<button type="button" data-step="'+n+'" class="'+(S.step===n?'on':(n<S.step||(n===3&&S.R))?'done':'')+'"'+(can?'':' disabled')+'>'+s+(n<S.step?' ✓':'')+'</button>';}).join('')+'</div>';
+}
+function step1(){
+  var t=x(),pv=S.eq.length?preview():null,n=eqObjs().length,ok=hasHead()&&n>0&&pv&&pv.R;
+  var info='';
+  if(S.eq.length){
+    if(!hasHead())info='<div class="msg bad">'+t.needHead+'</div>';
+    else if(pv.err)info='<div class="msg bad">'+esc(pv.err)+'</div>';
+    else{var c={};eqObjs().forEach(function(e){var k=String(e.Equip||'').toUpperCase();c[k]=(c[k]||0)+1;});
+      info='<b>'+t.found(N(n),N(pv.R.stats.n))+'</b><div class="chips">'+Object.keys(c).sort().map(function(k){return '<span class="chip">'+esc(k)+' '+N(c[k])+'</span>';}).join('')+'</div>'+
+        (pv.R.warns.length?'<div class="msg warn">'+pv.R.warns.slice(0,4).map(esc).join('<br>')+'</div>':'');}
+  }
+  return '<div class="two"><div style="display:grid;gap:10px">'+
+    '<label class="drop" data-drop="eq"><b>'+t.up+'</b><span class="tag">'+t.choose+'</span><input data-file="eq" type="file" accept=".xlsx,.csv,.txt,.tsv" hidden></label>'+
+    '<span class="muted">'+t.orpaste+'</span><textarea id="paste" placeholder="Tag&#9;Area&#9;Equip&#9;Desc_EN&#9;...&#10;P-101A&#9;PS&#9;PUMP&#9;Lift pump A"></textarea>'+
+    '<div class="row"><button type="button" data-act="sample">'+t.sample+'</button><button type="button" class="lnk" data-act="tpl">'+t.tpl+'</button></div>'+
+    '<p class="muted" style="font-size:.78rem">'+t.cols+'</p></div>'+
+    '<section class="card" style="display:grid;gap:10px">'+(S.eq.length?info:'<p class="muted">'+t.nodata+'</p>')+
+    '<h3 style="margin:6px 0 0">'+t.typesT+'</h3><div class="types">'+TYPES_HELP.map(function(r){return '<span><b>'+esc(r[0])+'</b> — <code>'+esc(r[1])+'</code></span>';}).join('')+'</div></section></div>'+
+    '<div class="row"><button type="button" class="pri" data-step="2"'+(ok?'':' disabled')+'>'+t.next+'</button></div>';
+}
+function fileBox(key,label,accept){
+  var v=S[key],t=x();
+  return '<label class="drop sm" data-drop="'+key+'"><span>'+label+'</span>'+(v?'<span class="ok">✓ '+esc(v.name)+' '+t.loaded+' <button type="button" class="lnk" data-rm="'+key+'">'+t.rm+'</button></span>':'<span class="tag">'+t.choose+'</span>')+
+    '<input data-file="'+key+'" type="file" accept="'+accept+'" hidden></label>';
+}
+function step2(){
+  var t=x(),inp=function(k,l){return '<label>'+l+'<input type="text" data-set="'+k+'" value="'+esc(S[k])+'"></label>';};
+  return '<section class="card" style="display:grid;gap:12px"><div class="grid3">'+
+    '<label>'+t.hmi+'<select data-set="hmi"><option value="comfort"'+(S.hmi==='comfort'?' selected':'')+'>'+t.hC+'</option><option value="unified"'+(S.hmi==='unified'?' selected':'')+'>'+t.hU+'</option><option value="both"'+(S.hmi==='both'?' selected':'')+'>'+t.hB+'</option></select></label>'+
+    inp('connection',t.conn)+inp('tagtable',t.ttab)+inp('fb',t.fb)+inp('db',t.db)+inp('project',t.proj)+'</div>'+
+    '<label class="row" style="gap:8px"><input type="checkbox" data-ar="1" style="width:auto"'+(S.ar?' checked':'')+'> '+t.ar+'</label></section>'+
+    '<section class="card" style="display:grid;gap:10px"><h3 style="margin:0">'+t.optT+'</h3><div class="two">'+
+    fileBox('logic',t.logic,'.csv,.xlsx,.txt')+fileBox('keep',t.keep,'.csv,.xlsx')+fileBox('likeA',t.likeA,'.xlsx')+fileBox('likeT',t.likeT,'.xlsx')+fileBox('cfg',t.cfg,'.json')+
+    '</div><p class="muted">'+t.likeNote+'</p></section>'+
+    '<div class="row"><button type="button" data-step="1">'+t.back2+'</button><button type="button" class="pri" data-act="gen">'+t.gen+'</button></div>';
+}
+function chips(o,p){return '<div class="chips">'+Object.keys(o).sort().map(function(k){return '<span class="chip">'+(p?'<span class="p p'+esc(k)+'">P'+esc(k)+'</span> ':esc(k)+' ')+N(o[k])+'</span>';}).join('')+'</div>';}
+function step3(){
+  var t=x(),R=S.R,st=R.stats,ar=TL.lang==='ar',rows=R.G.rows.slice().sort(function(a,b){return a.Word-b.Word||a.Bit-b.Bit;}),MAX=300;
+  var k=function(v,l,cls){return '<div class="kpi"><small>'+l+'</small><b class="'+(cls||'')+'">'+N(v)+'</b></div>';};
+  return '<div class="hero"><div><div class="big">'+N(st.n)+'</div><small>'+t.hero+' '+N((Math.max(S.ms/1000,0.01)).toFixed(2))+' '+t.sec+'</small></div>'+
+    '<div style="flex:1;min-width:200px">'+chips(st.prio,1)+'</div></div>'+
+    '<div class="kpis">'+k(st.n,t.kA)+k(st.words,t.kW)+k(st.p1pct.toFixed(0)+' %',t.kP1,st.p1pct>5?'bad':'ok')+k(R.warns.length,t.kWarn,R.warns.length?'bad':'ok')+'</div>'+
+    '<section class="card files-card"><h3>'+t.filesT+'</h3><div class="files">'+R.files.map(function(f,i){return '<button type="button" data-dl="'+i+'"><b class="n">'+esc(f.name)+'</b><small>'+esc(t.fd[f.name]||'')+'</small></button>';}).join('')+
+      '<button type="button" class="pri" data-act="zip"><b>'+t.all+'</b><small class="n">'+esc(slug())+'_alarms.zip</small></button></div></section>'+
+    '<div class="two"><section class="card"><h3>'+t.byType+'</h3>'+chips(st.type)+'<h3>'+t.byArea+'</h3>'+chips(st.area)+'</section>'+
+    '<section class="card"><h3>'+t.warnT+'</h3>'+(R.warns.length?'<ul style="margin:0;padding-inline-start:18px;font-size:.82rem">'+R.warns.map(function(w){return '<li class="n" style="display:list-item">'+esc(w)+'</li>';}).join('')+'</ul>':'<p class="ok">'+t.none+'</p>')+'</section></div>'+
+    '<section class="card"><h3>'+t.stepsT+'</h3><ol style="margin:0;padding-inline-start:20px;font-size:.85rem;display:grid;gap:4px">'+t.stepsL.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol></section>'+
+    '<section class="card"><h3>'+t.listT+'</h3><div class="tbl alm"><table><tr><th class="c-id">'+t.cId+'</th><th>'+t.cP+'</th><th class="c-ty">'+t.cType+'</th><th>'+t.cText+'</th><th>'+t.cBit+'</th><th class="c-dl">'+t.cDelay+'</th></tr>'+
+      rows.slice(0,MAX).map(function(r){var tx=ar&&r.Text_AR?r.Text_AR:r.Text_EN;return '<tr><td class="id c-id">'+esc(r.ID)+'</td><td><span class="p p'+esc(r.Priority)+'">P'+esc(r.Priority)+'</span></td><td class="c-ty">'+esc(r.Type)+'</td><td'+(ar&&r.Text_AR?'':' dir="ltr"')+'>'+esc(tx)+'<div class="mid">'+esc(r.ID)+' · '+esc(r.Type)+' · '+esc(r.Delay_s)+' s</div></td><td>'+N(r.Word+'.'+r.Bit)+'</td><td class="c-dl">'+N(r.Delay_s)+'</td></tr>';}).join('')+
+      '</table></div>'+(rows.length>MAX?'<p class="muted">'+t.more(rows.length-MAX)+'</p>':'')+'</section>'+
+    '<div class="row no-print"><a class="back" href="'+WA+encodeURIComponent(t.waTxt)+'" target="_blank" rel="noopener">'+t.talk+'</a><button type="button" class="lnk" data-step="1">'+t.again+'</button></div>';
+}
+function report(){var t=x();return '<section class="rep"><b>TrueLoop · SCADA / HMI — '+t.repT+'</b><br>'+esc(S.project||'')+' · '+new Date().toISOString().slice(0,10)+
+  '<ul>'+t.basis.map(function(b){return '<li>'+esc(b)+'</li>';}).join('')+'</ul></section>';}
+function render(){
+  var app=TL.$('app'),ae=document.activeElement,fk=ae&&ae.dataset&&Object.keys(ae.dataset)[0],fv=fk&&ae.dataset[fk];
+  app.innerHTML=report()+steps()+(S.step===1?step1():S.step===2?step2():step3())+(S.error?'<div class="msg bad">'+esc(S.error)+'</div>':'');
+  if(fk){var el=app.querySelector('[data-'+fk+'="'+CSS.escape(fv)+'"]');if(el&&el.focus)el.focus();}
+}
+var app=TL.$('app');
+app.addEventListener('click',function(e){
+  var el=e.target.closest('[data-step],[data-act],[data-dl],[data-rm]');if(!el||el.disabled||el.tagName==='SELECT')return;var d=el.dataset;
+  if(d.rm){e.preventDefault();S[d.rm]=null;S.R=null;render();}
+  else if(d.step){S.step=+d.step;S.error='';render();}
+  else if(d.act==='sample'){S.eq=ALARM_SAMPLE.equipment;S.logic={name:'logic_example.csv',rows:ALARM_SAMPLE.logic};S.project=ALARM_SAMPLE.project;S.R=null;S.error='';render();}
+  else if(d.act==='tpl')template();
+  else if(d.act==='gen')build();
+  else if(d.act==='zip')blob(slug()+'_alarms.zip',S.R.zip());
+  else if(d.dl){var f=S.R.files[+d.dl];blob(f.name,f.bin||f.text);}
+});
+app.addEventListener('change',function(e){var d=e.target.dataset;
+  if(d.file&&e.target.files[0])readInto(e.target.files[0],d.file);
+  else if(d.ar){S.ar=e.target.checked;S.R=null;}
+  else if(d.set==='hmi'){S.hmi=e.target.value;S.R=null;}
+});
+app.addEventListener('input',function(e){var d=e.target.dataset;
+  if(e.target.id==='paste'){var v=e.target.value;if(v.trim()){S.eq=TLO.parseText(v);S.R=null;render();var p=TL.$('paste');if(p){p.value=v;p.focus();}}}
+  else if(d.set&&d.set!=='hmi'){S[d.set]=e.target.value;S.R=null;}
+});
+app.addEventListener('dragover',function(e){var z=e.target.closest('[data-drop]');if(z){e.preventDefault();z.classList.add('over');}});
+app.addEventListener('dragleave',function(e){var z=e.target.closest('[data-drop]');if(z)z.classList.remove('over');});
+app.addEventListener('drop',function(e){var z=e.target.closest('[data-drop]');if(z){e.preventDefault();z.classList.remove('over');if(e.dataTransfer.files[0])readInto(e.dataTransfer.files[0],z.dataset.drop);}});
+TL.init({root:'../../',dict:D,title:'title',ver:VER,id:'alarms',onLang:render});
+TL.$('verTxt').textContent='v'+VER;
+TL.$('printBtn').onclick=function(){window.print();};
+TL.applyLang();
+render();
+})();
+</script>
+</body>
+</html>
