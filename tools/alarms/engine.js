@@ -38,6 +38,14 @@
         { cond: 'L', when: 'L', type: 'LO', prio: 3, delay: 'DH', suppress: 'SIG', plc: '{Ref}.PV <= {L}', hold: '{Ref}.PV < {L} + {DB}', en: '{Tag} {Desc} low', ar: 'منخفض L - {DescAR} ({Tag})', cause: 'Value below the L limit ({L} {Unit})', action: 'Watch the trend; check the process before it reaches LL' },
         { cond: 'LL', when: 'LL', type: 'LO', prio: 2, delay: 'DHH', suppress: 'SIG', plc: '{Ref}.PV <= {LL}', hold: '{Ref}.PV < {LL} + {DB}', en: '{Tag} {Desc} low-low', ar: 'منخفض جدا LL - {DescAR} ({Tag})', cause: 'Value below the LL limit ({LL} {Unit})', action: 'Confirm with the local reading; protect the equipment now' },
         { cond: 'DEV', when: 'DEV', type: 'DEV', prio: 3, delay: 'DDEV', suppress: 'SIG', plc: 'ABS({Ref}.PV - {Ref}.SP) > {DEV}', hold: 'ABS({Ref}.PV - {Ref}.SP) > {DEV} - {DB}', en: '{Tag} {Desc} deviation from setpoint', ar: 'انحراف عن القيمة المطلوبة - {DescAR} ({Tag})', cause: 'PV away from SP by more than {DEV} {Unit}: loop not able to follow (equipment, tuning, load)', action: 'Check the control equipment of this loop (blower / dosing pump / valve) and its mode' }] },
+      RTD: { base: 'AI', alarms: [
+        { cond: 'SIG', type: 'SIG', prio: 3, delay: 2, plc: '{Ref}.Raw >= 32767', en: '{Tag} {Desc} sensor fault', ar: 'عطل الحساس - {DescAR} ({Tag})', cause: 'RTD wire break / short (raw 32767 overflow)', action: 'Check the Pt100 wiring and the terminal head; measure the resistance' }] },
+      SWITCH_HI: { alarms: [
+        { cond: 'SW', type: 'HI', prio: 2, delay: 2, plc: '{Ref}.State', en: '{Tag} {Desc}', ar: 'إنذار عالي - {DescAR} ({Tag})', cause: 'Process switch active (level / pressure / flow above its set point)', action: 'Confirm on site; check the process and the switch' }] },
+      SWITCH_LO: { alarms: [
+        { cond: 'SW', type: 'LO', prio: 2, delay: 2, plc: '{Ref}.State', en: '{Tag} {Desc}', ar: 'إنذار منخفض - {DescAR} ({Tag})', cause: 'Process switch active (level / pressure / flow below its set point)', action: 'Confirm on site; protect the equipment (dry run / low suction)' }] },
+      DI_FAULT: { alarms: [
+        { cond: 'FLT', type: 'EQP', prio: 2, delay: 1, plc: '{Ref}.State', en: '{Tag} {Desc}', ar: 'عطل - {DescAR} ({Tag})', cause: 'Fault contact of the equipment / panel', action: 'Check the equipment or panel named in the text and its local indication' }] },
       DEVICE: { alarms: [
         { cond: 'COMM', type: 'COMM', prio: 2, delay: 5, plc: '{Ref}.CommFault', en: '{Tag} {Desc} communication lost', ar: 'انقطاع الاتصال - {DescAR} ({Tag})', cause: 'Network cable / switch, device power off, wrong address', action: 'Check device power, network cable and LEDs' }] }
     }
@@ -45,7 +53,7 @@
   var MASTER = ['ID', 'Area', 'Tag', 'Type', 'Priority', 'Cond', 'Limit_Lo', 'Limit_Hi', 'Delay_s', 'Deadband', 'Text_EN',
     'Text_AR', 'Cause', 'Action', 'Ack', 'Remote', 'Suppress_By'];
   var EXTRA = ['PLC_Cond', 'Word', 'Bit', 'HMI_Tag'];
-  var EQ_COLS = ['Tag', 'Area', 'Equip', 'Desc_EN', 'Desc_AR', 'Ref', 'Unit', 'Span_Lo', 'Span_Hi', 'HH', 'H', 'L', 'LL', 'DB', 'Options'];
+  var EQ_COLS = ['Tag', 'Area', 'Equip', 'Desc_EN', 'Desc_AR', 'Ref', 'Unit', 'Span_Lo', 'Span_Hi', 'HH', 'H', 'L', 'LL', 'DB', 'Options', 'Signals'];
   var LIMITS = ['HH', 'H', 'L', 'LL'];
 
   function GenError(msg) { var e = new Error(msg); e.gen = true; return e; }
@@ -78,8 +86,12 @@
     seen = seen || [];
     if (!types[name]) throw GenError('unknown Equip type ' + JSON.stringify(name) + ' (known: ' + Object.keys(types).sort().join(', ') + ')');
     if (seen.indexOf(name) > -1) throw GenError('type ' + name + ' inherits itself');
-    var t = types[name], base = t.base ? typeAlarms(types, t.base, seen.concat(name)) : [];
-    return base.concat(t.alarms || []);
+    var t = types[name], out = t.base ? typeAlarms(types, t.base, seen.concat(name)) : [];
+    (t.alarms || []).forEach(function (a) {   // same cond as the base -> replaces it (RTD SIG)
+      var i = out.findIndex(function (b) { return b.cond === a.cond; });
+      if (i < 0) out.push(a); else { out = out.slice(); out[i] = a; }
+    });
+    return out;
   }
   function delayOf(d, vars) {
     if (typeof d === 'number') return d;
@@ -87,12 +99,21 @@
   }
   function types(cfg) { return Object.keys(cfg.types); }
 
-  function expand(eqRows, cfg) {
+  var MEMBER = /\{Ref\}\.(\w+)/g;
+  function members(expr) { var m, o = []; MEMBER.lastIndex = 0; while ((m = MEMBER.exec(expr || ''))) o.push(m[1]); return o; }
+  function bind(expr, sig) {   // {Ref}.Member -> "IO_TAG" from the Signals column; null when a member is not in it
+    if (!Object.keys(sig).length) return expr;
+    if (members(expr).some(function (m) { return !(m in sig); })) return null;
+    return String(expr || '').replace(MEMBER, function (x, m) { return '"' + sig[m] + '"'; });
+  }
+  function expand(eqRows, cfg, skipped) {
     var out = [], warns = [];
+    skipped = skipped || [];
     eqRows.forEach(function (e, n) {
       var tag = s(e.Tag), area = s(e.Area).toUpperCase(), equip = s(e.Equip).toUpperCase();
       if (!(tag && area && equip)) throw GenError('equipment line ' + (n + 2) + ': Tag, Area and Equip are required');
-      var sym = tag.replace(/[^A-Za-z0-9_]/g, ''), o = parseOptions(e.Options), flags = o.flags, kv = o.kv;
+      var sym = tag.replace(/[^A-Za-z0-9_]/g, ''), o = parseOptions(e.Options), flags = o.flags, kv = o.kv, sig = {};
+      s(e.Signals).split(/[;\s]+/).forEach(function (p) { var i = p.indexOf('='); if (i > -1) sig[p.slice(0, i).trim()] = p.slice(i + 1).trim(); });
       var vars = Object.assign({}, cfg.vars || {});
       Object.keys(kv).forEach(function (k) { if (k in vars) vars[k] = parseFloat(kv[k]); });
       var lim = {}; LIMITS.forEach(function (k) { lim[k] = s(e[k]); });
@@ -109,7 +130,13 @@
       alarms.forEach(function (a) {
         var w = a.when;
         if (w && flags.indexOf(w) < 0 && !((w in lim) && lim[w] !== '')) return;
-        var cond = a.cond, prio = parseInt(a.prio, 10);
+        var cond = a.cond, plc = bind(a.plc, sig), hold = bind(a.hold || '', sig);
+        if (plc === null || hold === null) {
+          var need = members(a.plc + ' ' + (a.hold || '')).filter(function (m, i, l) { return !(m in sig) && l.indexOf(m) === i; });
+          skipped.push(area + '-' + sym + '-' + cond + ' needs ' + need.join(', ') + ' (not in Signals)');
+          return;
+        }
+        var prio = parseInt(a.prio, 10);
         if (String(kv[cond] || '').toUpperCase().indexOf('P') === 0) prio = parseInt(kv[cond].slice(1), 10);
         var id = area + '-' + sym + '-' + cond, lo = '1', hi = '1';
         if (cond === 'HH' || cond === 'H' || cond === 'DEV') { lo = lim[cond] || ''; hi = ''; }
@@ -117,7 +144,7 @@
         out.push({ ID: id, Area: area, Tag: tag, Type: a.type, Priority: String(prio), Cond: cond, Limit_Lo: lo, Limit_Hi: hi,
           Delay_s: g6(delayOf(a.delay || 0, vars)), Deadband: a.hold ? db : '', Text_EN: fill(a.en, ctx), Text_AR: fill(a.ar, ctx),
           Cause: fill(a.cause, ctx), Action: fill(a.action, ctx), Ack: prio <= 3 ? 'yes' : 'no', Remote: '',
-          Suppress_By: made[a.suppress || ''] || '', PLC_Cond: fill(a.plc, ctx), _hold: fill(a.hold || '', ctx) });
+          Suppress_By: made[a.suppress || ''] || '', PLC_Cond: fill(plc, ctx), _hold: fill(hold, ctx) });
         made[cond] = id;
       });
     });
@@ -151,12 +178,12 @@
 
   // in: {equipment:[obj], logic:[obj], keep:[obj], cfg} -> {rows (allocation order), nwords, warns, freed}
   function generate(inp) {
-    var cfg = inp.cfg || CFG, x = expand(inp.equipment || [], cfg), rows = x.rows.concat(logicRows(inp.logic || []));
+    var cfg = inp.cfg || CFG, skipped = [], x = expand(inp.equipment || [], cfg, skipped), rows = x.rows.concat(logicRows(inp.logic || []));
     var cnt = {}; rows.forEach(function (r) { cnt[r.ID] = (cnt[r.ID] || 0) + 1; });
     var dup = Object.keys(cnt).filter(function (k) { return cnt[k] > 1; });
     if (dup.length) throw GenError('duplicate alarm IDs: ' + dup.join(', '));
     var a = allocate(rows, inp.keep);
-    return { rows: rows, nwords: a.nwords, warns: x.warns, freed: a.freed, cfg: cfg };
+    return { rows: rows, nwords: a.nwords, warns: x.warns, freed: a.freed, cfg: cfg, skipped: skipped, review: inp.review || [] };
   }
 
   function csvText(rows) {
@@ -268,6 +295,8 @@
     var L = ['gen_alarms report', '=================', 'Alarms: ' + st.n + ' in ' + G.nwords + ' trigger words (ALM_W00..ALM_W' + w2(last) + ' -> ' + o.db + '.W[0..' + last + '])', '',
       line('Type', st.type), line('Priority', st.prio, 1), line('Area', st.area), '', 'Warnings:'];
     L = L.concat(w.length ? w.map(function (x) { return '  - ' + x; }) : ['  none']);
+    if (G.skipped.length) L = L.concat(['', 'Not generated (signal not in the I/O list):'], G.skipped.map(function (x) { return '  - ' + x; }));
+    if (G.review.length) L = L.concat(['', 'From the I/O list (io_to_equipment.py):'], G.review.map(function (x) { return '  ' + x; }));
     L = L.concat(['', 'Files:'], files.map(function (f) { return '  ' + f; }));
     L = L.concat(['', 'Manual steps in TIA (once per project):',
       '  1. PLC: import PLC_Alarms.scl as external source -> Generate blocks; call "' + o.db + '"(); in OB1 (after the',
@@ -329,9 +358,138 @@
     ]);
   }
 
+  // ---- I/O list -> equipment list (= claude-kit io_to_equipment.py) ----
+  var ROLE = { RUN: 'RunFb', RUNNING: 'RunFb', RUNFB: 'RunFb', RUN_FB: 'RunFb', RNG: 'RunFb', ON: 'RunFb', FB: 'RunFb',
+    TRIP: 'Trip', TRP: 'Trip', OL: 'Trip', OVL: 'Trip', OVERLOAD: 'Trip', FLT: 'Trip', FAULT: 'Trip', FAIL: 'Trip',
+    START: 'Cmd', STR: 'Cmd', CMD: 'Cmd', RUNCMD: 'Cmd', RUN_CMD: 'Cmd', ONCMD: 'Cmd',
+    VFDFLT: 'VfdFault', VFD_FLT: 'VfdFault', VFDF: 'VfdFault', DRVFLT: 'VfdFault', DRV_FLT: 'VfdFault',
+    VIB: 'Vib', VIBR: 'Vib', SEAL: 'Seal', LEAK: 'Seal', MOIST: 'Seal', WET: 'Seal',
+    TEMP: 'WindTemp', THERM: 'WindTemp', PTC: 'WindTemp', WTEMP: 'WindTemp', KLIXON: 'WindTemp',
+    ESTOP: 'EStop', ES: 'EStop', EMG: 'EStop', EMERG: 'EStop',
+    ZSO: 'ZSO', OPN: 'ZSO', OPENED: 'ZSO', LSO: 'ZSO', OPNFB: 'ZSO', OPEN_FB: 'ZSO',
+    ZSC: 'ZSC', CLS: 'ZSC', CLOSED: 'ZSC', LSC: 'ZSC', CLSFB: 'ZSC', CLOSE_FB: 'ZSC',
+    TRQ: 'Fault', TORQUE: 'Fault', COMM: 'CommFault', COM: 'CommFault', COMMFLT: 'CommFault',
+    SPEED: 'SpeedRef', SPD: 'SpeedRef', SPEEDREF: 'SpeedRef', FREQ: 'SpeedRef', REF: 'SpeedRef',
+    SPDFB: 'SpeedFb', SPEEDFB: 'SpeedFb', FREQFB: 'SpeedFb', HZ: 'SpeedFb',
+    AUTO: 'Mode', REM: 'Mode', REMOTE: 'Mode', LOCAL: 'Mode', MAN: 'Mode', AM: 'Mode', LR: 'Mode', RATE: 'Out', STROKE: 'Out', OUT: 'Out' };
+  var SET = function (a) { var o = {}; a.forEach(function (k) { o[k] = 1; }); return o; };
+  var PUMP = SET(['P', 'PU', 'PMP', 'DP', 'MP']), BLOWER = SET(['B', 'BL', 'BLW', 'K', 'AB']),
+    MOTOR = SET(['M', 'MX', 'MIX', 'AG', 'SCR', 'SC', 'CV', 'CONV', 'FAN', 'CMP', 'COMP', 'SCRP', 'THK', 'DW', 'SP', 'BS', 'GR']),
+    VALVE = SET(['MOV', 'XV', 'FV', 'SV', 'V', 'BV', 'KV', 'ZV', 'AV', 'DV', 'PV', 'LV', 'TV']);
+  var NAME = { P: ['Pump', 'طلمبة'], B: ['Blower', 'نافخ'], MX: ['Mixer', 'خلاط'], M: ['Motor', 'موتور'], AG: ['Agitator', 'مقلب'],
+    SCR: ['Screen', 'مصفاة'], SC: ['Screen', 'مصفاة'], CV: ['Conveyor', 'سير'], FAN: ['Fan', 'مروحة'],
+    MOV: ['Motorized valve', 'محبس كهربائي'], XV: ['On/off valve', 'محبس'], FV: ['Valve', 'محبس'], SV: ['Solenoid valve', 'محبس سولينويد'] };
+  var SWITCH = /^([A-Z])S(HH|H|LL|L)$/, FAULT_WORDS = /(FLT|FAULT|FAIL|ALM|ALARM|DOOR|TRIP|ESTOP)/i;
+  var IO_COLS = ['Tag', 'Area', 'Equip', 'Desc_EN', 'Desc_AR', 'Ref', 'Unit', 'Span_Lo', 'Span_Hi', 'HH', 'H', 'L', 'LL', 'DB', 'Options', 'Signals'];
+  function colIdx(head, re, used) { for (var i = 0; i < head.length; i++) if ((used || []).indexOf(i) < 0 && re.test(String(head[i] == null ? '' : head[i]))) return i; return -1; }
+  function findHeader(rows) {
+    for (var h = 0; h < Math.min(rows.length, 15); h++) {
+      var r = rows[h], t = colIdx(r, /^(type|i\/?o ?type|signal type|io|نوع)/i);
+      if (t < 0) continue;
+      var tag = colIdx(r, /tag|signal|point|تاج/i, [t]);
+      return { h: h + 1, m: { tag: tag, type: t, desc: colIdx(r, /desc|service|وصف/i, [t, tag]), area: colIdx(r, /area|panel|location|zone|منطقة|لوحة/i, [t, tag]),
+        unit: colIdx(r, /^unit|وحدة/i, [t, tag]), lo: colIdx(r, /min|range ?lo|lrv|from/i, [t, tag]), hi: colIdx(r, /max|range ?hi|urv|to$/i, [t, tag]) } };
+    }
+    return { h: 0, m: { tag: 0, type: 1, desc: 2, area: 3, unit: -1, lo: -1, hi: -1 } };
+  }
+  function normType(raw) {
+    var t = String(raw == null ? '' : raw).toUpperCase().replace(/[^A-Z]/g, '');
+    var T = [['DI', /^(DI|DIN|DIGITALIN(PUT)?|BI)$/], ['DO', /^(DO|DQ|DOUT|DIGITALOUT(PUT)?|BO)$/], ['AI', /^(AI|AIN|ANALOGIN(PUT)?)$/], ['AO', /^(AO|AQ|AOUT|ANALOGOUT(PUT)?)$/], ['RTD', /^(RTD|PT100|TC)$/]];
+    for (var i = 0; i < T.length; i++) if (T[i][1].test(t)) return T[i][0];
+    return t;
+  }
+  function prefixOf(base) { var m = /^([A-Za-z]+)/.exec(base); return m ? m[1].toUpperCase() : ''; }
+  function commonDesc(descs, base) {
+    var words = descs.filter(function (d) { return d; }).map(function (d) { return d.split(/\s+/).filter(Boolean); });
+    if (!words.length) return '';
+    var out = [];
+    for (var i = 0; i < words[0].length; i++) {
+      var w = words[0][i];
+      if (words.every(function (x) { return x.length > i && x[i].toLowerCase() === w.toLowerCase(); })) out.push(w); else break;
+    }
+    var d = out.join(' ').trim().replace(/^[ \-:,]+|[ \-:,]+$/g, '');
+    if (words.length === 1) d = words[0].join(' ');
+    var n = function (v) { return v.replace(/\W/g, '').toUpperCase(); };
+    return n(d) === n(base) ? '' : d;
+  }
+  function isIOList(rows) { var r = findHeader(rows); return r.h > 0 && !(rows[r.h - 1] || []).some(function (c) { return /^equip$/i.test(String(c).trim()); }); }
+  function fromIO(rows) {
+    var H = findHeader(rows), m = H.m, get = function (r, k) { return m[k] >= 0 && m[k] < r.length && r[m[k]] != null ? String(r[m[k]]).trim() : ''; };
+    var sigs = [];
+    rows.slice(H.h).forEach(function (r) {
+      var tag = get(r, 'tag'), ty = normType(get(r, 'type'));
+      if (tag && ty) sigs.push({ tag: tag, type: ty, desc: get(r, 'desc'), area: get(r, 'area'), unit: get(r, 'unit'), lo: get(r, 'lo'), hi: get(r, 'hi') });
+    });
+    var groups = {}, order = [];
+    sigs.forEach(function (x) {
+      var mm = /^(.*?\d+[A-Z]?)[-_. ]([A-Za-z][A-Za-z0-9_]*)$/.exec(x.tag), base = mm ? mm[1] : x.tag, suf = mm ? mm[2].toUpperCase() : '';
+      if (!groups[base]) { groups[base] = []; order.push(base); }
+      groups[base].push(Object.assign({}, x, { suf: suf }));
+    });
+    var eq = [], used = {}, review = [];
+    order.forEach(function (base) {
+      var g = groups[base], pre = prefixOf(base), roles = {};
+      g.forEach(function (x) {
+        var role = ROLE[x.suf];
+        if (x.suf === 'OPEN' || x.suf === 'CLOSE') role = x.type === 'DI' ? (x.suf === 'OPEN' ? 'ZSO' : 'ZSC') : (x.suf === 'OPEN' ? 'CmdOpen' : 'CmdClose');
+        if (role && !(role in roles)) roles[role] = x.tag;
+      });
+      var area = (g[0].area || 'GEN').replace(/[^A-Za-z0-9]/g, '').toUpperCase() || 'GEN', desc = commonDesc(g.map(function (x) { return x.desc; }), base);
+      var nm = NAME[pre] || ['', ''];
+      var row = { Tag: base, Area: area, Desc_EN: desc || nm[0] || base, Desc_AR: desc ? '' : nm[1], Unit: '', Span_Lo: '', Span_Hi: '', Options: '', Signals: '' };
+      var flags = [], take = [], has = function (k) { return k in roles; };
+      var motorLike = (has('Trip') || has('RunFb') || has('Cmd')) && !(has('ZSO') || has('ZSC'));
+      var one = g.length === 1 && !g[0].suf;
+      if (one && (g[0].type === 'AI' || g[0].type === 'RTD')) {
+        var x = g[0];
+        Object.assign(row, { Equip: x.type === 'RTD' ? 'RTD' : 'AI', Unit: x.unit, Span_Lo: x.lo, Span_Hi: x.hi, Desc_EN: x.desc || base, Desc_AR: '', Signals: 'Raw=' + x.tag });
+        take = [x.tag];
+      } else if (one && g[0].type === 'DI' && SWITCH.test(pre)) {
+        var lvl = SWITCH.exec(pre)[2];
+        Object.assign(row, { Equip: lvl.indexOf('H') > -1 ? 'SWITCH_HI' : 'SWITCH_LO', Desc_EN: g[0].desc || base, Desc_AR: '', Signals: 'State=' + g[0].tag });
+        if (lvl.length === 1) flags.push('SW=P3');
+        take = [g[0].tag];
+      } else if (has('ZSO') || has('ZSC') || (VALVE[pre] && has('CmdOpen'))) {
+        row.Equip = 'VALVE';
+        if (has('Fault') || has('Trip')) { flags.push('FAULT'); if (!has('Fault')) roles.Fault = roles.Trip; }
+      } else if (motorLike || PUMP[pre] || BLOWER[pre] || MOTOR[pre]) {
+        var vfd = has('SpeedRef') || has('SpeedFb') || has('VfdFault');
+        row.Equip = (PUMP[pre] ? 'PUMP' : BLOWER[pre] ? 'BLOWER' : 'MOTOR') + (vfd ? '_VFD' : '');
+        [['VIB', 'Vib'], ['SEAL', 'Seal'], ['TEMP', 'WindTemp'], ['ESTOP', 'EStop']].forEach(function (f) { if (has(f[1])) flags.push(f[0]); });
+        if (vfd && has('CommFault')) flags.push('VFDCOMM');
+      } else if (g.length === 1 && g[0].type === 'DI' && FAULT_WORDS.test(g[0].tag + ' ' + g[0].desc)) {
+        Object.assign(row, { Equip: 'DI_FAULT', Desc_EN: g[0].desc || base, Desc_AR: '', Signals: 'State=' + g[0].tag });
+        take = [g[0].tag];
+      } else if (has('CommFault')) row.Equip = 'DEVICE';
+      else return;
+      if (!row.Signals) {
+        row.Signals = Object.keys(roles).filter(function (k) { return ['Mode', 'Out', 'SpeedRef', 'SpeedFb', 'CmdClose'].indexOf(k) < 0; }).map(function (k) { return k + '=' + roles[k]; }).join(';');
+        take = Object.keys(roles).map(function (k) { return roles[k]; });
+      }
+      row.Options = flags.join(';');
+      take.forEach(function (t) { used[t] = 1; });
+      eq.push(row);
+    });
+    var unused = sigs.filter(function (x) { return !used[x.tag]; }), pad = function (v, n) { v = String(v); while (v.length < n) v += ' '; return v; };
+    review.push('I/O list: ' + sigs.length + ' signals -> ' + eq.length + ' equipment; ' + (sigs.length - unused.length) + ' signals used for alarms.');
+    if (unused.length) { review.push('Signals not used for alarms (modes, commands, set-points, outputs - check none is an alarm):'); unused.forEach(function (x) { review.push('  ' + pad(x.tag, 16) + ' ' + pad(x.type, 4) + ' ' + x.desc); }); }
+    var noar = eq.filter(function (e) { return !e.Desc_AR; });
+    if (noar.length) review.push('Desc_AR empty for ' + noar.length + ' equipment (Arabic text then shows the English name): fill it when the HMI is Arabic.');
+    var lim = eq.filter(function (e) { return e.Equip === 'AI' || e.Equip === 'RTD'; }).map(function (e) { return e.Tag; });
+    if (lim.length) review.push('Transmitters get SIG only: add HH / H / L / LL (and Span) from the set-point list for: ' + lim.join(', '));
+    if (eq.some(function (e) { return e.Equip === 'VALVE'; })) review.push('Valves: open / close commands are read as maintained outputs; with pulse outputs use the valve block (Ref).');
+    if (eq.some(function (e) { return /^SWITCH/.test(e.Equip); })) review.push('Level / pressure switches: alarm when the DI is 1; for fail-safe (NC) wiring put NOT in front in PLC_Alarms.scl.');
+    return { eq: eq, review: review, signals: sigs.length };
+  }
+  function eqCsv(eq) {
+    var q = function (v) { v = v == null ? '' : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return [IO_COLS.join(',')].concat(eq.map(function (e) { return IO_COLS.map(function (c) { return q(e[c]); }).join(','); })).join('\r\n') + '\r\n';
+  }
+
   // everything in one call: in = generate input + {hmi:'comfort'|'unified'|'both'|'none', langs, likeAlarms, likeTags, connection, tagtable, fb, db}
   function build(inp) {
     var o = Object.assign({ hmi: 'comfort', langs: ['en-US'], connection: 'HMI_Connection_1', tagtable: 'Default tag table', fb: 'FB_Alarms', db: 'DB_Alarms' }, inp);
+    if (inp.io) { var c = fromIO(inp.io); inp = Object.assign({}, inp, { equipment: c.eq, review: c.review }); o.review = c.review; }
     var G = generate(inp), files = [{ name: 'alarm_list.csv', text: '﻿' + csvText(G.rows) }, { name: 'PLC_Alarms.scl', text: '﻿' + scl(G, o.fb, o.db).replace(/\n/g, '\r\n') }];
     var hmis = o.hmi === 'both' ? ['comfort', 'unified'] : o.hmi === 'none' ? [] : [o.hmi];
     hmis.forEach(function (h) {
@@ -340,10 +498,11 @@
       files.push({ name: 'HMI_Tags_' + h + '.xlsx', sheet: S.tags, bin: xlsx(S.tags.sheet, S.tags.head, S.tags.data) });
     });
     files.push({ name: 'report.txt', text: report(G, files.map(function (f) { return f.name; }), o) });
+    if (inp.io) files.push({ name: 'equipment_from_io.csv', text: '\ufeff' + eqCsv(inp.equipment) });
     return { G: G, stats: stats(G), warns: warnings(G), files: files, zip: function () { return zip(files.map(function (f) { return { name: f.name, data: f.bin || f.text }; })); } };
   }
 
   return { CFG: CFG, MASTER: MASTER, EXTRA: EXTRA, EQ_COLS: EQ_COLS, types: types, toObjects: toObjects, parseOptions: parseOptions,
     generate: generate, csvText: csvText, scl: scl, tlit: tlit, hmiSheets: hmiSheets, like: like, stats: stats, warnings: warnings,
-    report: report, xlsx: xlsx, zip: zip, build: build };
+    report: report, xlsx: xlsx, zip: zip, build: build, fromIO: fromIO, isIOList: isIOList, eqCsv: eqCsv };
 });

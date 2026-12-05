@@ -35,6 +35,18 @@ const FX = path.join(__dirname, 'fixtures');
     const ux = await get('[data-dl="2"]');
     const rows = await pg.evaluate(async b64 => { const u = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); return await readXlsx(u.buffer); }, ux.buf.toString('base64'));
     check('like: same 6 columns, <body> text, priority 12', rows[0].length === 6 && rows[1][1] === '<body><p>[EQP] P-1001A Lift pump A tripped</p></body>' && rows[1][5] === 12, JSON.stringify(rows[1]));
+    // project I/O list straight in
+    await pg.click('button[data-step="1"]'); await pg.click('[data-act="sampleio"]');
+    const ti = await pg.textContent('#app');
+    check('I/O sample: 86 signals -> 33 equipment -> 63 alarms + review shown', ti.includes('86 signals → 33 equipment → 63 alarms') && ti.includes('ALARM-HORN') && ti.includes('BIO-B201A-VFD needs VfdFault'));
+    await pg.screenshot({ path: path.join(OUT, 'alarms_io_step1.png'), fullPage: true });
+    await pg.click('button[data-step="2"]'); await pg.selectOption('[data-set="hmi"]', 'comfort'); await pg.click('[data-rm="likeA"]'); await pg.click('[data-act="gen"]'); await pg.waitForSelector('.hero');
+    const names = await pg.$$eval('[data-dl] b', b => b.map(x => x.textContent));
+    check('I/O: 6 files incl. equipment_from_io.csv', names.length === 6 && names.includes('equipment_from_io.csv'), names.join(','));
+    const ioCsv = await get('[data-dl="' + names.indexOf('alarm_list.csv') + '"]');
+    check('I/O: alarm_list.csv = Python fixture', ioCsv.buf.toString('utf8') === fs.readFileSync(path.join(FX, 'expected_io_alarm_list.csv'), 'utf8'));
+    const ioEq = await get('[data-dl="' + names.indexOf('equipment_from_io.csv') + '"]');
+    check('I/O: equipment_from_io.csv = Python fixture', ioEq.buf.toString('utf8') === fs.readFileSync(path.join(FX, 'expected_io_equipment.csv'), 'utf8'));
     // bad input
     await pg.click('button[data-step="1"]'); await pg.fill('#paste', 'Tag\tArea\tEquip\nX-1\tPS\tROBOT'); await pg.waitForTimeout(200);
     check('unknown type shows a clear error', (await pg.textContent('#app')).includes('unknown Equip type "ROBOT"'));

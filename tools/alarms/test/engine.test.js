@@ -38,6 +38,16 @@ check('like export: headers, <body> text, Arabic first, defaults kept',
   r1[0] === 'ALM_PS_P1001A_TRIP' && r1[1] === '<body><p>[EQP] P-1001A Lift pump A tripped</p></body>' && /^<body><p>فصل/.test(r1[2]) &&
   r1[3] === 'ALM_W00' && r1[4] === 0 && r1[5] === 'P2_Abnormal' && r1[6] === 'keepme', JSON.stringify(r1));
 
+// project I/O list -> equipment -> alarms (= Python io_to_equipment.py + gen_alarms.py --io)
+const ioRows = TLO.parseText(rd('io_list.csv'));
+check('I/O list detected as I/O list, equipment list not', E.isIOList(ioRows) && !E.isIOList(TLO.parseText(rd('equipment.csv'))));
+const RI = E.build({ io: ioRows, hmi: 'none' }), fI = n => RI.files.find(f => f.name === n);
+check('I/O: equipment_from_io.csv = Python', fI('equipment_from_io.csv').text === rd('expected_io_equipment.csv'), firstDiff(fI('equipment_from_io.csv').text, rd('expected_io_equipment.csv')));
+check('I/O: alarm_list.csv = Python (63 alarms)', RI.stats.n === 63 && fI('alarm_list.csv').text === rd('expected_io_alarm_list.csv'), firstDiff(fI('alarm_list.csv').text, rd('expected_io_alarm_list.csv')));
+check('I/O: PLC_Alarms.scl = Python (I/O tags, no {Ref})', fI('PLC_Alarms.scl').text === rd('expected_io_PLC_Alarms.scl') && !fI('PLC_Alarms.scl').text.includes('{Ref}'));
+const ioRep = fI('report.txt').text;
+check('I/O: report lists skipped VFD alarms and the unused horn', ioRep.includes('BIO-B201A-VFD needs VfdFault') && ioRep.includes('ALARM-HORN'));
+
 // errors and warnings
 let err = ''; try { E.build({ equipment: [{ Tag: 'X-1', Area: 'PS', Equip: 'ROBOT' }] }); } catch (e) { err = e.message; }
 check('unknown type -> clear error', /unknown Equip type "ROBOT"/.test(err), err);

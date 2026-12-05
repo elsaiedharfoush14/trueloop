@@ -16,7 +16,7 @@ Live: https://elsaiedharfoush14.github.io/trueloop/ — GitHub Pages from `main`
 - `tools/io-cards/` (Optimise): I/O list -> cheapest PLC card mix (spare per type, duty/standby on different cards, max modules)
   + channel list; `tools/blend/` (Optimise): product water blend + lime/CO2 remineralisation at lowest cost with a safety margin
   (pH / LSI not in the model). Engines = claude-kit `design-optimizer/tools/io_cards.py` / `blend.py`. Each: `test/engine.test.js` + `test/e2e.js`.
-- `tools/alarms/` (SCADA / HMI): equipment list -> general alarms (alarm_list.csv, PLC_Alarms.scl, TIA HMI import xlsx for
+- `tools/alarms/` (SCADA / HMI): project I/O list or equipment list -> general alarms (alarm_list.csv, PLC_Alarms.scl, TIA HMI import xlsx for
   Comfort / RT Advanced and Unified, zip). Engine = claude-kit `skills/alarm-standard/gen_alarms.py` + `equipment_types.json`
   (templates copied into `engine.js`: change both). Own .xlsx/.zip writer in `engine.js`. Tests: `node tools/alarms/test/engine.test.js`
   (= Python byte for byte) + `node tools/alarms/test/e2e.js`. Spec `docs/specs/2026-12-05-alarms.md`.

@@ -1,0 +1,87 @@
+Tag,Type,Description,Area
+P-101A-RUN,DI,Lift pump A running,LIFT
+P-101A-TRIP,DI,Lift pump A trip,LIFT
+P-101A-AUTO,DI,Lift pump A in auto,LIFT
+P-101A-START,DO,Lift pump A start,LIFT
+P-101B-RUN,DI,Lift pump B running,LIFT
+P-101B-TRIP,DI,Lift pump B trip,LIFT
+P-101B-AUTO,DI,Lift pump B in auto,LIFT
+P-101B-START,DO,Lift pump B start,LIFT
+P-101C-RUN,DI,Lift pump C running,LIFT
+P-101C-TRIP,DI,Lift pump C trip,LIFT
+P-101C-AUTO,DI,Lift pump C in auto,LIFT
+P-101C-START,DO,Lift pump C start,LIFT
+LSHH-101,DI,Wet well high-high float,LIFT
+LSLL-101,DI,Wet well low-low float,LIFT
+LT-101,AI,Wet well level,LIFT
+FIT-101,AI,Inlet flow,LIFT
+SCR-101-RUN,DI,Screen running,LIFT
+SCR-101-TRIP,DI,Screen trip,LIFT
+SCR-101-START,DO,Screen start,LIFT
+B-201A-RUN,DI,Blower A running,BIO
+B-201A-TRIP,DI,Blower A trip,BIO
+B-201A-AUTO,DI,Blower A in auto,BIO
+B-201A-START,DO,Blower A start,BIO
+B-201A-SPEED,AO,Blower A speed reference,BIO
+B-201A-SPDFB,AI,Blower A speed feedback,BIO
+B-201B-RUN,DI,Blower B running,BIO
+B-201B-TRIP,DI,Blower B trip,BIO
+B-201B-AUTO,DI,Blower B in auto,BIO
+B-201B-START,DO,Blower B start,BIO
+B-201B-SPEED,AO,Blower B speed reference,BIO
+B-201B-SPDFB,AI,Blower B speed feedback,BIO
+B-201C-RUN,DI,Blower C running,BIO
+B-201C-TRIP,DI,Blower C trip,BIO
+B-201C-AUTO,DI,Blower C in auto,BIO
+B-201C-START,DO,Blower C start,BIO
+B-201C-SPEED,AO,Blower C speed reference,BIO
+B-201C-SPDFB,AI,Blower C speed feedback,BIO
+AIT-201,AI,DO zone 1,BIO
+AIT-202,AI,DO zone 2,BIO
+AIT-203,AI,pH aeration,BIO
+MX-201-RUN,DI,MX-201 running,BIO
+MX-201-TRIP,DI,MX-201 trip,BIO
+MX-201-START,DO,MX-201 start,BIO
+MX-202-RUN,DI,MX-202 running,BIO
+MX-202-TRIP,DI,MX-202 trip,BIO
+MX-202-START,DO,MX-202 start,BIO
+P-401A-RUN,DI,RAS pump A running,FILT
+P-401A-TRIP,DI,RAS pump A trip,FILT
+P-401A-START,DO,RAS pump A start,FILT
+P-401B-RUN,DI,RAS pump B running,FILT
+P-401B-TRIP,DI,RAS pump B trip,FILT
+P-401B-START,DO,RAS pump B start,FILT
+MOV-501-OPN,DI,MOV-501 open,FILT
+MOV-501-CLS,DI,MOV-501 closed,FILT
+MOV-501-OPEN,DO,MOV-501 open cmd,FILT
+MOV-501-CLOSE,DO,MOV-501 close cmd,FILT
+MOV-502-OPN,DI,MOV-502 open,FILT
+MOV-502-CLS,DI,MOV-502 closed,FILT
+MOV-502-OPEN,DO,MOV-502 open cmd,FILT
+MOV-502-CLOSE,DO,MOV-502 close cmd,FILT
+MOV-503-OPN,DI,MOV-503 open,FILT
+MOV-503-CLS,DI,MOV-503 closed,FILT
+MOV-503-OPEN,DO,MOV-503 open cmd,FILT
+MOV-503-CLOSE,DO,MOV-503 close cmd,FILT
+MOV-504-OPN,DI,MOV-504 open,FILT
+MOV-504-CLS,DI,MOV-504 closed,FILT
+MOV-504-OPEN,DO,MOV-504 open cmd,FILT
+MOV-504-CLOSE,DO,MOV-504 close cmd,FILT
+PDIT-501,AI,Filter differential pressure,FILT
+AIT-501,AI,Filtered water turbidity,FILT
+P-701A-RUN,DI,Hypo dosing pump A running,CHEM
+P-701A-FLT,DI,Hypo dosing pump A fault,CHEM
+P-701A-START,DO,Hypo dosing pump A start,CHEM
+P-701A-RATE,AO,Hypo dosing pump A stroke rate,CHEM
+P-701B-RUN,DI,Hypo dosing pump B running,CHEM
+P-701B-FLT,DI,Hypo dosing pump B fault,CHEM
+P-701B-START,DO,Hypo dosing pump B start,CHEM
+P-701B-RATE,AO,Hypo dosing pump B stroke rate,CHEM
+AIT-701,AI,Residual chlorine,CHEM
+LT-701,AI,Hypo tank level,CHEM
+FIT-801,AI,Treated water flow,CHEM
+UPS-FLT,DI,UPS fault,CHEM
+PNL-DOOR,DI,Panel door open,CHEM
+ALARM-HORN,DO,Alarm horn,CHEM
+TE-301,RTD,Aeration basin temperature (Pt100),BIO
+TE-801,RTD,Sludge tank temperature (Pt100),CHEM

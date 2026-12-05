@@ -1,0 +1,34 @@
+﻿Tag,Area,Equip,Desc_EN,Desc_AR,Ref,Unit,Span_Lo,Span_Hi,HH,H,L,LL,DB,Options,Signals
+P-101A,LIFT,PUMP,Lift pump A,,,,,,,,,,,,RunFb=P-101A-RUN;Trip=P-101A-TRIP;Cmd=P-101A-START
+P-101B,LIFT,PUMP,Lift pump B,,,,,,,,,,,,RunFb=P-101B-RUN;Trip=P-101B-TRIP;Cmd=P-101B-START
+P-101C,LIFT,PUMP,Lift pump C,,,,,,,,,,,,RunFb=P-101C-RUN;Trip=P-101C-TRIP;Cmd=P-101C-START
+LSHH-101,LIFT,SWITCH_HI,Wet well high-high float,,,,,,,,,,,,State=LSHH-101
+LSLL-101,LIFT,SWITCH_LO,Wet well low-low float,,,,,,,,,,,,State=LSLL-101
+LT-101,LIFT,AI,Wet well level,,,,,,,,,,,,Raw=LT-101
+FIT-101,LIFT,AI,Inlet flow,,,,,,,,,,,,Raw=FIT-101
+SCR-101,LIFT,MOTOR,Screen,,,,,,,,,,,,RunFb=SCR-101-RUN;Trip=SCR-101-TRIP;Cmd=SCR-101-START
+B-201A,BIO,BLOWER_VFD,Blower A,,,,,,,,,,,,RunFb=B-201A-RUN;Trip=B-201A-TRIP;Cmd=B-201A-START
+B-201B,BIO,BLOWER_VFD,Blower B,,,,,,,,,,,,RunFb=B-201B-RUN;Trip=B-201B-TRIP;Cmd=B-201B-START
+B-201C,BIO,BLOWER_VFD,Blower C,,,,,,,,,,,,RunFb=B-201C-RUN;Trip=B-201C-TRIP;Cmd=B-201C-START
+AIT-201,BIO,AI,DO zone 1,,,,,,,,,,,,Raw=AIT-201
+AIT-202,BIO,AI,DO zone 2,,,,,,,,,,,,Raw=AIT-202
+AIT-203,BIO,AI,pH aeration,,,,,,,,,,,,Raw=AIT-203
+MX-201,BIO,MOTOR,Mixer,خلاط,,,,,,,,,,,RunFb=MX-201-RUN;Trip=MX-201-TRIP;Cmd=MX-201-START
+MX-202,BIO,MOTOR,Mixer,خلاط,,,,,,,,,,,RunFb=MX-202-RUN;Trip=MX-202-TRIP;Cmd=MX-202-START
+P-401A,FILT,PUMP,RAS pump A,,,,,,,,,,,,RunFb=P-401A-RUN;Trip=P-401A-TRIP;Cmd=P-401A-START
+P-401B,FILT,PUMP,RAS pump B,,,,,,,,,,,,RunFb=P-401B-RUN;Trip=P-401B-TRIP;Cmd=P-401B-START
+MOV-501,FILT,VALVE,Motorized valve,محبس كهربائي,,,,,,,,,,,ZSO=MOV-501-OPN;ZSC=MOV-501-CLS;CmdOpen=MOV-501-OPEN
+MOV-502,FILT,VALVE,Motorized valve,محبس كهربائي,,,,,,,,,,,ZSO=MOV-502-OPN;ZSC=MOV-502-CLS;CmdOpen=MOV-502-OPEN
+MOV-503,FILT,VALVE,Motorized valve,محبس كهربائي,,,,,,,,,,,ZSO=MOV-503-OPN;ZSC=MOV-503-CLS;CmdOpen=MOV-503-OPEN
+MOV-504,FILT,VALVE,Motorized valve,محبس كهربائي,,,,,,,,,,,ZSO=MOV-504-OPN;ZSC=MOV-504-CLS;CmdOpen=MOV-504-OPEN
+PDIT-501,FILT,AI,Filter differential pressure,,,,,,,,,,,,Raw=PDIT-501
+AIT-501,FILT,AI,Filtered water turbidity,,,,,,,,,,,,Raw=AIT-501
+P-701A,CHEM,PUMP,Hypo dosing pump A,,,,,,,,,,,,RunFb=P-701A-RUN;Trip=P-701A-FLT;Cmd=P-701A-START
+P-701B,CHEM,PUMP,Hypo dosing pump B,,,,,,,,,,,,RunFb=P-701B-RUN;Trip=P-701B-FLT;Cmd=P-701B-START
+AIT-701,CHEM,AI,Residual chlorine,,,,,,,,,,,,Raw=AIT-701
+LT-701,CHEM,AI,Hypo tank level,,,,,,,,,,,,Raw=LT-701
+FIT-801,CHEM,AI,Treated water flow,,,,,,,,,,,,Raw=FIT-801
+UPS-FLT,CHEM,DI_FAULT,UPS fault,,,,,,,,,,,,State=UPS-FLT
+PNL-DOOR,CHEM,DI_FAULT,Panel door open,,,,,,,,,,,,State=PNL-DOOR
+TE-301,BIO,RTD,Aeration basin temperature (Pt100),,,,,,,,,,,,Raw=TE-301
+TE-801,CHEM,RTD,Sludge tank temperature (Pt100),,,,,,,,,,,,Raw=TE-801

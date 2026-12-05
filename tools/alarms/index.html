@@ -47,6 +47,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8
 .files button{text-align:start;display:grid;gap:2px;padding:10px 12px}
 .files button small{color:var(--muted);font-size:.72rem}
 .types{display:grid;gap:4px;font-size:.8rem}
+.rv{white-space:pre-wrap;direction:ltr;text-align:left;font-family:var(--f-mono);font-size:.7rem;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px;margin:0;max-height:260px;overflow:auto}
 .types code{font-family:var(--f-mono);font-size:.78rem}
 .ok{color:var(--good)}.bad{color:var(--crit)}
 @media (max-width:720px){.two,.grid3{grid-template-columns:1fr}.alm .c-id,.alm .c-ty,.alm .c-dl{display:none}.alm .mid{display:block}.kpis{grid-template-columns:1fr 1fr}.hero .big{font-size:1.8rem}}
@@ -84,10 +85,10 @@ var D={
  ar:{short:'مولّد الإنذارات',title:'مولّد إنذارات الـ HMI',
   intro:'ارفع قايمة المعدات، وخد كل الإنذارات العامة للمحطة في ثواني: قايمة الإنذارات، وبلوك الـ PLC بالـ SCL، وملفات الاستيراد لـ TIA Portal، بالعربي والإنجليزي. الإنذارات بتاعة منطق العملية (Interlocks) بس هي اللي بتتكتب بإيدك.',
   st:['١ قايمة المعدات','٢ الإعدادات','٣ النتيجة'],
-  up:'اسحب قايمة المعدات هنا (.xlsx أو .csv)', choose:'اختار ملف', orpaste:'أو الصق من Excel (أول سطر = أسماء الأعمدة):', sample:'حمّل مثال محطة STP', tpl:'نزّل قالب القايمة',
+  up:'اسحب قايمة الـ I/O بتاعة المشروع أو قايمة المعدات هنا (.xlsx أو .csv)', choose:'اختار ملف', orpaste:'أو الصق من Excel (أول سطر = أسماء الأعمدة):', sample:'مثال: قايمة معدات STP', sampleIO:'مثال: قايمة I/O لمحطة STP (٨٦ إشارة)', ioFound:function(s,e,a){return s+' إشارة ← '+e+' معدة ← '+a+' إنذار';}, ioNote:'دي قايمة I/O: الأداة جمّعت الإشارات لكل معدة، وكل إنذار بيقرا تاج الـ I/O بتاعه على طول. راجع الملاحظات تحت.', tpl:'نزّل قالب القايمة',
   cols:'الأعمدة: Tag, Area, Equip, Desc_EN, Desc_AR, Ref, Unit, Span_Lo, Span_Hi, HH, H, L, LL, DB, Options',
   typesT:'أنواع المعدات (Equip) وإنذاراتها', nodata:'لسه مفيش معدات. ارفع ملف أو الصق صفوف أو حمّل المثال.',
-  found:function(n,a){return n+' معدة ← '+a+' إنذار';}, needHead:'لازم أول سطر يكون فيه أعمدة Tag و Area و Equip.',
+  found:function(n,a){return n+' معدة ← '+a+' إنذار';}, needHead:'لازم أول سطر يكون فيه أعمدة Tag و Area و Equip (قايمة معدات) أو Tag و Type (قايمة I/O).',
   next:'التالي: الإعدادات ←', back2:'→ رجوع', gen:'ولّد الإنذارات ←',
   hmi:'نوع الـ HMI', hC:'Comfort / RT Advanced', hU:'Unified', hB:'الاتنين', ar:'نص عربي كمان (لو المشروع فيه لغة عربية ar-SA)',
   conn:'اسم الـ Connection', ttab:'جدول التاجات (Tag table)', fb:'اسم الـ FB', db:'اسم الـ DB', proj:'المشروع / العميل',
@@ -98,7 +99,7 @@ var D={
   kA:'إنذار', kW:'Word (كل واحدة ١٦ إنذار)', kP1:'نسبة P1', kWarn:'تحذيرات', hero:'إنذار اتولّد في', sec:'ثانية',
   byType:'حسب النوع', byPrio:'حسب الأولوية', byArea:'حسب المنطقة', warnT:'راجع دول', none:'مفيش',
   filesT:'الملفات', all:'نزّل الكل (zip)',
-  fd:{'alarm_list.csv':'القايمة الأساسية + Word و Bit','PLC_Alarms.scl':'FB_Alarms + DB_Alarms للاستيراد في TIA','HMI_Alarms_comfort.xlsx':'Discrete alarms — Comfort / RT Advanced','HMI_Tags_comfort.xlsx':'تاجات ALM_W — Comfort / RT Advanced','HMI_Alarms_unified.xlsx':'Discrete alarms — Unified','HMI_Tags_unified.xlsx':'تاجات ALM_W — Unified','report.txt':'العدد والتحذيرات وخطوات TIA'},
+  fd:{'equipment_from_io.csv':'قايمة المعدات اللي اتعملت من الـ I/O — كمّل فيها الحدود والعربي','alarm_list.csv':'القايمة الأساسية + Word و Bit','PLC_Alarms.scl':'FB_Alarms + DB_Alarms للاستيراد في TIA','HMI_Alarms_comfort.xlsx':'Discrete alarms — Comfort / RT Advanced','HMI_Tags_comfort.xlsx':'تاجات ALM_W — Comfort / RT Advanced','HMI_Alarms_unified.xlsx':'Discrete alarms — Unified','HMI_Tags_unified.xlsx':'تاجات ALM_W — Unified','report.txt':'العدد والتحذيرات وخطوات TIA'},
   listT:'الإنذارات', cId:'ID', cP:'P', cType:'النوع', cText:'النص', cBit:'Word.Bit', cDelay:'تأخير (ث)', more:function(n){return '… و'+n+' إنذار تاني في alarm_list.csv';},
   stepsT:'خطوات TIA (مرة واحدة في المشروع)',
   stepsL:['الـ PLC: استورد PLC_Alarms.scl كـ External source ← Generate blocks، ونادي "DB_Alarms"(); في OB1 بعد لوجيك المعدات.','أسماء المتغيرات ({Ref}.Trip, .Cmd, .RunFb, .PV …) لازم تطابق مكتبتك: لو مختلفة غيّر عمود Ref أو ارفع قوالب المعدات.','الـ HMI: اعمل Alarm classes الأربعة P1_Critical … P4_Warning بالألوان، بعدين استورد HMI_Tags ثم HMI_Alarms من Import.','Compile للـ PLC والـ HMI، وجرّب bit من كل نوع على PLCSIM وشوف النص والكلاس والـ Info text.'],
@@ -108,10 +109,10 @@ var D={
  en:{short:'Alarm Generator',title:'HMI Alarm Generator',
   intro:'Upload the equipment list and get every general alarm of the plant in seconds: the alarm list, the PLC SCL block and the TIA Portal import files, in Arabic and English. Only process-logic alarms (interlocks) are written by hand.',
   st:['1 Equipment list','2 Settings','3 Result'],
-  up:'Drop the equipment list here (.xlsx or .csv)', choose:'Choose file', orpaste:'or paste from Excel (first row = column names):', sample:'Load STP sample', tpl:'Download list template',
+  up:'Drop the project I/O list or an equipment list here (.xlsx or .csv)', choose:'Choose file', orpaste:'or paste from Excel (first row = column names):', sample:'Sample: STP equipment list', sampleIO:'Sample: STP I/O list (86 signals)', ioFound:function(s,e,a){return s+' signals → '+e+' equipment → '+a+' alarms';}, ioNote:'This is an I/O list: the signals were grouped per equipment and every alarm reads its own I/O tag. Check the notes below.', tpl:'Download list template',
   cols:'Columns: Tag, Area, Equip, Desc_EN, Desc_AR, Ref, Unit, Span_Lo, Span_Hi, HH, H, L, LL, DB, Options',
   typesT:'Equipment types (Equip) and their alarms', nodata:'No equipment yet. Upload a file, paste rows or load the sample.',
-  found:function(n,a){return n+' equipment → '+a+' alarms';}, needHead:'The first row needs the columns Tag, Area and Equip.',
+  found:function(n,a){return n+' equipment → '+a+' alarms';}, needHead:'The first row needs the columns Tag, Area and Equip (equipment list) or Tag and Type (I/O list).',
   next:'Next: settings →', back2:'← Back', gen:'Generate alarms →',
   hmi:'HMI type', hC:'Comfort / RT Advanced', hU:'Unified', hB:'Both', ar:'Arabic text too (when the project has the ar-SA language)',
   conn:'Connection name', ttab:'Tag table', fb:'FB name', db:'DB name', proj:'Project / client',
@@ -122,24 +123,25 @@ var D={
   kA:'alarms', kW:'words (16 alarms each)', kP1:'P1 share', kWarn:'warnings', hero:'alarms generated in', sec:'s',
   byType:'By type', byPrio:'By priority', byArea:'By area', warnT:'Check these', none:'none',
   filesT:'Files', all:'Download all (zip)',
-  fd:{'alarm_list.csv':'Master list + Word and Bit','PLC_Alarms.scl':'FB_Alarms + DB_Alarms for the TIA import','HMI_Alarms_comfort.xlsx':'Discrete alarms — Comfort / RT Advanced','HMI_Tags_comfort.xlsx':'ALM_W tags — Comfort / RT Advanced','HMI_Alarms_unified.xlsx':'Discrete alarms — Unified','HMI_Tags_unified.xlsx':'ALM_W tags — Unified','report.txt':'Counts, warnings and TIA steps'},
+  fd:{'equipment_from_io.csv':'Equipment list made from the I/O — add limits and Arabic here','alarm_list.csv':'Master list + Word and Bit','PLC_Alarms.scl':'FB_Alarms + DB_Alarms for the TIA import','HMI_Alarms_comfort.xlsx':'Discrete alarms — Comfort / RT Advanced','HMI_Tags_comfort.xlsx':'ALM_W tags — Comfort / RT Advanced','HMI_Alarms_unified.xlsx':'Discrete alarms — Unified','HMI_Tags_unified.xlsx':'ALM_W tags — Unified','report.txt':'Counts, warnings and TIA steps'},
   listT:'Alarms', cId:'ID', cP:'P', cType:'Type', cText:'Text', cBit:'Word.Bit', cDelay:'Delay (s)', more:function(n){return '… and '+n+' more in alarm_list.csv';},
   stepsT:'TIA steps (once per project)',
   stepsL:['PLC: import PLC_Alarms.scl as an external source → Generate blocks, call "DB_Alarms"(); in OB1 after the equipment logic.','The variable names ({Ref}.Trip, .Cmd, .RunFb, .PV …) must match your library: if not, fill the Ref column or upload equipment templates.','HMI: create the four alarm classes P1_Critical … P4_Warning with their colours, then Import HMI_Tags and then HMI_Alarms.','Compile PLC and HMI, force one bit of each type in PLCSIM and check text, class and info text.'],
   talk:'Use it on my project (WhatsApp)', again:'Edit inputs', waTxt:'TrueLoop - HMI alarm generator for my project',
   foot:'everything runs in your browser; your files never leave your device',
   repT:'General alarm list of the plant', basis:['General alarms (equipment fault, fail to start / stop, valve not open / closed, signal fault, high / low limits, deviation, communication) are generated from each equipment type with fixed rules (alarm philosophy: 9 types, 4 priorities).','One bit per alarm in trigger words: the PLC computes condition, delay and deadband; the HMI holds text, class and languages.','A transmitter signal fault hides its limit alarms (no alarm flood from one broken cable).','Process-logic alarms (interlocks) are written by hand and packed in the same words.']}};
-var TYPES_HELP=[['PUMP / MOTOR','TRIP · FTS · FTSP (+ VIB SEAL TEMP ESTOP)'],['PUMP_VFD / BLOWER_VFD / MOTOR_VFD','+ VFD (+ VFDCOMM)'],['VALVE','NOPEN · NCLOSE (+ FAULT) · STROKE=45'],['AI','SIG + HH H L LL (columns) + DEV=0.8 · HH=P1'],['DEVICE','COMM (remote IO, analyser, Modbus)']];
+var TYPES_HELP=[['PUMP / MOTOR','TRIP · FTS · FTSP (+ VIB SEAL TEMP ESTOP)'],['PUMP_VFD / BLOWER_VFD / MOTOR_VFD','+ VFD (+ VFDCOMM)'],['VALVE','NOPEN · NCLOSE (+ FAULT) · STROKE=45'],['AI','SIG + HH H L LL (columns) + DEV=0.8 · HH=P1'],['RTD','SIG (wire break) + limits'],['SWITCH_HI / SWITCH_LO','LSHH, LSLL, PSL … floats and switches'],['DI_FAULT','UPS fault, panel door, any fault contact'],['DEVICE','COMM (remote IO, analyser, Modbus)']];
 
 var S={step:1,eq:[],logic:null,keep:null,likeA:null,likeT:null,cfg:null,hmi:'comfort',ar:false,connection:'HMI_Connection_1',tagtable:'Default tag table',fb:'FB_Alarms',db:'DB_Alarms',project:'',R:null,ms:0,error:''};
 var x=function(){return D[TL.lang]||D.ar;}, esc=function(s){return TL.esc(String(s==null?'':s));};
 var N=function(s){return '<span class="n">'+esc(s)+'</span>';};
 var LOGIC_COLS=E.MASTER.concat(['PLC_Cond']), KEEP_COLS=E.MASTER.concat(E.EXTRA);
 
-function eqObjs(){return E.toObjects(S.eq,E.EQ_COLS);}
-function hasHead(){var h=(S.eq[0]||[]).map(function(c){return String(c).toLowerCase().trim();});return ['tag','area','equip'].every(function(k){return h.indexOf(k)>-1;});}
+function isIO(){return S.eq.length>0&&E.isIOList(S.eq);}
+function eqObjs(){return isIO()?E.fromIO(S.eq).eq:E.toObjects(S.eq,E.EQ_COLS);}
+function hasHead(){if(isIO())return true;var h=(S.eq[0]||[]).map(function(c){return String(c).toLowerCase().trim();});return ['tag','area','equip'].every(function(k){return h.indexOf(k)>-1;});}
 function input(){
-  return {equipment:eqObjs(),logic:S.logic?E.toObjects(S.logic.rows,LOGIC_COLS):[],keep:S.keep?E.toObjects(S.keep.rows,KEEP_COLS):[],cfg:S.cfg?S.cfg.cfg:undefined,
+  return {equipment:isIO()?undefined:eqObjs(),io:isIO()?S.eq:undefined,logic:S.logic?E.toObjects(S.logic.rows,LOGIC_COLS):[],keep:S.keep?E.toObjects(S.keep.rows,KEEP_COLS):[],cfg:S.cfg?S.cfg.cfg:undefined,
     hmi:S.hmi,langs:S.ar?['en-US','ar-SA']:['en-US'],likeAlarms:S.likeA&&S.likeA.like,likeTags:S.likeT&&S.likeT.like,connection:S.connection,tagtable:S.tagtable,fb:S.fb,db:S.db};
 }
 function preview(){try{return {R:E.build(Object.assign(input(),{hmi:'none'}))};}catch(e){return {err:e.message};}}
@@ -180,13 +182,15 @@ function step1(){
     if(!hasHead())info='<div class="msg bad">'+t.needHead+'</div>';
     else if(pv.err)info='<div class="msg bad">'+esc(pv.err)+'</div>';
     else{var c={};eqObjs().forEach(function(e){var k=String(e.Equip||'').toUpperCase();c[k]=(c[k]||0)+1;});
-      info='<b>'+t.found(N(n),N(pv.R.stats.n))+'</b><div class="chips">'+Object.keys(c).sort().map(function(k){return '<span class="chip">'+esc(k)+' '+N(c[k])+'</span>';}).join('')+'</div>'+
-        (pv.R.warns.length?'<div class="msg warn">'+pv.R.warns.slice(0,4).map(esc).join('<br>')+'</div>':'');}
+      var io=isIO()?E.fromIO(S.eq):null;
+      info='<b>'+(io?t.ioFound(N(io.signals),N(n),N(pv.R.stats.n)):t.found(N(n),N(pv.R.stats.n)))+'</b>'+(io?'<p class="muted" style="margin:0">'+t.ioNote+'</p>':'')+'<div class="chips">'+Object.keys(c).sort().map(function(k){return '<span class="chip">'+esc(k)+' '+N(c[k])+'</span>';}).join('')+'</div>'+
+        (pv.R.warns.length?'<div class="msg warn">'+pv.R.warns.slice(0,4).map(esc).join('<br>')+'</div>':'')+
+        (io?'<pre class="rv">'+esc(io.review.concat(pv.R.G.skipped.map(function(k){return '- '+k;})).join('\n'))+'</pre>':'');}
   }
   return '<div class="two"><div style="display:grid;gap:10px">'+
     '<label class="drop" data-drop="eq"><b>'+t.up+'</b><span class="tag">'+t.choose+'</span><input data-file="eq" type="file" accept=".xlsx,.csv,.txt,.tsv" hidden></label>'+
     '<span class="muted">'+t.orpaste+'</span><textarea id="paste" placeholder="Tag&#9;Area&#9;Equip&#9;Desc_EN&#9;...&#10;P-101A&#9;PS&#9;PUMP&#9;Lift pump A"></textarea>'+
-    '<div class="row"><button type="button" data-act="sample">'+t.sample+'</button><button type="button" class="lnk" data-act="tpl">'+t.tpl+'</button></div>'+
+    '<div class="row"><button type="button" data-act="sampleio">'+t.sampleIO+'</button><button type="button" data-act="sample">'+t.sample+'</button><button type="button" class="lnk" data-act="tpl">'+t.tpl+'</button></div>'+
     '<p class="muted" style="font-size:.78rem">'+t.cols+'</p></div>'+
     '<section class="card" style="display:grid;gap:10px">'+(S.eq.length?info:'<p class="muted">'+t.nodata+'</p>')+
     '<h3 style="margin:6px 0 0">'+t.typesT+'</h3><div class="types">'+TYPES_HELP.map(function(r){return '<span><b>'+esc(r[0])+'</b> — <code>'+esc(r[1])+'</code></span>';}).join('')+'</div></section></div>'+
@@ -237,6 +241,7 @@ app.addEventListener('click',function(e){
   var el=e.target.closest('[data-step],[data-act],[data-dl],[data-rm]');if(!el||el.disabled||el.tagName==='SELECT')return;var d=el.dataset;
   if(d.rm){e.preventDefault();S[d.rm]=null;S.R=null;render();}
   else if(d.step){S.step=+d.step;S.error='';render();}
+  else if(d.act==='sampleio'){S.eq=ALARM_SAMPLE.io;S.logic=null;S.project='STP I/O sample';S.R=null;S.error='';render();}
   else if(d.act==='sample'){S.eq=ALARM_SAMPLE.equipment;S.logic={name:'logic_example.csv',rows:ALARM_SAMPLE.logic};S.project=ALARM_SAMPLE.project;S.R=null;S.error='';render();}
   else if(d.act==='tpl')template();
   else if(d.act==='gen')build();
