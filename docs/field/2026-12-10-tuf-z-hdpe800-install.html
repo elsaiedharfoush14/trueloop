@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111418;--mute:#5b636e;--pipe:#2a2e34;--water:#dcebfb;--blue:#1d6fe0;--tx:#e2412a;--panel:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;width:900px;background:#fff;color:var(--ink);font:20px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;padding:28px}
+h1{font-size:34px;line-height:1.15;margin:0 0 6px}
+.k{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink);margin:14px 0 22px}
+.k div{padding:8px 12px;border-left:1px solid #d5d9df}.k div:last-child{border-left:0}
+.k b{display:block;font-size:26px;direction:ltr;text-align:right}.k b.r{color:var(--tx)}.k span{font-size:15px;color:var(--mute)}
+.p{border:1px solid #d5d9df;background:var(--panel);margin-bottom:16px;padding:12px 16px 6px}
+.p h2{font-size:24px;margin:0 0 4px}.p h2 i{font-style:normal;display:inline-block;width:36px;height:36px;line-height:36px;text-align:center;background:var(--ink);color:#fff;border-radius:50%;margin-left:8px;font-size:20px}
+.p p{margin:0 0 6px;color:#2b3038}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:5px}
+code{direction:ltr;unicode-bidi:isolate;font-family:inherit;font-weight:700}
+.chk{border:2px solid var(--ink);padding:12px 16px}.chk b{color:var(--blue)}
+</style></head><body>
+<h1>تركيب الحساسات · <code>TUF-2000</code> طريقة <code>Z</code></h1>
+<div>ماسورة <code>HDPE OD 802 · wall 52</code> · حساسات <code>TM-1</code></div>
+<div class="k">
+ <div><b>802</b><span><code>M11</code></span></div>
+ <div><b>52</b><span><code>M12</code></span></div>
+ <div><b class="r">1260 mm</b><span>نص المحيط</span></div>
+ <div><b class="r">M25</b><span>المسافة من الجهاز</span></div>
+</div>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111418"/></marker>
+ <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d6fe0"/></marker>
+ <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e2412a"/></marker>
+ <g id="pipe"><rect x="40" y="110" width="720" height="140" fill="#2a2e34"/><rect x="40" y="122" width="720" height="116" fill="#dcebfb"/>
+  <line x1="40" y1="116" x2="760" y2="116" stroke="#1d6fe0" stroke-width="2.5"/><line x1="40" y1="244" x2="760" y2="244" stroke="#1d6fe0" stroke-width="2.5"/>
+  <line x1="80" y1="180" x2="190" y2="180" stroke="#111418" stroke-width="3" marker-end="url(#ar)"/><text x="135" y="166" text-anchor="middle" font-size="19" style="stroke:#dcebfb">اتجاه المية</text></g>
+ <path id="x" d="M-9 -9L9 9M9 -9L-9 9" stroke="#e2412a" stroke-width="4" stroke-linecap="round"/>
+</defs></svg>
+
+<div class="p"><h2><i>1</i>اكشف ونضّف وعلّم A</h2>
+<p>الحفرة توصل للجنبين، الساعة 3 والساعة 9، وطولها حوالي متر. نضّف مكان الحساسين، امسح من غير صنفرة. العلامة <b>A</b> على الجنب اللي ناحيتك، في الناحية اللي المية جاية منها، وهي مكان <b>طرف A اللي هيبص على B</b>.</p>
+<svg viewBox="0 0 800 330"><text x="400" y="40" text-anchor="middle" font-size="18" fill="#5b636e">منظر من فوق</text>
+ <use href="#pipe"/><rect x="250" y="236" width="160" height="14" fill="#f2c94c" opacity=".8"/>
+ <use href="#x" x="330" y="250"/><line x1="330" y1="250" x2="330" y2="275" stroke="#e2412a" stroke-width="2"/>
+ <text x="330" y="300" text-anchor="middle" font-size="22" font-weight="700" fill="#e2412a">علامة A</text>
+ <text x="560" y="300" text-anchor="middle" font-size="18">الجنب اللي ناحيتك = الساعة 3</text>
+ <text x="330" y="226" text-anchor="middle" font-size="16" style="stroke:#dcebfb">نضّف هنا</text></svg></div>
+
+<div class="p"><h2><i>2</i>لف ورقة وعلّم الناحية المقابلة B'</h2>
+<p>لف ورقة أو شريط عريض <b>عمودي على الماسورة</b>، وحرفه على علامة A. امشي على الحرف <b>1260 mm</b> وعلّم <b>B'</b>. اتأكد إن المسافة من فوق نفس المسافة من تحت.</p>
+<svg viewBox="0 0 800 340">
+ <text x="400" y="30" text-anchor="middle" font-size="18">من فوق ومن تحت لازم يطلعوا نفس الرقم</text>
+ <text x="400" y="58" text-anchor="middle" font-size="26" font-weight="700" fill="#e2412a" direction="ltr">1260 mm</text>
+ <path d="M528 192A128 128 0 0 0 272 192" fill="none" stroke="#e2412a" stroke-width="3" stroke-dasharray="10 7"/>
+ <path d="M272 192A128 128 0 0 0 528 192" fill="none" stroke="#e2412a" stroke-width="2" stroke-dasharray="4 7" opacity=".7"/>
+ <circle cx="400" cy="192" r="112" fill="#2a2e34"/><circle cx="400" cy="192" r="105" fill="none" stroke="#1d6fe0" stroke-width="2.5"/><circle cx="400" cy="192" r="92" fill="#dcebfb"/>
+ <circle cx="514" cy="192" r="9" fill="#e2412a"/><circle cx="286" cy="192" r="9" fill="#e2412a"/>
+ <text x="560" y="200" text-anchor="middle" font-size="24" font-weight="700">A</text>
+ <text x="240" y="200" text-anchor="middle" font-size="24" font-weight="700" direction="ltr">B'</text>
+ <text x="585" y="236" text-anchor="middle" font-size="18">الساعة 3</text>
+ <text x="215" y="236" text-anchor="middle" font-size="18">الساعة 9</text>
+ <text x="660" y="320" text-anchor="middle" font-size="18" fill="#5b636e">مقطع في الماسورة</text></svg></div>
+
+<div class="p"><h2><i>3</i>من B' امشي M25 مع اتجاه المية وعلّم B</h2>
+<p>من B' قيس <b>على طول الماسورة</b>، موازي ليها، في اتجاه سريان المية، المسافة اللي قريتها من <code>M25</code>. علّم <b>B</b>. دي مكان <b>طرف B اللي هيبص على A</b>.</p>
+<svg viewBox="0 0 800 330"><use href="#pipe"/>
+ <use href="#x" x="330" y="250"/><text x="330" y="290" text-anchor="middle" font-size="22" font-weight="700" fill="#e2412a">A</text>
+ <use href="#x" x="330" y="110" opacity=".55"/><use href="#x" x="560" y="110"/>
+ <line x1="330" y1="100" x2="330" y2="58" stroke="#111418" stroke-width="1.2"/><line x1="560" y1="100" x2="560" y2="58" stroke="#111418" stroke-width="1.2"/>
+ <line x1="334" y1="66" x2="556" y2="66" stroke="#111418" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+ <text x="445" y="52" text-anchor="middle" font-size="24" font-weight="700" fill="#e2412a" direction="ltr">M25</text>
+ <text x="290" y="100" text-anchor="middle" font-size="22" font-weight="700" direction="ltr">B'</text>
+ <text x="600" y="100" text-anchor="middle" font-size="22" font-weight="700" fill="#e2412a">B</text>
+ <text x="560" y="300" text-anchor="middle" font-size="18">B' و B على الجنب التاني (الساعة 9)</text></svg></div>
+
+<div class="p"><h2><i>4</i>gel، ركّب، اربط، وصّل</h2>
+<p>حط <code>gel</code> كتير على وش الحساس. <b>الطرف اللي بيطلع منه الموجة</b> في كل حساس على علامته، والحساسين <b>في وش بعض</b> والكابلات لبرّه. الحزام يمسك من غير ما يبطّط الماسورة. A على <code>UP</code> وB على <code>DN</code>.</p>
+<svg viewBox="0 0 800 330"><use href="#pipe"/>
+ <rect x="276" y="104" width="16" height="152" fill="#8a6d3b" opacity=".55"/><rect x="598" y="104" width="16" height="152" fill="#8a6d3b" opacity=".55"/>
+ <line x1="330" y1="240" x2="560" y2="124" stroke="#1d6fe0" stroke-width="3" stroke-dasharray="10 7" marker-start="url(#ab)" marker-end="url(#ab)"/>
+ <rect x="250" y="250" width="80" height="28" rx="4" fill="#e2412a"/><text x="290" y="271" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" style="stroke:none">A</text>
+ <rect x="560" y="82" width="80" height="28" rx="4" fill="#fff" stroke="#e2412a" stroke-width="3" stroke-dasharray="7 5"/><text x="600" y="103" text-anchor="middle" font-size="20" font-weight="700" fill="#e2412a" style="stroke:none">B</text>
+ <path d="M250 264C200 264 190 300 150 300" fill="none" stroke="#111418" stroke-width="3"/><text x="105" y="308" text-anchor="middle" font-size="22" font-weight="700">UP</text>
+ <path d="M640 96C690 96 700 60 735 60" fill="none" stroke="#111418" stroke-width="3"/><text x="765" y="68" text-anchor="middle" font-size="22" font-weight="700">DN</text>
+ <text x="520" y="222" text-anchor="middle" font-size="19" fill="#1d6fe0" style="stroke:#dcebfb">مسار الصوت</text>
+ <text x="460" y="305" text-anchor="middle" font-size="18">الحزام</text>
+ <line x1="410" y1="300" x2="300" y2="262" stroke="#111418" stroke-width="1"/></svg></div>
+
+<div class="chk"><b>شيّك</b>: <code>M90</code> S أكبر من 60 و<code>Q</code> أكبر من 60 · <code>M91</code> بين 97 و103 % · لو الفلو طلع بالسالب بدّل الكابلين · لو <code>M91</code> بعيد: راجع <code>M12</code>، وبعدين <code>M25</code>، وحرّك B، و<code>M26</code> + <code>ENT</code>.</div>
+</body></html>
