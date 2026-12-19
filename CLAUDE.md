@@ -20,6 +20,9 @@ Live: https://elsaiedharfoush14.github.io/trueloop/ — GitHub Pages from `main`
   Comfort / RT Advanced and Unified, zip). Engine = claude-kit `skills/alarm-standard/gen_alarms.py` + `equipment_types.json`
   (templates copied into `engine.js`: change both). Own .xlsx/.zip writer in `engine.js`. Tests: `node tools/alarms/test/engine.test.js`
   (= Python byte for byte) + `node tools/alarms/test/e2e.js`. Spec `docs/specs/2026-12-05-alarms.md`.
+- `tools/ro-suite/` (RO design, 10 tools + 3D plant/skid), `tools/ro-normalize/` (ASTM D4516 hub), `tools/re-adaptor/` (RO part reverse
+  engineering, 2D/3D/PDF). three.js r170 in `assets/three/`. Tests: `node tools/ro-suite/test/engine.test.js` + `test/e2e.js` (and the same
+  pair in the other two). Spec `docs/specs/2026-12-19-ro-suite.md`.
 - Shared for Optimise tools: `assets/highs/` (HiGHS WebAssembly + `worker.js`), `assets/xlsx-lite.js`, `assets/tl-opt.js`.
 - Every tool he builds is listed in claude-kit `skills/hub/REGISTRY.md` (one registry); new engineer tools go here as `tools/<id>/`.
 - `assets/tl-cloud.js` — TrueLoop Field cloud phase 1 (BETA, `?beta=1`): Google sign-in, projects → sites → runs, offline sync on Firebase `trueloop-field`. Spec `docs/specs/2026-11-14-field-cloud-phase1.md`, rules `docs/firestore.rules`.

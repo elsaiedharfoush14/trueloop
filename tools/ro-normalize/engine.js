@@ -1,0 +1,196 @@
+/* TrueLoop RO Normalize - calculation engine (browser + Node, no dependencies).
+   ASTM D4516 style standardisation of RO performance data against a reference (baseline) day:
+     normalized permeate flow (NDP + temperature), normalized salt passage (flux + temperature + concentration),
+     normalized differential pressure (corrected to the reference feed-concentrate flow).
+   Units: flow m3/h, pressure bar, temperature degC, conductivity uS/cm, TDS mg/L.
+   TCF convention used everywhere here: TCF(T) = exp(K * (1/(273.15+T) - 1/298.15)) = the factor that converts
+   a flow measured at T to 25 degC (TCF < 1 above 25 degC, TCF = 1 at 25 degC). */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(); else root.RONorm = factory();
+})(this, function () {
+  'use strict';
+  // Default membrane constant when the membrane record has none: 2640 K at/above 25 degC, 3020 K below,
+  // the values published in the DuPont FilmTec RO technical manual (temperature correction factor). Suppliers differ
+  // (e.g. Hydranautics uses about 2700 K) - put the value from your element's datasheet / supplier software in the membrane record.
+  var K_HI = 2640, K_LO = 3020;
+  var T0 = 298.15, KELVIN = 273.15;
+  var DEF = {
+    tdsFactor: 0.67,   // mg/L per uS/cm (typical brackish water 0.55-0.75; set it from a lab TDS / EC pair)
+    osmK: 0.69,        // osmotic pressure, bar per 1000 mg/L TDS at 25 degC (~1 psi per 100 mg/L; NaCl-rich seawater ~0.77)
+    dpExp: 1.5,        // exponent of the feed-concentrate average flow in the dP correction
+    cfc: 'auto',       // 'auto' = arithmetic (Cf+Cc)/2 when concentrate EC/TDS is logged, else log-mean from recovery; 'log'; 'arith'
+    limits: { npf: [-10, -15], nsp: [5, 10], ndp: [10, 15] } // [watch, act] in % against the baseline
+  };
+  var FT2_M2 = 0.09290304, GAL_M3 = 0.003785411784;
+
+  function num(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var s = String(v).trim().replace(/\s/g, '');
+    if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, ''); else if (/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.');
+    var x = parseFloat(s);
+    return isFinite(x) ? x : null;
+  }
+  function opt(o) {
+    o = o || {}; var r = {};
+    Object.keys(DEF).forEach(function (k) { r[k] = o[k] != null && o[k] !== '' ? o[k] : DEF[k]; });
+    ['tdsFactor', 'osmK', 'dpExp'].forEach(function (k) { var x = num(r[k]); r[k] = x != null && x > 0 ? x : DEF[k]; });
+    r.K = num(o.K);           // membrane TCF constant; null -> default 2640 / 3020
+    return r;
+  }
+
+  /* ---- basic relations ---- */
+  function kOf(T, K) { return K != null && K > 0 ? K : (T >= 25 ? K_HI : K_LO); }
+  function tcf(T, K) { return Math.exp(kOf(T, K) * (1 / (KELVIN + T) - 1 / T0)); }
+  function tds(ec, factor) { return ec == null ? null : ec * (factor == null ? DEF.tdsFactor : factor); }
+  // van 't Hoff type: proportional to concentration and absolute temperature
+  function osmotic(tdsMgL, T, osmK) { return (osmK == null ? DEF.osmK : osmK) * tdsMgL / 1000 * (KELVIN + T) / T0; }
+  function logMean(Cf, R) { return R > 0 && R < 1 ? Cf * Math.log(1 / (1 - R)) / R : Cf; }
+
+  /* ---- one log -> operating state ---- */
+  var NEED = ['t', 'qp', 'pf', 'pc'];
+  function state(log, o) {
+    o = opt(o);
+    var g = function (k) { return num(log[k]); };
+    var T = g('t'), qp = g('qp'), qc = g('qc'), qf = g('qf'), pf = g('pf'), pc = g('pc'), pp = g('pp');
+    var miss = [];
+    NEED.forEach(function (k) { if (g(k) == null) miss.push(k); });
+    if (qc == null && qf != null && qp != null) qc = qf - qp;
+    if (qf == null && qc != null && qp != null) qf = qp + qc;
+    if (qc == null) miss.push('qc');
+    var Cf = g('tdsf') != null ? g('tdsf') : tds(g('ecf'), o.tdsFactor);
+    var Cp = g('tdsp') != null ? g('tdsp') : tds(g('ecp'), o.tdsFactor);
+    var Cc = g('tdsc') != null ? g('tdsc') : tds(g('ecc'), o.tdsFactor);
+    if (Cf == null) miss.push('ecf');
+    if (Cp == null) miss.push('ecp');
+    if (miss.length) return { ok: false, miss: miss };
+    if (!(qp > 0) || !(qc > 0)) return { ok: false, miss: ['qp', 'qc'], bad: 'flow' };
+    if (pp == null) pp = 0;
+    var R = qp / qf, dP = pf - pc;
+    var method = o.cfc === 'auto' ? (Cc != null ? 'arith' : 'log') : o.cfc;
+    if (method === 'arith' && Cc == null) method = 'log';
+    var Cfc = method === 'arith' ? (Cf + Cc) / 2 : logMean(Cf, R);
+    var pifc = osmotic(Cfc, T, o.osmK), pip = osmotic(Cp, T, o.osmK);
+    var NDP = pf - dP / 2 - pp - (pifc - pip);
+    return {
+      ok: NDP > 0, miss: [], bad: NDP > 0 ? null : 'ndp',
+      T: T, qp: qp, qc: qc, qf: qf, R: R, pf: pf, pc: pc, pp: pp, dP: dP,
+      Cf: Cf, Cp: Cp, Cc: Cc, Cfc: Cfc, cfcMethod: method, pifc: pifc, pip: pip, NDP: NDP,
+      TCF: tcf(T, o.K), K: kOf(T, o.K), SP: Cp / Cf * 100, rej: (1 - Cp / Cf) * 100, qavg: (qf + qc) / 2
+    };
+  }
+
+  /* ---- a against the reference state s (both from state()) ----
+     NPF  = Qp,a * (NDPs / NDPa) * (TCFa / TCFs)
+     NSP  = SPa * (Qp,a / Qp,s) * (TCFa / TCFs) * (Cfc,s / Cf,s) / (Cfc,a / Cf,a)
+     NdP  = dPa * (Qavg,s / Qavg,a)^n,  Qavg = (Qfeed + Qconc) / 2 */
+  function normalize(a, s, o) {
+    o = opt(o);
+    var npf = a.qp * (s.NDP / a.NDP) * (a.TCF / s.TCF);
+    var nsp = a.SP * (a.qp / s.qp) * (a.TCF / s.TCF) * (s.Cfc / s.Cf) / (a.Cfc / a.Cf);
+    var ndp = a.dP * Math.pow(s.qavg / a.qavg, o.dpExp);
+    return {
+      npf: npf, nsp: nsp, nrej: 100 - nsp, ndp: ndp,
+      dNpf: (npf / s.qp - 1) * 100, dNsp: (nsp / s.SP - 1) * 100, dNdp: s.dP > 0 ? (ndp / s.dP - 1) * 100 : null
+    };
+  }
+
+  function stamp(l) { return String(l.date || '') + 'T' + String(l.time || '00:00'); }
+  function sortLogs(logs) { return logs.slice().sort(function (a, b) { return stamp(a) < stamp(b) ? -1 : stamp(a) > stamp(b) ? 1 : 0; }); }
+
+  /* project + its logs (+ membrane) -> {ref, rows[], skipped[]}.
+     Reference = project.ref when refMode = 'manual', else the first valid log on/after project.baseDate (else the first valid log). */
+  function series(logs, project, membrane) {
+    project = project || {};
+    var o = opt(Object.assign({}, project, { K: membrane && membrane.tcfK }));
+    var sorted = sortLogs(logs), st = sorted.map(function (l) { return { log: l, s: state(l, o) }; });
+    var good = st.filter(function (x) { return x.s.ok; }), skipped = st.filter(function (x) { return !x.s.ok; });
+    var ref = null, refLog = null;
+    if (project.refMode === 'manual' && project.ref) {
+      var rs = state(project.ref, o);
+      if (rs.ok) { ref = rs; refLog = Object.assign({ manual: true }, project.ref); }
+    }
+    if (!ref && good.length) {
+      var bd = project.baseDate || '', pick = good.filter(function (x) { return !bd || String(x.log.date) >= bd; })[0] || good[0];
+      ref = pick.s; refLog = pick.log;
+    }
+    var area = membrane ? (num(membrane.areaM2) || (num(membrane.areaFt2) ? num(membrane.areaFt2) * FT2_M2 : null)) : null;
+    var nEl = totalElements(project);
+    var rows = ref ? good.map(function (x) {
+      var n = normalize(x.s, ref, o), r = { log: x.log, s: x.s, n: n, isRef: x.log === refLog };
+      r.flux = area && nEl ? x.s.qp * 1000 / (area * nEl) : null;     // L/m2/h
+      return r;
+    }) : [];
+    return { ref: ref, refLog: refLog, rows: rows, skipped: skipped, opts: o };
+  }
+
+  /* ---- cleaning triggers ---- */
+  function levelOf(v, lim, dir) {
+    if (v == null || !lim) return 'ok';
+    var w = num(lim[0]), a = num(lim[1]);
+    var hit = function (L) { return L != null && (dir < 0 ? v <= L : v >= L); };
+    return hit(a) ? 'act' : hit(w) ? 'watch' : 'ok';
+  }
+  function limitsOf(project) {
+    var L = (project && project.limits) || {}, d = DEF.limits, r = {};
+    ['npf', 'nsp', 'ndp'].forEach(function (k) { var x = L[k] || d[k]; r[k] = [num(x[0]) != null ? num(x[0]) : d[k][0], num(x[1]) != null ? num(x[1]) : d[k][1]]; });
+    return r;
+  }
+  function assess(row, project) {
+    if (!row) return null;
+    var L = limitsOf(project), n = row.n;
+    var lv = { npf: levelOf(n.dNpf, L.npf, -1), nsp: levelOf(n.dNsp, L.nsp, 1), ndp: levelOf(n.dNdp, L.ndp, 1) };
+    var all = [lv.npf, lv.nsp, lv.ndp];
+    return { levels: lv, limits: L, level: all.indexOf('act') > -1 ? 'act' : all.indexOf('watch') > -1 ? 'watch' : 'ok',
+      dNpf: n.dNpf, dNsp: n.dNsp, dNdp: n.dNdp };
+  }
+
+  /* ---- array: "2:1" -> [2,1] vessels per stage ---- */
+  function parseArray(s) {
+    var a = String(s == null ? '' : s).split(/[:\-x×,\/ ]+/).map(function (v) { return parseInt(v, 10); }).filter(function (v) { return v > 0; });
+    return a;
+  }
+  function totalElements(p) {
+    var v = parseArray(p && p.array), e = num(p && p.elemPerVessel);
+    if (!v.length || !(e > 0)) return num(p && p.totalElements) || null;
+    return v.reduce(function (t, x) { return t + x; }, 0) * e;
+  }
+  function positions(p) {   // ['S1-V01-E1', ...]
+    var v = parseArray(p && p.array), e = num(p && p.elemPerVessel) || 0, out = [];
+    v.forEach(function (nv, si) { for (var j = 1; j <= nv; j++) for (var k = 1; k <= e; k++) out.push('S' + (si + 1) + '-V' + (j < 10 ? '0' : '') + j + '-E' + k); });
+    return out;
+  }
+
+  /* ---- daily consumption: month totals ---- */
+  function monthTotals(rows, fields) {
+    var by = {};
+    rows.forEach(function (r) {
+      var m = String(r.date || '').slice(0, 7); if (!m) return;
+      var b = by[m] || (by[m] = { month: m, days: 0, sum: {}, cnt: {} }); b.days++;
+      fields.forEach(function (f) { var x = num(r.v && r.v[f.k]); if (x != null) { b.sum[f.k] = (b.sum[f.k] || 0) + x; b.cnt[f.k] = (b.cnt[f.k] || 0) + 1; } });
+    });
+    return Object.keys(by).sort().reverse().map(function (m) {
+      var b = by[m], val = {};
+      fields.forEach(function (f) { if (b.cnt[f.k]) val[f.k] = f.agg === 'avg' ? b.sum[f.k] / b.cnt[f.k] : b.sum[f.k]; });
+      return { month: m, days: b.days, val: val };
+    });
+  }
+
+  /* ---- unit helpers ---- */
+  var conv = {
+    ft2ToM2: function (x) { return x * FT2_M2; }, m2ToFt2: function (x) { return x / FT2_M2; },
+    gpdToM3d: function (x) { return x * GAL_M3; }, m3dToGpd: function (x) { return x / GAL_M3; },
+    psiToBar: function (x) { return x * 0.0689475729; }, barToPsi: function (x) { return x / 0.0689475729; },
+    fToC: function (x) { return (x - 32) * 5 / 9; }, cToF: function (x) { return x * 9 / 5 + 32; }
+  };
+  // Excel serial date (1900 system) -> 'YYYY-MM-DD' and 'HH:MM'
+  function excelDate(v) {
+    var x = num(v); if (x == null || x < 1) return null;
+    var ms = Math.round((x - 25569) * 86400000), d = new Date(ms);
+    return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16) };
+  }
+
+  return { K_HI: K_HI, K_LO: K_LO, DEF: DEF, num: num, opt: opt, tcf: tcf, kOf: kOf, tds: tds, osmotic: osmotic, logMean: logMean,
+    state: state, normalize: normalize, series: series, sortLogs: sortLogs, assess: assess, levelOf: levelOf, limitsOf: limitsOf,
+    parseArray: parseArray, totalElements: totalElements, positions: positions, monthTotals: monthTotals, conv: conv, excelDate: excelDate };
+});
