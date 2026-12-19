@@ -1,7 +1,7 @@
 /* TrueLoop RO Design Suite — page logic: home, 10 tools, state in localStorage, AR/EN. Calculations live in engine.js (ROE). */
 (function () {
 'use strict';
-var VER = '2026.12.19.1', E = window.ROE, KEY = 'tl_rosuite_v1', WA = 'https://wa.me/966560861304?text=';
+var VER = '2026.12.19.2', E = window.ROE, KEY = 'tl_rosuite_v1', WA = 'https://wa.me/966560861304?text=';
 
 /* ---------------- text ---------------- */
 var D = {
@@ -21,11 +21,11 @@ ar: {
   catPlant: 'محطة RO', catRO: 'RO', catChem: 'كيمياء', catPre: 'Pretreatment', catWW: 'صرف صحي', catCivil: 'مدني', catGen: 'عام',
   t_plant: 'محطة RO بالـ 3D', d_plant: 'محطة RO صغيرة كاملة. دوس على أي معدة تعرف بتعمل إيه وتفتح حسابها.',
   t_recovery: 'Recovery', d_recovery: 'الـ recovery من التصرفات أو من الـ TDS، وتقسيم الـ permeate والـ concentrate.',
-  t_deploy: 'RO array', d_deploy: 'عدد الـ elements والـ vessels والـ array لتصرف permeate مطلوب، مع مراجعة حدود FilmTec وskid بالـ 3D.',
+  t_deploy: 'RO array', d_deploy: 'عدد الـ elements والـ vessels والـ array لتصرف permeate مطلوب، مع مراجعة حدود FilmTec وprojection عنصر بعنصر وskid بالـ 3D.',
   t_vessel: 'Pressure vessels', d_vessel: 'عدد الـ vessels وتوزيعها على الـ stages.',
-  t_lsi: 'LSI والـ scaling', d_lsi: 'Langelier index للـ feed والـ concentrate، ومحتاج antiscalant ولا acid.',
+  t_lsi: 'LSI / S&DSI', d_lsi: 'Langelier للمياه العذبة وStiff & Davis للمياه المالحة (فوق \u206610,000 mg/L\u2069)، للـ feed والـ concentrate، ومحتاج antiscalant ولا acid.',
   t_sdi: 'اختبار SDI', d_sdi: 'Silt density index من أزمنة الفلتر، مع اختبار بخطوات وتايمر.',
-  t_dosing: 'جرعات الكيماويات', d_dosing: 'الجرعة بالـ L/d والـ L/h وset point الطلمبة لأي كيماوي، أكتر من نقطة حقن.',
+  t_dosing: 'جرعات الكيماويات', d_dosing: 'الجرعة بالـ L/d والـ L/h وset point الطلمبة لأي كيماوي، أكتر من نقطة حقن، وجرعة الـ acid لـ pH مطلوب والـ SMBS من الكلور.',
   t_mbr: 'MBR', d_mbr: 'عدد موديولات الـ MBR والمساحة والـ flux.',
   t_tank: 'حجم التانك', d_tank: 'حجم التانك من المقاسات أو من التصرف وزمن البقاء.',
   t_units: 'محوّل الوحدات', d_units: 'Flow وpressure وconductivity وتركيز وflux وغيرهم، في الاتجاهين.',
@@ -61,8 +61,8 @@ ar: {
   ph: 'pH', tds: 'TDS', temp: 'الحرارة', ca: 'Calcium', alk: 'Alkalinity', asCaCO3: 'as CaCO₃', asCa: 'as Ca²⁺', asHCO3: 'as HCO₃⁻', recOpt: 'Recovery (للـ concentrate)',
   feedRes: 'الـ feed', concRes: 'الـ concentrate', phs: 'pHs', lsiV: 'LSI', waitIn: 'مستني المدخلات…',
   lsiSevereCorr: 'تآكل شديد جداً', lsiSerious: 'تآكل شديد', lsiSlightCorr: 'تآكل خفيف من غير ترسيب', lsiBalanced: 'متوازن، بس ممكن pitting corrosion', lsiSlightScale: 'ترسيب خفيف وتآكل', lsiScale: 'بيرسّب ومش بيآكل', lsiSevereScale: 'ترسيب شديد',
-  needNone: 'الـ LSI في الـ concentrate ≤ 0: مش محتاج antiscalant للـ CaCO₃.', needAnti: 'الـ LSI في الـ concentrate بين 0 و1.8: محتاج antiscalant (راجع برنامج مورّد الـ antiscalant للجرعة).',
-  needAcid: 'الـ LSI في الـ concentrate أكبر من 1.8: الـ antiscalant لوحده غالباً مش كفاية، محتاج acid تقلّل الـ pH + antiscalant (راجع المورّد).',
+  needNone: 'الـ {idx} في الـ concentrate ≤ 0: مش محتاج antiscalant للـ CaCO₃ (معيار FilmTec).', needAnti: 'الـ {idx} في الـ concentrate بين 0 و1.8: محتاج antiscalant. FilmTec: الـ SHMP لحد 1، وفوق كده polymer antiscalant بجرعة من برنامج المورّد.',
+  needAcid: 'الـ {idx} في الـ concentrate أكبر من 1.8: الـ antiscalant لوحده غالباً مش كفاية، محتاج acid تقلّل الـ pH + antiscalant (راجع المورّد).',
   cfTxt: 'Concentration factor', phC: 'pH الـ concentrate',
   /* sdi */
   sdiGuided: 'اختبار SDI بالخطوات', sdiGuidedP: 'امشي ورا الرسمة. الشاشة هتفضل منوّرة لحد ما الاختبار يخلص.',
@@ -101,6 +101,29 @@ ar: {
   e8: 'خط الـ concentrate وبلف التحكم', e8d: 'البلف ده بيظبط الـ recovery والضغط. الـ recovery = permeate ÷ feed.',
   e9: 'تانك الـ permeate (المنتج)', e9d: 'بيخزن المياه المنتجة، ومنه مياه الـ flushing والـ CIP.',
   e10: 'الـ CIP skid', e10d: 'تانك وطلمبة وفلتر للغسيل الكيماوي للأغشية لما الـ normalized flow يقل 10–15 %.',
+
+  /* new: S&DSI, projection, scale, acid, smbs */
+  ionI: 'Ionic strength', ionIph: 'من الـ TDS', sdsiV: 'S&DSI', idxUsed: 'المعتمد',
+  idxLsi: 'TDS أقل من \u206610,000 mg/L\u2069: FilmTec بتحكم بالـ LSI.', idxSd: 'TDS فوق \u206610,000 mg/L\u2069: الـ LSI مش صالح هنا، FilmTec بتحكم بالـ Stiff & Davis (S&DSI).',
+  iEst: 'الـ ionic strength متقدّر من الـ TDS (\u2066I ≈ {i}\u2069). لو عندك تحليل كامل حطه أو استخدم أداة الـ scaling.',
+  t_scale: 'Scaling للأملاح', d_scale: 'تحليل كامل للمياه: ion balance والـ ionic strength وتشبّع CaSO₄ وBaSO₄ وSrSO₄ وCaF₂ والسيليكا، وأقصى recovery من غير antiscalant.',
+  scIons: 'التحليل (mg/L)', scRes: 'النتيجة', scSalt: 'الملح', scFeed: 'الـ feed', scConc: 'الـ concentrate', scLim: 'حد FilmTec', scMax: 'أقصى recovery', scNever: 'مش هيوصل', scNow: 'مشبّع من الأول',
+  scBal: 'Ion balance', scBalBad: 'الـ ion balance \u2066{b} %\u2069 أكبر من \u20665 %\u2069: التحليل غالباً ناقص أو فيه غلط، راجعه قبل ما تعتمد النتيجة.',
+  scTds: 'TDS محسوب', scCc: 'الـ \u2066{i}\u2069 للـ CaCO₃ في الـ concentrate', scOver: '\u2066{s}\u2069 في الـ concentrate عند \u2066{r} %\u2069 من الـ Ksp والحد \u2066{l} %\u2069: محتاج antiscalant أو recovery أقل.',
+  scOk: 'كل الأملاح تحت حدود FilmTec عند الـ recovery ده من غير antiscalant.', scLimit: 'أقصى recovery من غير antiscalant ≈ \u2066{r} %\u2069، والملح اللي بيحدده \u2066{s}\u2069.',
+  scNote: 'الـ Ksp للـ CaSO₄ والـ BaSO₄ من معادلات USBR لرسومات DuPont، والـ SrSO₄ والـ CaF₂ والسيليكا متقرية من رسومات كتالوج FilmTec. الحسبة بتفترض rejection 100 %. الـ Al والـ Fe لازم يكونوا أقل من \u20660.05 mg/L\u2069.',
+  pjH: 'Projection عنصر بعنصر (معادلات FilmTec)', pjP: 'بيحسب ضغط الـ feed والـ flux والـ recovery والـ ΔP لكل element بمعادلات كتالوج FilmTec. ده للمراجعة السريعة ومش بديل عن WAVE.',
+  memb: 'الـ element', ff: 'Flow factor', ffPh: '1 جديد · 0.85 بعد 3 سنين', ppL: 'ضغط الـ permeate', pjTds: 'TDS الـ feed', pjT: 'الحرارة',
+  pjPf: 'ضغط الـ feed المحسوب', pjCp: 'TDS الـ permeate', pjLeadK: 'Flux أول element', pjRecK: 'أعلى recovery لـ element', pjDpK: 'أعلى ΔP لـ vessel', pjPc: 'ضغط الـ concentrate',
+  pjBad: 'الضغط المطلوب كبير جداً: الـ array أو الـ element مش مناسبين للتصرف ده.', pjArea: 'مساحة الـ element المختار \u2066{a} m²\u2069 مش زي اللي فوق \u2066{b} m²\u2069، فالـ flux هنا هيختلف.',
+  pLead: 'Flux أول element \u2066{j} LMH\u2069 (أقصى \u2066{max} LMH\u2069 حسب FilmTec).', pElRec: 'أعلى recovery لـ element \u2066{e} %\u2069 (أقصى \u2066{max} %\u2069).',
+  pDpEl: 'أعلى ΔP لـ element \u2066{d} bar\u2069 (أقصى \u2066{max} bar\u2069).', pDpPV: 'أعلى ΔP لـ vessel \u2066{d} bar\u2069 (أقصى \u2066{max} bar\u2069).', pPress: 'ضغط الـ feed \u2066{p} bar\u2069 والـ element أقصاه \u2066{max} bar\u2069.',
+  thEl: 'Element', thFeed: 'Feed m³/h', thPerm: 'Permeate m³/d', thRec: 'Rec %', thFlux: 'Flux LMH', thPin: 'P bar', thDp: 'ΔP bar', thCp: 'Cp mg/L',
+  acH: 'جرعة الـ acid لـ pH مطلوب', acP: 'بيحسب الـ acid اللي يحوّل الـ bicarbonate لـ CO₂ لحد الـ pH اللي عايزه.', phNow: 'الـ pH دلوقتي', phTarget: 'الـ pH المطلوب', acidK: 'الـ acid',
+  acDose: 'الجرعة (100 %)', acAlk: 'الـ alkalinity بعد', acCo2: 'CO₂ بعد', acSo4: 'زيادة SO₄', acCl: 'زيادة Cl', addAsPt: 'أضفها كنقطة حقن',
+  acTarget: 'الـ pH المطلوب لازم يكون أقل من الحالي.', acMeth: 'Davies (مياه عذبة/شروب)', acSea: 'ثوابت مياه البحر (Mehrbach)',
+  smH: 'SMBS لإزالة الكلور', smP: 'FilmTec: نظرياً \u20661.34 mg\u2069 SMBS لكل \u20661 mg\u2069 كلور، وعملياً \u20663 mg\u2069. حضّر المحلول بتركيز يكفي: \u206610 %\u2069 أسبوع، \u206620 %\u2069 شهر، \u206630 %\u2069 6 شهور.',
+  cl2: 'الكلور الحر', smTheo: 'نظري', smPrac: 'عملي (FilmTec)',
   /* misc */
   waCta: 'عايز حد يراجع التصميم؟', waMsg: 'أهلاً TrueLoop، عايز مراجعة لتصميم RO: '
 },
@@ -120,11 +143,11 @@ en: {
   catPlant: 'RO plant', catRO: 'RO', catChem: 'Chemistry', catPre: 'Pretreatment', catWW: 'Wastewater', catCivil: 'Civil', catGen: 'General',
   t_plant: 'RO plant in 3D', d_plant: 'A full small RO plant. Tap any piece of equipment to see what it does and open its calculation.',
   t_recovery: 'Recovery', d_recovery: 'Recovery from flows or TDS, with the permeate and concentrate split.',
-  t_deploy: 'RO array', d_deploy: 'Elements, vessels and array for a target permeate flow, checked against FilmTec limits, with a 3D skid.',
+  t_deploy: 'RO array', d_deploy: 'Elements, vessels and array for a target permeate flow, checked against FilmTec limits, with an element-by-element projection and a 3D skid.',
   t_vessel: 'Pressure vessels', d_vessel: 'Vessel count and arrangement per stage.',
-  t_lsi: 'LSI scaling', d_lsi: 'Langelier index of the feed and the concentrate, and whether you need antiscalant or acid.',
+  t_lsi: 'LSI / S&DSI', d_lsi: 'Langelier for fresh water and Stiff & Davis for saline water (above 10,000 mg/L), feed and concentrate, and whether you need antiscalant or acid.',
   t_sdi: 'SDI test', d_sdi: 'Silt density index from filter timings, with a guided, timed test.',
-  t_dosing: 'Chemical dosing', d_dosing: 'Dose in L/d and L/h and the pump set point for any chemical, several dosing points.',
+  t_dosing: 'Chemical dosing', d_dosing: 'Dose in L/d and L/h and the pump set point for any chemical, several dosing points, plus acid for a target pH and SMBS from chlorine.',
   t_mbr: 'MBR', d_mbr: 'Membrane bioreactor module count, area and flux.',
   t_tank: 'Tank volume', d_tank: 'Tank size from its dimensions or from flow and retention time.',
   t_units: 'Unit converter', d_units: 'Flow, pressure, conductivity, concentration, flux and more, both ways.',
@@ -156,8 +179,8 @@ en: {
   ph: 'pH', tds: 'TDS', temp: 'Temperature', ca: 'Calcium', alk: 'Alkalinity', asCaCO3: 'as CaCO₃', asCa: 'as Ca²⁺', asHCO3: 'as HCO₃⁻', recOpt: 'Recovery (for the concentrate)',
   feedRes: 'Feed', concRes: 'Concentrate', phs: 'pHs', lsiV: 'LSI', waitIn: 'Waiting for inputs…',
   lsiSevereCorr: 'Severe corrosion', lsiSerious: 'Serious corrosion', lsiSlightCorr: 'Slightly corrosive, non-scale forming', lsiBalanced: 'Balanced, pitting corrosion possible', lsiSlightScale: 'Slightly scale forming and corrosive', lsiScale: 'Scale forming, non-corrosive', lsiSevereScale: 'Severe scale forming',
-  needNone: 'Concentrate LSI ≤ 0: no antiscalant needed for CaCO₃.', needAnti: 'Concentrate LSI between 0 and 1.8: antiscalant needed (use the antiscalant supplier\'s software for the dose).',
-  needAcid: 'Concentrate LSI above 1.8: antiscalant alone is usually not enough; acid to lower the pH plus antiscalant (check with the supplier).',
+  needNone: 'Concentrate {idx} ≤ 0: no antiscalant needed for CaCO₃ (FilmTec criterion).', needAnti: 'Concentrate {idx} between 0 and 1.8: antiscalant needed. FilmTec: SHMP up to 1, above that a polymer antiscalant dosed per the supplier\'s software.',
+  needAcid: 'Concentrate {idx} above 1.8: antiscalant alone is usually not enough; acid to lower the pH plus antiscalant (check with the supplier).',
   cfTxt: 'Concentration factor', phC: 'Concentrate pH',
   sdiGuided: 'Guided SDI test', sdiGuidedP: 'Follow the drawing. The screen stays on until the test ends.',
   ph1: 'Prepare', ph2: 'First 500 mL', ph3: 'Wait to {t}:00', ph4: 'Last 500 mL', ph5: 'Result',
@@ -190,13 +213,34 @@ en: {
   e8: 'Concentrate line and control valve', e8d: 'This valve sets recovery and pressure. Recovery = permeate ÷ feed.',
   e9: 'Permeate (product) tank', e9d: 'Stores product water; also feeds flushing and the CIP.',
   e10: 'CIP skid', e10d: 'Tank, pump and filter for chemical cleaning when the normalized flow drops 10–15 %.',
+  ionI: 'Ionic strength', ionIph: 'from TDS', sdsiV: 'S&DSI', idxUsed: 'used',
+  idxLsi: 'TDS below 10,000 mg/L: FilmTec judges by the LSI.', idxSd: 'TDS above 10,000 mg/L: the LSI is not valid here; FilmTec judges by the Stiff & Davis index (S&DSI).',
+  iEst: 'Ionic strength estimated from TDS (I ≈ {i}). Enter it if you have a full analysis, or use the scaling tool.',
+  t_scale: 'Salt scaling', d_scale: 'Full water analysis: ion balance, ionic strength, CaSO₄, BaSO₄, SrSO₄, CaF₂ and silica saturation, and the highest recovery without antiscalant.',
+  scIons: 'Analysis (mg/L)', scRes: 'Result', scSalt: 'Salt', scFeed: 'Feed', scConc: 'Concentrate', scLim: 'FilmTec limit', scMax: 'Max recovery', scNever: 'not reached', scNow: 'saturated already',
+  scBal: 'Ion balance', scBalBad: 'Ion balance {b} % is above 5 %: the analysis is probably incomplete or wrong; check it before relying on the result.',
+  scTds: 'Calculated TDS', scCc: 'Concentrate CaCO₃ {i}', scOver: '{s} in the concentrate at {r} % of Ksp, limit {l} %: antiscalant needed (or lower recovery).',
+  scOk: 'All salts are below the FilmTec limits at this recovery without antiscalant.', scLimit: 'Highest recovery without antiscalant ≈ {r} %, limited by {s}.',
+  scNote: 'Ksp for CaSO₄ and BaSO₄ from the USBR fits of the DuPont charts; SrSO₄, CaF₂ and silica read from the FilmTec manual charts. Assumes 100 % rejection. Al and Fe must stay below 0.05 mg/L.',
+  pjH: 'Element-by-element projection (FilmTec equations)', pjP: 'Feed pressure, flux, recovery and ΔP of every element with the FilmTec manual equations. A quick check, not a replacement for WAVE.',
+  memb: 'Element', ff: 'Flow factor', ffPh: '1 new · 0.85 after 3 years', ppL: 'Permeate pressure', pjTds: 'Feed TDS', pjT: 'Temperature',
+  pjPf: 'Calculated feed pressure', pjCp: 'Permeate TDS', pjLeadK: 'Lead element flux', pjRecK: 'Highest element recovery', pjDpK: 'Highest vessel ΔP', pjPc: 'Concentrate pressure',
+  pjBad: 'The pressure needed is too high: the array or element does not suit this flow.', pjArea: 'The selected element area {a} m² differs from the area above ({b} m²), so the flux here differs.',
+  pLead: 'Lead element flux {j} LMH (FilmTec max {max} LMH).', pElRec: 'Highest element recovery {e} % (max {max} %).',
+  pDpEl: 'Highest element ΔP {d} bar (max {max} bar).', pDpPV: 'Highest vessel ΔP {d} bar (max {max} bar).', pPress: 'Feed pressure {p} bar vs element max {max} bar.',
+  thEl: 'Element', thFeed: 'Feed m³/h', thPerm: 'Permeate m³/d', thRec: 'Rec %', thFlux: 'Flux LMH', thPin: 'P bar', thDp: 'ΔP bar', thCp: 'Cp mg/L',
+  acH: 'Acid dose for a target pH', acP: 'Acid needed to turn bicarbonate into CO₂ down to the pH you want.', phNow: 'Current pH', phTarget: 'Target pH', acidK: 'Acid',
+  acDose: 'Dose (100 %)', acAlk: 'Alkalinity after', acCo2: 'CO₂ after', acSo4: 'SO₄ added', acCl: 'Cl added', addAsPt: 'Add as a dosing point',
+  acTarget: 'The target pH must be below the current pH.', acMeth: 'Davies (fresh / brackish water)', acSea: 'Seawater constants (Mehrbach)',
+  smH: 'SMBS for dechlorination', smP: 'FilmTec: 1.34 mg SMBS per mg chlorine in theory, 3 mg in practice. Mix the stock to last: 10 % about a week, 20 % a month, 30 % six months.',
+  cl2: 'Free chlorine', smTheo: 'Theoretical', smPrac: 'Practical (FilmTec)',
   waCta: 'Want someone to check the design?', waMsg: 'Hello TrueLoop, I would like an RO design review: '
 }};
 
 /* ---------------- tools list ---------------- */
 var TOOLS = [
   ['plant', 'catPlant', 'plant'], ['recovery', 'catRO', 'pct'], ['deploy', 'catRO', 'array'], ['vessel', 'catRO', 'vessel'],
-  ['lsi', 'catChem', 'drop'], ['sdi', 'catPre', 'filter'], ['dosing', 'catChem', 'flask'], ['mbr', 'catWW', 'mbr'],
+  ['lsi', 'catChem', 'drop'], ['scale', 'catChem', 'crystal'], ['sdi', 'catPre', 'filter'], ['dosing', 'catChem', 'flask'], ['mbr', 'catWW', 'mbr'],
   ['tank', 'catCivil', 'tank'], ['units', 'catGen', 'swap']
 ];
 var IC = {
@@ -209,18 +253,20 @@ var IC = {
   flask: '<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7.5 15h9"/>',
   mbr: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7v10M12 7v10M16 7v10"/>',
   tank: '<ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>',
-  swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>'
+  swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+  crystal: '<path d="M12 2l6 5-6 15L6 7z"/><path d="M6 7h12M12 2v20"/>'
 };
 function icon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>'; }
 
 /* ---------------- state ---------------- */
 var DEF = {
   recovery: { feed: '100', perm: '50', rec: '', conc: '', order: ['perm', 'feed'], tf: '1000', tc: '', trec: '75', torder: ['trec', 'tf'] },
-  deploy: { feed: '100', perm: '50', rec: '', conc: '', order: ['perm', 'feed'], flux: '20', area: '37.2', perPV: '6', mode: 'flux', vessels: '', feedType: 'well', stages: '2', last: '', grade: '41', pressure: '', port: 'side' },
+  deploy: { feed: '100', perm: '50', rec: '', conc: '', order: ['perm', 'feed'], flux: '20', area: '37.2', perPV: '6', mode: 'flux', vessels: '', feedType: 'well', stages: '2', last: '', grade: '41', pressure: '', port: 'side', memb: 'BW30-400', ptds: '1500', pt: '25', ff: '1', pp: '0' },
   vessel: { perPV: '6', count: '12' },
-  lsi: { ph: '7.6', tds: '1500', t: '25', ca: '180', caUnit: 'caco3', alk: '150', alkUnit: 'caco3', rec: '75' },
+  lsi: { ph: '7.6', tds: '1500', t: '25', ca: '180', caUnit: 'caco3', alk: '150', alkUnit: 'caco3', rec: '75', I: '' },
+  scale: { ca: '120', mg: '40', na: '300', k: '10', ba: '0.01', sr: '1', hco3: '250', so4: '450', cl: '320', f: '0.5', no3: '10', sio2: '25', ph: '7.5', t: '25', rec: '75' },
   sdi: { T: '15', tiM: '', tiS: '', tfM: '', tfS: '', run: null },
-  dosing: { Q: '1000', pts: [{ name: 'Antiscalant', preset: '', dose: '5', conc: '100', density: '1.2', sf: '10', pump: '10', tank: '' }] },
+  dosing: { aph: '7.8', atg: '7', aalk: '150', at: '25', atds: '1500', aacid: 'h2so4', cl2: '0.5', Q: '1000', pts: [{ name: 'Antiscalant', preset: '', dose: '5', conc: '100', density: '1.2', sf: '10', pump: '10', tank: '' }] },
   mbr: { flow: '1000', streams: '2', flux: '20', areaMod: '34.4', sf: '10', peak: '' },
   tank: { mode: 'cyl', d: '3', h: '4', l: '', w: '', q: '', hrt: '', fill: '90' },
   units: { cat: 'flow', from: 'm3/h', to: 'gpm (US)', v: '1' }
@@ -372,10 +418,16 @@ R.deploy = function (root) {
     fld('d_grade', t('grade'), '', '', { select: opts([['41', '41 bar: ' + E.GRADES[41]], ['83', '83 bar: ' + E.GRADES[83]], ['120', '120 bar: ' + E.GRADES[120]]], st.grade) }) +
     fld('d_pressure', t('press'), 'bar', st.pressure, { ph: t('optional') }) + '</div></div></div>' +
     '<div style="display:grid;gap:16px;align-content:start;min-width:0"><div class="card"><div class="kpis" id="dKpi"></div><div class="msgs" id="dMsg"></div><p class="muted" style="font-size:.8rem">' + esc(t('dNote')) + '</p></div>' +
+    '<div class="card"><h2>' + esc(t('pjH')) + '</h2><p class="muted">' + esc(t('pjP')) + '</p><div class="grid">' +
+    fld('d_memb', t('memb'), '', '', { select: opts(Object.keys(E.MEMB).map(function (k) { var m = E.MEMB[k]; return [k, k + ' (' + m.s + ' ft²)']; }), st.memb) }) +
+    fld('d_ptds', t('pjTds'), 'mg/L', st.ptds) + fld('d_pt', t('pjT'), '°C', st.pt) + fld('d_ff', t('ff'), '', st.ff, { ph: t('ffPh') }) + fld('d_pp', t('ppL'), 'bar', st.pp) + '</div>' +
+    '<div class="kpis" id="pjK"></div><div class="msgs" id="pjM"></div><div class="tblw" id="pjT"></div></div>' +
     '<div class="card"><h2>' + esc(t('skidH')) + ' <span class="tag" id="skTag"></span></h2><div class="v3d" id="sk3d" style="min-height:340px"><div class="tbtn"><button type="button" id="pSide">' + esc(t('side')) + '</button><button type="button" id="pEnd">' + esc(t('end')) + '</button></div>' +
     hint3d([['lgFeed', '#1268d3'], ['lgPerm', '#16b9e0'], ['lgConc', '#c2561b']]) + '</div></div></div></div>' +
     how(formula('N<sub>elements</sub> = Q<sub>permeate</sub> × 1000 / (flux × A<sub>element</sub>)  →  vessels = ⌈N / elements per vessel⌉') +
       formula('actual flux = Q<sub>p</sub> × 1000 / (vessels × n × A)') + formula('element recovery ≈ 1 − (1 − R)<sup>1 / (stages × n)</sup>') +
+      formula('Projection: Q<sub>i</sub> = A(π̄) · S · TCF · FF · (P<sub>f</sub> − ΔP<sub>fc</sub>/2 − P<sub>p</sub> − π̄ + π<sub>p</sub>) ; π̄ = π<sub>f</sub> · ½(1 + C<sub>c</sub>/C<sub>f</sub>) · e<sup>0.7 Y</sup> ; ΔP<sub>fc</sub> = 0.01 q<sub>fc</sub><sup>1.7</sup> psi') +
+      '<p class="muted">' + (TL.lang === 'ar' ? 'معادلات كتالوج DuPont FilmTec 45-D01504 (Eq. 47–57 و67 و68–70). كل element متظبط إنه يطلّع الـ permeate المكتوب في الـ datasheet عند ظروف الاختبار بتاعته. الضغط الأقصى للـ vessel من جدول 45-D01695.' : 'DuPont FilmTec manual 45-D01504 equations (Eq. 47–57, 67, 68–70). Each element preset is scaled to make its data-sheet permeate at its test conditions. Max feed per vessel from table 45-D01695.') + '</p>' +
       '<p>' + (TL.lang === 'ar' ? 'الـ vessels بتتوزع على الـ stages بنسبة 2:1 أو 4:2:1، والـ concentrate لكل vessel بيتحسب على vessels آخر stage (اللي الـ concentrate بيطلع منها فعلاً). الحدود من جدول DuPont FilmTec لعناصر 8 بوصة حسب نوع المياه.' : 'Vessels are split 2:1 or 4:2:1 over the stages, and concentrate per vessel is taken over the last-stage vessels (where the concentrate actually leaves). Limits from the DuPont FilmTec 8-inch design table by feed source.') + '</p>');
   function upd() {
     flowSolve(st, 'd_');
@@ -391,6 +443,20 @@ R.deploy = function (root) {
       $('skTag').textContent = o.split.map(function (x, i) { return 'S' + (i + 1) + ': ' + x; }).join(' · ');
     }
     $('dKpi').innerHTML = k; $('dMsg').innerHTML = msgs(o.msgs);
+    var pk = '', pm = '', pt = '';
+    if (o.split && o.flows) {
+      var pj = E.project({ memb: st.memb, feed: o.flows.feed, perm: o.flows.perm, tds: num(st.ptds), t: num(st.pt), stages: o.split, perPV: num(st.perPV), ff: num(st.ff), pp: num(st.pp), feedType: st.feedType });
+      if (pj && pj.bad) pm = '<div class="msg bad">' + esc(t('pjBad')) + '</div>';
+      else if (pj) {
+        var pl = function (key) { var m = pj.msgs.filter(function (x) { return x[1] === key; })[0]; return m ? (m[0] === 'ok' ? 'good' : 'bad') : ''; };
+        pk = kpi(t('pjPf'), fmt(pj.pf, 1), 'bar', 'hl') + kpi(t('pjCp'), fmt(pj.cp, 1), 'mg/L') + kpi(t('pjLeadK'), fmt(pj.lead.flux, 1), 'LMH', pl('pLead')) +
+          kpi(t('pjRecK'), fmt(pj.maxRec, 1), '%', pl('pElRec')) + kpi(t('pjDpK'), fmt(pj.maxDpPV, 2), 'bar', pl('pDpPV')) + kpi(t('pjPc'), fmt(pj.pConc, 1), 'bar');
+        pm = msgs(pj.msgs) + (Math.abs(pj.area - num(st.area)) > 0.5 ? '<div class="msg info">' + esc(t('pjArea', { a: fmt(pj.area, 1), b: fmt(num(st.area), 1) })) + '</div>' : '');
+        pt = '<table class="tbl"><thead><tr>' + ['thEl', 'thFeed', 'thPerm', 'thRec', 'thFlux', 'thPin', 'thDp', 'thCp'].map(function (x) { return '<th>' + esc(t(x)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          pj.els.map(function (e) { return '<tr><td>S' + e.stage + '-' + e.pos + '</td><td>' + fmt(e.feed, 2) + '</td><td>' + fmt(e.permD, 1) + '</td><td>' + fmt(e.rec, 1) + '</td><td>' + fmt(e.flux, 1) + '</td><td>' + fmt(e.pin, 1) + '</td><td>' + fmt(e.dp, 2) + '</td><td>' + fmt(e.cp, 1) + '</td></tr>'; }).join('') + '</tbody></table>';
+      }
+    }
+    $('pjK').innerHTML = pk; $('pjM').innerHTML = pm; $('pjT').innerHTML = pt;
     $('pSide').setAttribute('aria-pressed', st.port === 'side'); $('pEnd').setAttribute('aria-pressed', st.port === 'end');
     if (o.split && skid3d) skid3d.update({ split: o.split, perPV: Math.round(num(st.perPV)), port: st.port });
     lastCfg = o.split ? { split: o.split, perPV: Math.round(num(st.perPV)), port: st.port } : null;
@@ -454,27 +520,40 @@ R.lsi = function (root) {
   root.innerHTML = '<div class="cols"><div class="card"><div class="grid">' + fld('l_ph', t('ph'), '', st.ph) + fld('l_tds', t('tds'), 'mg/L', st.tds) + fld('l_t', t('temp'), '°C', st.t) +
     fld('l_ca', t('ca'), 'mg/L', st.ca) + fld('l_caUnit', t('ca') + ' —', '', '', { select: opts([['caco3', t('asCaCO3')], ['ca', t('asCa')]], st.caUnit) }) +
     fld('l_alk', t('alk'), 'mg/L', st.alk) + fld('l_alkUnit', t('alk') + ' —', '', '', { select: opts([['caco3', t('asCaCO3')], ['hco3', t('asHCO3')]], st.alkUnit) }) +
-    fld('l_rec', t('recOpt'), '%', st.rec, { ph: t('optional') }) + '</div></div><div class="card" id="lOut"></div></div>' +
+    fld('l_rec', t('recOpt'), '%', st.rec, { ph: t('optional') }) + fld('l_I', t('ionI'), 'mol/L', st.I, { ph: t('ionIph') }) + '</div></div><div class="card" id="lOut"></div></div>' +
     how(formula('pHs = (9.3 + A + B) − (C + D)') + formula('A = (log<sub>10</sub> TDS − 1) / 10 ; B = −13.12 × log<sub>10</sub>(T°C + 273.15) + 34.55') +
       formula('C = log<sub>10</sub>(Ca as CaCO₃) − 0.4 ; D = log<sub>10</sub>(Alk as CaCO₃) ; LSI = pH − pHs') +
       formula('Concentrate: TDS, Ca, Alk × CF ; pH<sub>c</sub> ≈ pH<sub>f</sub> + log<sub>10</sub>(CF)  (CO₂ passes the membrane)') +
-      '<p class="muted">Ca²⁺ × 2.497 = as CaCO₃ ; HCO₃⁻ × 0.820 = as CaCO₃</p>');
+      formula('S&amp;DSI = pH − pHs ; pHs = pCa + pAlk + K(I, T) ; pCa = log<sub>10</sub>(100,087 / Ca as CaCO₃) ; pAlk = log<sub>10</sub>(50,044 / Alk as CaCO₃)') +
+      formula('I ≈ 2.5×10⁻⁵ × TDS (brackish) … 2.0×10⁻⁵ × TDS (seawater) ; I<sub>c</sub> = I<sub>f</sub> × CF') +
+      '<p class="muted">Ca²⁺ × 2.497 = as CaCO₃ ; HCO₃⁻ × 0.820 = as CaCO₃. ' + (TL.lang === 'ar' ? 'الـ K من رسمة FilmTec (Figure 20)، والحكم بالـ LSI تحت \u206610,000 mg/L\u2069 وبالـ S&DSI فوقها (كتالوج DuPont FilmTec 45-D01504).' : 'K from the FilmTec chart (Figure 20); LSI is used below 10,000 mg/L and S&DSI above (DuPont FilmTec manual 45-D01504).') + '</p>');
   function bar(l1, l2) {
     var p = function (x) { return Math.max(0, Math.min(100, (x + 3) / 6 * 100)); };
     return '<div class="scale" aria-hidden="true"><i style="left:' + p(l1) + '%"></i>' + (l2 != null ? '<i class="c" style="left:' + p(l2) + '%"></i>' : '') +
       ['-3', '-2', '-1', '0', '+1', '+2', '+3'].map(function (s, i) { return '<span style="left:' + (i * 100 / 6) + '%">' + s + '</span>'; }).join('') + '</div>';
   }
   function upd() {
-    var o = E.lsi({ ph: num(st.ph), tds: num(st.tds), t: num(st.t), ca: num(st.ca), caUnit: st.caUnit, alk: num(st.alk), alkUnit: st.alkUnit, rec: num(st.rec) });
+    var o = E.lsi({ ph: num(st.ph), tds: num(st.tds), t: num(st.t), ca: num(st.ca), caUnit: st.caUnit, alk: num(st.alk), alkUnit: st.alkUnit, rec: num(st.rec), I: num(st.I) });
     if (!o) { $('lOut').innerHTML = '<div class="msg">' + esc(t('waitIn')) + '</div>'; save(); return; }
     var cls = function (b) { return b[0] === 'ok' ? 'good' : b[0]; };
-    var h = '<h2>' + esc(t('feedRes')) + '</h2><div class="kpis">' + kpi(t('phs'), fmt(o.phs, 2), '') + kpi(t('lsiV'), (o.lsi > 0 ? '+' : '') + fmt(o.lsi, 2), '', cls(o.band)) + '</div><div class="msg ' + o.band[0] + '">' + esc(t(o.band[1])) + '</div>';
+    var sg = function (x) { return (x > 0 ? '+' : '') + fmt(x, 2); };
+    var pair = function (x, idx) { // LSI and S&DSI KPIs, the one FilmTec uses for this TDS marked
+      var useSd = idx === 'sdsi' && x.sd, b = useSd ? x.sd.band : x.band;
+      return kpi(t('lsiV') + (useSd ? '' : ' · ' + t('idxUsed')), sg(x.lsi), '', useSd ? '' : cls(x.band)) +
+        (x.sd ? kpi(t('sdsiV') + (useSd ? ' · ' + t('idxUsed') : '') + ' (K ' + fmt(x.sd.K, 2) + ')', sg(x.sd.v), '', useSd ? cls(x.sd.band) : '') : '') + '<!--' + b[1] + '-->';
+    };
+    var fb = o.index === 'sdsi' && o.sd ? o.sd.band : o.band;
+    var h = '<h2>' + esc(t('feedRes')) + '</h2><div class="kpis">' + kpi(t('phs'), fmt(o.index === 'sdsi' && o.sd ? o.sd.phs : o.phs, 2), '') + pair(o, o.index) + '</div>' +
+      '<div class="msg ' + fb[0] + '">' + esc(t(fb[1])) + '</div><div class="msg info">' + esc(t(o.index === 'sdsi' ? 'idxSd' : 'idxLsi')) + '</div>';
     if (o.conc) {
-      var c = o.conc;
-      h += '<h2>' + esc(t('concRes')) + ' <span class="tag">CF ' + fmt(c.cf, 2) + '</span></h2><div class="kpis">' + kpi(t('phC'), fmt(c.ph, 2), '') + kpi(t('phs'), fmt(c.phs, 2), '') + kpi(t('lsiV'), (c.lsi > 0 ? '+' : '') + fmt(c.lsi, 2), '', cls(c.band)) + kpi('TDS', fmt(c.tds, 0), 'mg/L') + '</div>' +
-        '<div class="msg ' + c.band[0] + '">' + esc(t(c.band[1])) + '</div><div class="msg ' + (c.need === 'none' ? 'ok' : c.need === 'antiscalant' ? 'warn' : 'bad') + '">' + esc(t(c.need === 'none' ? 'needNone' : c.need === 'antiscalant' ? 'needAnti' : 'needAcid')) + '</div>';
+      var c = o.conc, cb = c.index === 'sdsi' && c.sd ? c.sd.band : c.band, idxN = c.index === 'sdsi' ? 'S&DSI' : 'LSI';
+      h += '<h2>' + esc(t('concRes')) + ' <span class="tag">CF ' + fmt(c.cf, 2) + '</span></h2><div class="kpis">' + kpi(t('phC'), fmt(c.ph, 2), '') + pair(c, c.index) + kpi('TDS', fmt(c.tds, 0), 'mg/L') + kpi(t('ionI'), fmt(c.I, 3), 'mol/L') + '</div>' +
+        '<div class="msg ' + cb[0] + '">' + esc(t(cb[1])) + '</div><div class="msg ' + (c.need === 'none' ? 'ok' : c.need === 'antiscalant' ? 'warn' : 'bad') + '">' + esc(t(c.need === 'none' ? 'needNone' : c.need === 'antiscalant' ? 'needAnti' : 'needAcid', { idx: idxN })) + '</div>' +
+        (c.index !== o.index ? '<div class="msg info">' + esc(t(c.index === 'sdsi' ? 'idxSd' : 'idxLsi')) + '</div>' : '');
     }
-    h += bar(o.lsi, o.conc ? o.conc.lsi : null);
+    if (o.Iest && o.I) h += '<p class="muted" style="font-size:.8rem">' + esc(t('iEst', { i: fmt(o.I, 4) })) + '</p>';
+    var v1 = o.index === 'sdsi' && o.sd ? o.sd.v : o.lsi, v2 = o.conc ? o.conc.decide : null;
+    h += bar(v1, v2);
     $('lOut').innerHTML = h; save();
   }
   root.oninput = root.onchange = function (e) { var k = (e.target.id || '').slice(2); if (k in st) { st[k] = e.target.value; upd(); } };
@@ -550,8 +629,44 @@ R.sdi = function (root) {
   cleanup = function () { clearInterval(timer); wake(false); };
 };
 
+/* ---------------- 4b. salt scaling ---------------- */
+var SC_IONS = [['ca', 'Ca²⁺'], ['mg', 'Mg²⁺'], ['na', 'Na⁺'], ['k', 'K⁺'], ['ba', 'Ba²⁺'], ['sr', 'Sr²⁺'], ['hco3', 'HCO₃⁻'], ['so4', 'SO₄²⁻'], ['cl', 'Cl⁻'], ['f', 'F⁻'], ['no3', 'NO₃⁻'], ['sio2', 'SiO₂']];
+var SC_SALT = [['caso4', 'CaSO₄'], ['baso4', 'BaSO₄'], ['srso4', 'SrSO₄'], ['caf2', 'CaF₂'], ['sio2', 'SiO₂']];
+R.scale = function (root) {
+  var st = S.scale;
+  root.innerHTML = '<div class="cols"><div class="card"><h2>' + esc(t('scIons')) + '</h2><div class="grid">' + SC_IONS.map(function (x) { return fld('c_' + x[0], x[1], 'mg/L', st[x[0]]); }).join('') + '</div><div class="grid">' +
+    fld('c_ph', t('ph'), '', st.ph) + fld('c_t', t('temp'), '°C', st.t) + fld('c_rec', t('rec'), '%', st.rec) + '</div></div><div class="card" id="cOut"></div></div>' +
+    how(formula('I = ½ Σ m<sub>i</sub> z<sub>i</sub>² ; CF = 1 / (1 − Y) ; I<sub>c</sub> = I<sub>f</sub> × CF') + formula('IP<sub>c</sub> = [Ca][SO₄] × CF² ; [Ca][F]² × CF³ (mol/L) ; saturation = IP<sub>c</sub> / K<sub>sp</sub>(I<sub>c</sub>)') +
+      formula('SiO₂ limit = (76.0 + 2.089 T) × f(pH<sub>c</sub>) ; pH<sub>c</sub> ≈ pH<sub>f</sub> + log<sub>10</sub> CF') +
+      '<p class="muted">' + esc(t('scNote')) + '</p><p class="muted">DuPont FilmTec 45-D01504 §2.4.3–2.4.7 (Fig. 21–26) · USBR WQeval documentation.</p>');
+  function upd() {
+    var ions = {}; SC_IONS.forEach(function (x) { ions[x[0]] = num(st[x[0]]) || 0; });
+    var o = E.scale({ ions: ions, ph: num(st.ph), t: num(st.t), rec: num(st.rec) });
+    if (!o) { $('cOut').innerHTML = '<div class="msg">' + esc(t('waitIn')) + '</div>'; save(); return; }
+    var w = o.feed, f = o.f, c = o.c, h = '<div class="kpis">' + kpi(t('ionI'), fmt(w.I, 4), 'mol/L') + kpi(t('scBal'), fmt(w.bal, 1), '%', Math.abs(w.bal) > 5 ? 'warn' : 'good') + kpi(t('scTds'), fmt(w.tds, 0), 'mg/L') +
+      (c ? kpi(t('cfTxt'), fmt(c.cf, 2), '×') + kpi(t('scCc', { i: c.ccIndex === 'sdsi' ? 'S&DSI' : 'LSI' }), (c.cc > 0 ? '+' : '') + fmt(c.cc, 2), '', c.cc > 0 ? 'warn' : 'good') : '') + '</div>';
+    var m = [];
+    if (Math.abs(w.bal) > 5) m.push(['warn', 'scBalBad', { b: fmt(w.bal, 1) }]);
+    h += '<div class="tblw"><table class="tbl"><thead><tr><th>' + esc(t('scSalt')) + '</th><th>' + esc(t('scFeed')) + ' %</th>' + (c ? '<th>' + esc(t('scConc')) + ' %</th>' : '') + '<th>' + esc(t('scLim')) + ' %</th><th>' + esc(t('scMax')) + '</th></tr></thead><tbody>';
+    var worst = null;
+    SC_SALT.forEach(function (x) {
+      var k = x[0], lim = E.SALT_LIMIT[k] * 100, mr = o.maxRec[k], fr = f[k].ratio * 100, cr = c ? c[k].ratio * 100 : null;
+      if (mr != null && (worst == null || mr < worst.r)) worst = { r: mr, s: x[1] };
+      if (cr != null && cr > lim) m.push(['bad', 'scOver', { s: x[1], r: fmt(cr, 0), l: fmt(lim, 0) }]);
+      h += '<tr' + (cr != null && cr > lim ? ' class="bad"' : '') + '><td>' + x[1] + '</td><td>' + fmt(fr, 1) + '</td>' + (c ? '<td>' + fmt(cr, 1) + '</td>' : '') + '<td>' + fmt(lim, 0) + '</td><td>' + (mr == null ? esc(t('scNever')) : mr === 0 ? esc(t('scNow')) : fmt(mr, 1) + ' %') + '</td></tr>';
+    });
+    var mc = o.maxRec.cc; if (mc != null && (worst == null || mc < worst.r)) worst = { r: mc, s: 'CaCO₃' };
+    h += '<tr><td>CaCO₃ (' + (c && c.ccIndex === 'sdsi' ? 'S&DSI' : 'LSI') + ' &lt; 0)</td><td>' + fmt(o.f.cc, 2) + '</td>' + (c ? '<td>' + fmt(c.cc, 2) + '</td>' : '') + '<td>0</td><td>' + (mc == null ? esc(t('scNever')) : mc === 0 ? esc(t('scNow')) : fmt(mc, 1) + ' %') + '</td></tr></tbody></table></div>';
+    if (c && !m.some(function (x) { return x[1] === 'scOver'; }) && !(c.cc > 0)) m.push(['ok', 'scOk']);
+    if (worst) m.push(['info', 'scLimit', { r: fmt(worst.r, 1), s: worst.s }]);
+    $('cOut').innerHTML = h + '<div class="msgs">' + msgs(m) + '</div>'; save();
+  }
+  root.oninput = root.onchange = function (e) { var k = (e.target.id || '').slice(2); if (k in st) { st[k] = e.target.value; upd(); } };
+  upd();
+};
+
 /* ---------------- 6. dosing ---------------- */
-var PRESETS = { as: ['Antiscalant', 100, 1.2], hcl: ['HCl 33 %', 33, 1.16], h2so4: ['H2SO4 98 %', 98, 1.84], naoh50: ['NaOH 50 %', 50, 1.52], naoh32: ['NaOH 32 %', 32, 1.35], naocl: ['NaOCl 12.5 %', 12.5, 1.2] };
+var PRESETS = { as: ['Antiscalant', 100, 1.2], hcl: ['HCl 33 %', 33, 1.16], h2so4: ['H2SO4 98 %', 98, 1.84], naoh50: ['NaOH 50 %', 50, 1.52], naoh32: ['NaOH 32 %', 32, 1.35], naocl: ['NaOCl 12.5 %', 12.5, 1.2], smbs: ['SMBS 10 %', 10, 1.07] };
 R.dosing = function (root) {
   var st = S.dosing;
   function pt(p, i) {
@@ -564,12 +679,37 @@ R.dosing = function (root) {
   function build() {
     root.innerHTML = '<div class="card"><div class="rowx"><div style="flex:1 1 200px">' + fld('g_Q', t('globQ'), 'm³/d', st.Q) + '</div><button class="pri" type="button" id="addPt">+ ' + esc(t('addPt')) + '</button></div>' +
       '<p class="muted" style="font-size:.8rem">' + esc(t('densNote')) + '</p></div><div id="pts" style="display:grid;gap:12px">' + st.pts.map(pt).join('') + '</div>' +
-      how(formula('kg/d (active) = Q [m³/d] × dose [mg/L] / 1000') + formula('L/d = kg/d / (conc / 100) / density') + formula('actual = L/d × (1 + SF/100) ; set point % = actual L/h / pump capacity L/h × 100'));
+      '<div class="cols"><div class="card"><h2>' + esc(t('acH')) + '</h2><p class="muted">' + esc(t('acP')) + '</p><div class="grid">' + fld('a_aph', t('phNow'), '', st.aph) + fld('a_atg', t('phTarget'), '', st.atg) +
+      fld('a_aalk', t('alk') + ' (' + t('asCaCO3') + ')', 'mg/L', st.aalk) + fld('a_at', t('temp'), '°C', st.at) + fld('a_atds', t('tds'), 'mg/L', st.atds) +
+      fld('a_aacid', t('acidK'), '', '', { select: opts([['h2so4', 'H₂SO₄'], ['hcl', 'HCl']], st.aacid) }) + '</div><div id="aOut"></div></div>' +
+      '<div class="card"><h2>' + esc(t('smH')) + '</h2><p class="muted">' + esc(t('smP')) + '</p><div class="grid">' + fld('a_cl2', t('cl2'), 'mg/L', st.cl2) + '</div><div id="sOut"></div></div></div>' +
+      how(formula('kg/d (active) = Q [m³/d] × dose [mg/L] / 1000') + formula('L/d = kg/d / (conc / 100) / density') + formula('actual = L/d × (1 + SF/100) ; set point % = actual L/h / pump capacity L/h × 100') +
+        formula('Acid: Alk = C<sub>T</sub>(α₁ + 2α₂) + [OH⁻] − [H⁺] with C<sub>T</sub> constant ; dose = (Alk<sub>now</sub> − Alk<sub>target</sub>) × 49.04 (H₂SO₄) or 36.46 (HCl) mg/meq') +
+        '<p class="muted">' + (TL.lang === 'ar' ? 'ثوابت الكربونات Plummer & Busenberg مع Davies للمياه العذبة، وثوابت Mehrbach لمياه البحر (ملوحة فوق 20 g/kg). اتراجعت على معادلة ASTM D3739. الـ SMBS من كتالوج FilmTec §2.6.3.' : 'Carbonate constants of Plummer & Busenberg with Davies activities for fresh water, Mehrbach constants for seawater (salinity above 20 g/kg). Checked against the ASTM D3739 calculation. SMBS from the FilmTec manual §2.6.3.') + '</p>');
+    function addPt(preset, dose) { var pr = PRESETS[preset]; st.pts.push({ name: pr[0], preset: preset, dose: fix(dose, 2), conc: String(pr[1]), density: String(pr[2]), sf: '10', pump: '10', tank: '' }); build(); }
+    root.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-add]'); if (!b) return;
+      var kind = b.getAttribute('data-add');
+      if (kind === 'acid') { var a = acid(); if (a && a.dose) addPt(st.aacid === 'hcl' ? 'hcl' : 'h2so4', a.dose); }
+      else { var sm = E.smbs(num(st.cl2)); if (sm) addPt('smbs', sm.dose); }
+    };
     $('addPt').onclick = function () { st.pts.push({ name: t('newChem'), preset: '', dose: '0', conc: '100', density: '1.0', sf: '0', pump: '10', tank: '' }); build(); };
     root.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { st.pts.splice(+b.getAttribute('data-del'), 1); build(); }; });
     upd();
   }
+  function acid() { return E.acidDose({ ph: num(st.aph), target: num(st.atg), alk: num(st.aalk), t: num(st.at), tds: num(st.atds), acid: st.aacid }); }
+  function helpers() {
+    var a = acid(), c = function (l, v, u) { return '<div><small>' + esc(l) + '</small><b>' + v + ' ' + u + '</b></div>'; };
+    $('aOut').innerHTML = !a ? '<div class="msg">' + esc(t('waitIn')) + '</div>' : a.bad ? '<div class="msg bad">' + esc(t('acTarget')) + '</div>' :
+      '<div class="dres">' + c(t('acDose'), fmt(a.dose, 1), 'mg/L') + c(t('acAlk'), fmt(a.alkAfter, 0), 'mg/L CaCO₃') + c(t('acCo2'), fmt(a.co2After, 1), 'mg/L') +
+      (a.so4Add ? c(t('acSo4'), fmt(a.so4Add, 1), 'mg/L') : c(t('acCl'), fmt(a.clAdd, 1), 'mg/L')) + '</div><p class="muted" style="font-size:.8rem">' + esc(t(a.method === 'sea' ? 'acSea' : 'acMeth')) + ' · pK₁ ' + fmt(a.pK1, 2) + ' · pK₂ ' + fmt(a.pK2, 2) + '</p>' +
+      '<button type="button" class="pri" data-add="acid">+ ' + esc(t('addAsPt')) + '</button>';
+    var sm = E.smbs(num(st.cl2));
+    $('sOut').innerHTML = !sm ? '<div class="msg">' + esc(t('waitIn')) + '</div>' : '<div class="dres">' + c(t('smTheo'), fmt(sm.theo, 2), 'mg/L') + c(t('smPrac'), fmt(sm.dose, 2), 'mg/L') + '</div>' +
+      '<button type="button" class="pri" data-add="smbs">+ ' + esc(t('addAsPt')) + '</button>';
+  }
   function upd() {
+    helpers();
     var Q = num(st.Q);
     st.pts.forEach(function (p, i) {
       var o = E.dose(Q, { dose: num(p.dose), conc: num(p.conc), density: num(p.density), sf: num(p.sf), pump: num(p.pump), tank: num(p.tank) });
@@ -587,6 +727,7 @@ R.dosing = function (root) {
   root.oninput = root.onchange = function (e) {
     var id = e.target.id || '';
     if (id === 'g_Q') { st.Q = e.target.value; return upd(); }
+    if (id.indexOf('a_') === 0) { if (e.type === 'change' && e.target.tagName !== 'SELECT') return; st[id.slice(2)] = e.target.value; return upd(); }   // no re-render on blur: it would swap the button being clicked
     var m = id.match(/^p(\d+)_(\w+)$/); if (!m) return;
     var p = st.pts[+m[1]]; p[m[2]] = e.target.value;
     if (m[2] === 'preset' && PRESETS[p.preset]) { var pr = PRESETS[p.preset]; p.name = pr[0]; p.conc = String(pr[1]); p.density = String(pr[2]); ['name', 'conc', 'density'].forEach(function (k) { $('p' + m[1] + '_' + k).value = p[k]; }); }

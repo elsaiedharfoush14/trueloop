@@ -14,12 +14,12 @@ near('TCF(35, membrane K 2700) = 0.74537', E.tcf(35, 2700), 0.74537, 1e-5);
 // --- TDS and osmotic pressure ---
 near('TDS = 2000 uS/cm x 0.67 = 1340 mg/L', E.tds(2000, 0.67), 1340, 1e-9);
 // 0.69 bar per 1000 mg/L at 25 degC, x (273.15+35)/298.15
-near('pi(2000 mg/L, 35 degC) = 0.69 x 2 x 308.15/298.15 = 1.42628 bar', E.osmotic(2000, 35, 0.69), 1.42628, 1e-5);
+near('pi(2000 mg/L, 35 degC) = 0.69 x 2 x 308.15/298.15 = 1.42628 bar', E.osmotic(2000, 35, 0.69, 'linear'), 1.42628, 1e-5);
 // log-mean feed-concentrate concentration: Cf ln(1/(1-R))/R ; R = 2/3 -> 1340 x 1.098612 x 1.5
 near('Cfc log-mean (1340, R 2/3) = 2208.21', E.logMean(1340, 2 / 3), 2208.21, 0.01);
 
 // --- reference day (s) and an actual day (a) ---
-const P = { tdsFactor: 0.67, osmK: 0.69 };
+const P = { tdsFactor: 0.67, osmK: 0.69, osmModel: 'linear', dpExp: 1.5 };   // the hand calculations below use the linear model
 const S = { date: '2026-01-01', t: 25, qp: 10, qc: 5, pf: 12, pc: 11, pp: 0.5, ecf: 2000, ecp: 30 };
 const A = { date: '2026-02-01', t: 35, qp: 11, qc: 4.5, pf: 12.5, pc: 11.2, pp: 0.6, ecf: 2200, ecp: 40 };
 const s = E.state(S, P), a = E.state(A, P);
@@ -79,7 +79,7 @@ check('reference vs itself: 0 % changes', Math.abs(ns.dNpf) < 1e-12 && Math.abs(
 })();
 
 // --- series + reference selection + triggers ---
-const proj = { baseDate: '2026-01-01', tdsFactor: 0.67, osmK: 0.69, array: '2:1', elemPerVessel: 6 };
+const proj = { baseDate: '2026-01-01', tdsFactor: 0.67, osmK: 0.69, osmModel: 'linear', dpExp: 1.5, array: '2:1', elemPerVessel: 6 };
 const ser = E.series([A, S], proj, { tcfK: '', areaM2: 37 });
 check('series sorts by date and picks the baseline day', ser.refLog === S && ser.rows.length === 2 && ser.rows[0].isRef);
 near('flux = 10 m3/h x 1000 / (18 x 37 m2) = 15.02 LMH', ser.rows[0].flux, 15.015, 1e-3);
@@ -111,5 +111,20 @@ const last = ss.rows[ss.rows.length - 1], la = E.assess(last, sp);
 check('sample: latest day shows fouling (NPF below -10 %)', last.n.dNpf < -10, last.n.dNpf.toFixed(1) + ' %');
 check('sample: verdict is not "ok"', la.level !== 'ok', la.level);
 check('sample membranes are all marked as examples', db.membranes.every(m => m.example));
+
+
+// --- DuPont FilmTec manual 45-D01504 Rev 20, normalization worked example (section 8.3.2) ---
+// osmotic pressure Eq. 75/76 and the defaults (FilmTec model, dP exponent 1.7)
+near('FilmTec pi: Cfc 3671 mg/L at 15 degC = 2.50 bar', E.osmotic(3671, 15, null, 'filmtec'), 2.505, 0.01);
+near('FilmTec pi: Cfc 4052 mg/L at 10 degC = 2.72 bar', E.osmotic(4052, 10, null, 'filmtec'), 2.723, 0.01);
+near('FilmTec pi: both branches meet at 20,000 mg/L', E.osmotic(20000, 25, null, 'filmtec'), E.osmotic(20000.001, 25, null, 'filmtec'), 0.01);
+check('default osmotic model is FilmTec', E.opt({}).osmModel === 'filmtec' && E.opt({}).dpExp === 1.7);
+// start-up: 15 degC, 25 bar, 150 m3/h at 75 %, dP 3 bar, Pp 1 bar, Cf 1986, Cp 83 mg/L
+// after 3 months: 10 degC, 28 bar, 127 m3/h at 72 %, dP 4 bar, Pp 2 bar, Cf 2292, Cp 80 mg/L  ->  Qs = 144 m3/h (FilmTec)
+const fs0 = E.state({ t: 15, qp: 150, qc: 50, pf: 25, pc: 22, pp: 1, tdsf: 1986, tdsp: 83 }, {});
+const fa0 = E.state({ t: 10, qp: 127, qc: 127 / 0.72 - 127, pf: 28, pc: 24, pp: 2, tdsf: 2292, tdsp: 80 }, {});
+near('FilmTec example Cfc start-up 3671', fs0.Cfc, 3671, 1);
+near('FilmTec example Cfc after 3 months 4052', fa0.Cfc, 4052, 1);
+near('FilmTec example: normalized permeate 144 m3/h', E.normalize(fa0, fs0, {}).npf, 144, 1.5);
 
 console.log(ok ? 'ALL OK' : 'SOME FAILED'); process.exit(ok ? 0 : 1);

@@ -139,3 +139,11 @@ a.tool.feat{grid-column:1/-1;grid-template-columns:auto 1fr auto;align-items:cen
 .oneline{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate;font-size:.95rem}
 
 @media print{.v3d,.hero svg.wave,.thead a.bk,.thead button,.chips,.eqv{display:none!important}.hero{color:#000;background:none;padding:0}}
+
+.tblw{overflow-x:auto;max-width:100%;direction:ltr}
+.tbl td{font-family:var(--f-mono)}
+.tbl{width:100%;border-collapse:collapse;font-size:.8rem;font-family:var(--f-mono);direction:ltr}
+.tbl th,.tbl td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:start}
+.tbl th{font-weight:500;color:var(--muted);font-size:.72rem}
+.tbl tr.bad td{background:var(--crit-bg)}

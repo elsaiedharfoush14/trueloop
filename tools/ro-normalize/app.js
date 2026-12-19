@@ -2,7 +2,7 @@
    Calculations: engine.js (RONorm). Excel in: assets/xlsx-lite.js via TLO.readFile; Excel out: xlsx-out.js. */
 (function () {
 'use strict';
-var VER = '2026.12.19.1', KEY = 'tl_ronorm_v1', UIKEY = 'tl_ronorm_ui';
+var VER = '2026.12.19.2', KEY = 'tl_ronorm_v1', UIKEY = 'tl_ronorm_ui';
 var D = {
  ar: {
   short: 'RO Normalize', title: 'أداء محطات الـ RO والـ Normalization',
@@ -26,7 +26,7 @@ var D = {
   f_mem: 'الغشاء (من قاعدة الأغشية)', none: '— مش محدد —', f_epv: 'Elements في كل vessel', f_array: 'Vessels في كل stage (مثلاً 2:1)', f_total: 'إجمالي الـ elements',
   f_base: 'تاريخ المرجع (baseline)', f_baseHint: 'أول قراءة سليمة في اليوم ده أو بعده = المرجع. غالباً أول أيام التشغيل أو بعد تغيير الأغشية.',
   f_refMode: 'المرجع', ref_log: 'قراءة من السجل (تاريخ المرجع)', ref_man: 'ظروف مرجع يدوي (design / التسليم)', refH: 'ظروف المرجع اليدوي',
-  advH: 'إعدادات الحساب', f_tdsFac: 'معامل TDS/EC (mg/L لكل µS/cm)', f_osm: 'الضغط الأسموزي (bar لكل 1000 mg/L عند 25°C)', f_dpexp: 'أُس تصحيح الـ ΔP',
+  advH: 'إعدادات الحساب', f_tdsFac: 'معامل TDS/EC (mg/L لكل µS/cm)', f_osm: 'kπ للنموذج الخطي (bar لكل 1000 mg/L عند 25°C)', f_dpexp: 'أُس تصحيح الـ ΔP (FilmTec: 1.7)', f_osmModel: 'حساب الضغط الأسموزي', osm_ft: 'معادلة FilmTec (موصى بيها)', osm_lin: 'خطي بمعامل kπ',
   f_cfc: 'تركيز Feed-Concentrate المتوسط', cfc_auto: 'أوتوماتيك', cfc_log: 'Log-mean من الـ recovery', cfc_arith: 'متوسط حسابي (محتاج EC الـ concentrate)',
   limH: 'حدود الغسيل (% مقارنة بالمرجع)', l_watch: 'خلي بالك', l_act: 'نظّف', f_notes: 'ملاحظات',
   save: 'احفظ', cancel: 'إلغاء', edit: 'تعديل', del: 'امسح', saved: 'اتحفظ', deleted: 'اتمسح', required: 'اكتب {f}', close: 'اقفل',
@@ -97,7 +97,7 @@ var D = {
   f_mem: 'Membrane (from the database)', none: '— not set —', f_epv: 'Elements per vessel', f_array: 'Vessels per stage (e.g. 2:1)', f_total: 'Total elements',
   f_base: 'Baseline (reference) date', f_baseHint: 'The first valid log on or after this date is the reference. Usually the first days after start-up or a membrane change.',
   f_refMode: 'Reference', ref_log: 'A logged day (baseline date)', ref_man: 'Manual reference conditions (design / handover)', refH: 'Manual reference conditions',
-  advH: 'Calculation settings', f_tdsFac: 'TDS/EC factor (mg/L per µS/cm)', f_osm: 'Osmotic pressure (bar per 1000 mg/L at 25 °C)', f_dpexp: 'ΔP correction exponent',
+  advH: 'Calculation settings', f_tdsFac: 'TDS/EC factor (mg/L per µS/cm)', f_osm: 'kπ for the linear model (bar per 1000 mg/L at 25 °C)', f_dpexp: 'ΔP correction exponent (FilmTec: 1.7)', f_osmModel: 'Osmotic pressure model', osm_ft: 'FilmTec equation (recommended)', osm_lin: 'Linear with kπ',
   f_cfc: 'Feed-concentrate average concentration', cfc_auto: 'Automatic', cfc_log: 'Log-mean from recovery', cfc_arith: 'Arithmetic mean (needs concentrate EC)',
   limH: 'Cleaning triggers (% vs baseline)', l_watch: 'Watch', l_act: 'Clean', f_notes: 'Notes',
   save: 'Save', cancel: 'Cancel', edit: 'Edit', del: 'Delete', saved: 'Saved', deleted: 'Deleted', required: 'Enter {f}', close: 'Close',
@@ -332,7 +332,7 @@ function listProjects() {
 }
 var WATER = ['bw', 'sw', 'surf', 'ter', 'oth'];
 function projForm(p) {
-  var isNew = !p; p = p || { water: 'bw', elemPerVessel: 6, array: '2:1', refMode: 'log', baseDate: today(), tdsFactor: 0.67, osmK: 0.69, dpExp: 1.5, cfc: 'auto', limits: E.DEF.limits, ref: {} };
+  var isNew = !p; p = p || { water: 'bw', elemPerVessel: 6, array: '2:1', refMode: 'log', baseDate: today(), tdsFactor: 0.67, osmModel: 'filmtec', osmK: 0.69, dpExp: 1.7, cfc: 'auto', limits: E.DEF.limits, ref: {} };
   var L = E.limitsOf(p), ref = p.ref || {};
   var memOpts = [['', t('none')]].concat(db.membranes.map(function (m) { return [m.id, m.model + (m.example ? ' (' + t('example') + ')' : '')]; }));
   var body = fs(t('projH'), fld('name', t('f_name'), p.name, { type: 'text', cls: 'wide' }) + fld('code', t('f_code'), p.code, { type: 'text' }) + fld('company', t('f_company'), p.company, { type: 'text' }) +
@@ -343,13 +343,13 @@ function projForm(p) {
       fld('refMode', t('f_refMode'), p.refMode, { type: 'select', opts: [['log', t('ref_log')], ['manual', t('ref_man')]], cls: 'wide' })) +
     '<fieldset id="refFs"><legend>' + esc(t('refH')) + '</legend>' + ['t', 'qp', 'qc', 'pf', 'pc', 'pp', 'ecf', 'ecp'].map(function (k) { return fld('ref_' + k, t('f_' + k).replace(' *', ''), ref[k]); }).join('') + '</fieldset>' +
     fs(t('limH'), ['npf', 'nsp', 'ndp'].map(function (k) { return fld('lim_' + k + '_0', t(k) + ' · ' + t('l_watch'), L[k][0]) + fld('lim_' + k + '_1', t(k) + ' · ' + t('l_act'), L[k][1]); }).join('')) +
-    fs(t('advH'), fld('tdsFactor', t('f_tdsFac'), p.tdsFactor) + fld('osmK', t('f_osm'), p.osmK) + fld('dpExp', t('f_dpexp'), p.dpExp) +
+    fs(t('advH'), fld('tdsFactor', t('f_tdsFac'), p.tdsFactor) + fld('osmModel', t('f_osmModel'), p.osmModel || 'filmtec', { type: 'select', opts: [['filmtec', t('osm_ft')], ['linear', t('osm_lin')]] }) + fld('osmK', t('f_osm'), p.osmK) + fld('dpExp', t('f_dpexp'), p.dpExp) +
       fld('cfc', t('f_cfc'), p.cfc || 'auto', { type: 'select', opts: [['auto', t('cfc_auto')], ['log', t('cfc_log')], ['arith', t('cfc_arith')]] })) +
     fld('notes', t('f_notes'), p.notes, { type: 'area' });
   dialog(isNew ? t('newProject').replace('+ ', '') : t('editProject'), body, function (v) {
     if (!v.name) return t('required', { f: t('f_name').replace(' *', '') });
     var o = isNew ? { id: uid('p'), created: nowIso() } : p;
-    ['name', 'code', 'company', 'location', 'water', 'membraneId', 'array', 'baseDate', 'refMode', 'cfc', 'notes'].forEach(function (k) { o[k] = v[k]; });
+    ['name', 'code', 'company', 'location', 'water', 'membraneId', 'array', 'baseDate', 'refMode', 'cfc', 'osmModel', 'notes'].forEach(function (k) { o[k] = v[k]; });
     ['elemPerVessel', 'tdsFactor', 'osmK', 'dpExp'].forEach(function (k) { o[k] = num(v[k]); });
     o.ref = {}; ['t', 'qp', 'qc', 'pf', 'pc', 'pp', 'ecf', 'ecp'].forEach(function (k) { o.ref[k] = num(v['ref_' + k]); });
     o.limits = {}; ['npf', 'nsp', 'ndp'].forEach(function (k) { o.limits[k] = [num(v['lim_' + k + '_0']), num(v['lim_' + k + '_1'])]; });
@@ -633,12 +633,13 @@ function howPanel(p, r) {
     ['الـ Recovery', c('R = Qp / (Qp + Qc)') + ' — لو كتبت Feed flow بنحسب ' + c('Qc = Qf − Qp') + '.'],
     ['الـ TDS من الـ EC', c('TDS = f × EC') + '، ' + c('f = ' + o.tdsFactor) + ' mg/L لكل µS/cm (من إعدادات المشروع؛ الأحسن تحسبه من تحليل معمل).'],
     ['متوسط تركيز الـ Feed-Concentrate', c('Cfc = Cf × ln(1/(1−R)) / R') + ' (log-mean)، أو ' + c('Cfc = (Cf + Cc)/2') + ' لو EC الـ concentrate متسجل.'],
-    ['الضغط الأسموزي', c('π = kπ × TDS/1000 × (273.15+T)/298.15') + '، ' + c('kπ = ' + o.osmK) + ' bar لكل 1000 mg/L (تقريب خطي؛ للـ seawater العالي خد القيمة من برنامج المورد).'],
+    ['الضغط الأسموزي', o.osmModel === 'linear' ? c('π = kπ × TDS/1000 × (273.15+T)/298.15') + '، ' + c('kπ = ' + o.osmK) + ' bar لكل 1000 mg/L (تقريب خطي).' :
+      c('π = Cfc × (T + 320) / 491,000') + ' لحد ' + N('20,000 mg/L') + '، وفوقها ' + c('π = (0.0117 Cfc − 34) / 14.23 × (T + 320) / 345') + ' (bar، T بالـ °C) — كتالوج DuPont FilmTec 45-D01504، Eq. 75/76.'],
     ['الـ Net Driving Pressure', c('ΔP = Pf − Pc') + '، ' + c('NDP = Pf − ΔP/2 − Pp − (πfc − πp)')],
     ['معامل تصحيح الحرارة', c('TCF = exp[K × (1/(273.15+T) − 1/298.15)]') + ' = بيحوّل الفلو عند T لـ 25 °C. ' + 'K = ' + K + ' — القيم الافتراضية من الـ Technical Manual بتاع DuPont FilmTec؛ كل مورد له رقمه، حطه في الغشاء.'],
     ['Normalized permeate flow', c('NPF = Qp,a × (NDPs / NDPa) × (TCFa / TCFs)')],
     ['Normalized salt passage', c('NSP = SPa × (Qp,a / Qp,s) × (TCFa / TCFs) × (Cfc,s / Cf,s) / (Cfc,a / Cf,a)') + '، ' + c('SP = Cp / Cf') + '، ' + c('Rejection = 100 − NSP')],
-    ['Normalized ΔP', c('NΔP = ΔPa × (Qavg,s / Qavg,a)^n') + '، ' + c('Qavg = (Qf + Qc)/2') + '، ' + c('n = ' + o.dpExp)],
+    ['Normalized ΔP', c('NΔP = ΔPa × (Qavg,s / Qavg,a)^n') + '، ' + c('Qavg = (Qf + Qc)/2') + '، ' + c('n = ' + o.dpExp) + (TL.lang === 'ar' ? ' (FilmTec Eq. 67: الـ ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)' : ' (FilmTec Eq. 67: ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)')],
     ['الرموز', 'a = يوم القراءة، s = المرجع (baseline). الفلو m³/h، الضغط bar، الحرارة °C.'],
     ['حدود الغسيل', 'NPF ' + N(sg(L.npf[0], 0) + ' / ' + sg(L.npf[1], 0) + ' %') + ' · NSP ' + N(sg(L.nsp[0], 0) + ' / ' + sg(L.nsp[1], 0) + ' %') + ' · NΔP ' + N(sg(L.ndp[0], 0) + ' / ' + sg(L.ndp[1], 0) + ' %') + ' (خلي بالك / نظّف) — الإرشادات المعتادة من موردين الأغشية: نظّف لما الفلو ينزل 10–15 %، أو الـ salt passage يزيد 5–10 %، أو الـ ΔP يزيد 10–15 %.'],
     ['ملحوظة', 'الطريقة دي (ASTM D4516) للترند والمقارنة. لمطالبات الضمان استخدم برنامج الـ normalization بتاع مورد الأغشية وقراءات أجهزة متعايرة.']
@@ -646,12 +647,13 @@ function howPanel(p, r) {
     ['Recovery', c('R = Qp / (Qp + Qc)') + ' — if you log feed flow, ' + c('Qc = Qf − Qp') + '.'],
     ['TDS from EC', c('TDS = f × EC') + ', ' + c('f = ' + o.tdsFactor) + ' mg/L per µS/cm (project setting; best set from a lab TDS/EC pair).'],
     ['Feed-concentrate average', c('Cfc = Cf × ln(1/(1−R)) / R') + ' (log-mean), or ' + c('Cfc = (Cf + Cc)/2') + ' when concentrate EC is logged.'],
-    ['Osmotic pressure', c('π = kπ × TDS/1000 × (273.15+T)/298.15') + ', ' + c('kπ = ' + o.osmK) + ' bar per 1000 mg/L (linear approximation; for high-TDS seawater take it from your supplier projection).'],
+    ['Osmotic pressure', o.osmModel === 'linear' ? c('π = kπ × TDS/1000 × (273.15+T)/298.15') + ', ' + c('kπ = ' + o.osmK) + ' bar per 1000 mg/L (linear approximation).' :
+      c('π = Cfc × (T + 320) / 491,000') + ' up to 20,000 mg/L, above it ' + c('π = (0.0117 Cfc − 34) / 14.23 × (T + 320) / 345') + ' (bar, T in °C) — DuPont FilmTec manual 45-D01504, Eq. 75/76.'],
     ['Net driving pressure', c('ΔP = Pf − Pc') + ', ' + c('NDP = Pf − ΔP/2 − Pp − (πfc − πp)')],
     ['Temperature correction', c('TCF = exp[K × (1/(273.15+T) − 1/298.15)]') + ' converts flow at T to 25 °C. K = ' + K + ' — defaults from the DuPont FilmTec technical manual; suppliers differ, enter yours in the membrane record.'],
     ['Normalized permeate flow', c('NPF = Qp,a × (NDPs / NDPa) × (TCFa / TCFs)')],
     ['Normalized salt passage', c('NSP = SPa × (Qp,a / Qp,s) × (TCFa / TCFs) × (Cfc,s / Cf,s) / (Cfc,a / Cf,a)') + ', ' + c('SP = Cp / Cf') + ', ' + c('Rejection = 100 − NSP')],
-    ['Normalized ΔP', c('NΔP = ΔPa × (Qavg,s / Qavg,a)^n') + ', ' + c('Qavg = (Qf + Qc)/2') + ', ' + c('n = ' + o.dpExp)],
+    ['Normalized ΔP', c('NΔP = ΔPa × (Qavg,s / Qavg,a)^n') + ', ' + c('Qavg = (Qf + Qc)/2') + ', ' + c('n = ' + o.dpExp) + (TL.lang === 'ar' ? ' (FilmTec Eq. 67: الـ ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)' : ' (FilmTec Eq. 67: ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)')],
     ['Symbols', 'a = the logged day, s = the reference (baseline). Flow m³/h, pressure bar, temperature °C.'],
     ['Cleaning triggers', 'NPF ' + N(sg(L.npf[0], 0) + ' / ' + sg(L.npf[1], 0) + ' %') + ' · NSP ' + N(sg(L.nsp[0], 0) + ' / ' + sg(L.nsp[1], 0) + ' %') + ' · NΔP ' + N(sg(L.ndp[0], 0) + ' / ' + sg(L.ndp[1], 0) + ' %') + ' (watch / clean) — the usual membrane-supplier guidance: clean when normalized flow drops 10–15 %, salt passage rises 5–10 % or ΔP rises 10–15 %.'],
     ['Note', 'This method (ASTM D4516) is for trending and comparison. For warranty claims use the membrane supplier’s normalization software and calibrated instruments.']

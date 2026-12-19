@@ -40,6 +40,8 @@ const srv = http.createServer((req, res) => {
     await pg.selectOption('[name="membraneId"]', mid); await pg.fill('[name="elemPerVessel"]', '6'); await pg.fill('[name="array"]', '2:1');
     check('total elements = 18 while typing', await pg.inputValue('[name="total"]') === '18');
     await pg.fill('[name="baseDate"]', '2026-01-01'); await pg.fill('[name="tdsFactor"]', '0.67'); await pg.fill('[name="osmK"]', '0.69');
+    check('new project defaults to the FilmTec osmotic model and dP exponent 1.7', await pg.inputValue('[name="osmModel"]') === 'filmtec' && await pg.inputValue('[name="dpExp"]') === '1.7');
+    await pg.selectOption('[name="osmModel"]', 'linear'); await pg.fill('[name="dpExp"]', '1.5');   // the hand-worked numbers below use the linear model
     await pg.click('#dlg button[type=submit]'); await pg.waitForTimeout(200);
     check('project card shows 2:1 x 6 = 18', /2:1.*6.*18 elements/.test(await pg.textContent('#list')));
     const pid = await pg.evaluate(() => __ro.db().projects[0].id);

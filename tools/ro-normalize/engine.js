@@ -16,8 +16,9 @@
   var T0 = 298.15, KELVIN = 273.15;
   var DEF = {
     tdsFactor: 0.67,   // mg/L per uS/cm (typical brackish water 0.55-0.75; set it from a lab TDS / EC pair)
-    osmK: 0.69,        // osmotic pressure, bar per 1000 mg/L TDS at 25 degC (~1 psi per 100 mg/L; NaCl-rich seawater ~0.77)
-    dpExp: 1.5,        // exponent of the feed-concentrate average flow in the dP correction
+    osmModel: 'filmtec', // 'filmtec' = DuPont FilmTec manual 45-D01504 Eq. 75/76 (normalization section); 'linear' = osmK below
+    osmK: 0.69,        // linear model only: bar per 1000 mg/L TDS at 25 degC (~1 psi per 100 mg/L; NaCl-rich seawater ~0.77)
+    dpExp: 1.7,        // exponent of the feed-concentrate average flow in the dP correction (FilmTec manual Eq. 67: dP ~ qfc^1.7)
     cfc: 'auto',       // 'auto' = arithmetic (Cf+Cc)/2 when concentrate EC/TDS is logged, else log-mean from recovery; 'log'; 'arith'
     limits: { npf: [-10, -15], nsp: [5, 10], ndp: [10, 15] } // [watch, act] in % against the baseline
   };
@@ -35,6 +36,7 @@
     o = o || {}; var r = {};
     Object.keys(DEF).forEach(function (k) { r[k] = o[k] != null && o[k] !== '' ? o[k] : DEF[k]; });
     ['tdsFactor', 'osmK', 'dpExp'].forEach(function (k) { var x = num(r[k]); r[k] = x != null && x > 0 ? x : DEF[k]; });
+    if (r.osmModel !== 'linear') r.osmModel = 'filmtec';
     r.K = num(o.K);           // membrane TCF constant; null -> default 2640 / 3020
     return r;
   }
@@ -43,8 +45,14 @@
   function kOf(T, K) { return K != null && K > 0 ? K : (T >= 25 ? K_HI : K_LO); }
   function tcf(T, K) { return Math.exp(kOf(T, K) * (1 / (KELVIN + T) - 1 / T0)); }
   function tds(ec, factor) { return ec == null ? null : ec * (factor == null ? DEF.tdsFactor : factor); }
-  // van 't Hoff type: proportional to concentration and absolute temperature
-  function osmotic(tdsMgL, T, osmK) { return (osmK == null ? DEF.osmK : osmK) * tdsMgL / 1000 * (KELVIN + T) / T0; }
+  // 'filmtec' (default): DuPont FilmTec manual 45-D01504 Rev 20, normalization Eq. 75/76, T in degC, result in bar:
+  //    C < 20,000 mg/L: pi = C (T + 320) / 491,000 ;  C > 20,000 mg/L: pi = (0.0117 C - 34) / 14.23 x (T + 320) / 345
+  //    (the two meet at 20,000 mg/L). 'linear': van 't Hoff type, osmK bar per 1000 mg/L at 25 degC.
+  function osmotic(tdsMgL, T, osmK, model) {
+    if (model === 'linear') return (osmK == null ? DEF.osmK : osmK) * tdsMgL / 1000 * (KELVIN + T) / T0;
+    if (tdsMgL == null) return null;
+    return tdsMgL <= 20000 ? tdsMgL * (T + 320) / 491000 : (0.0117 * tdsMgL - 34) / 14.23 * (T + 320) / 345;
+  }
   function logMean(Cf, R) { return R > 0 && R < 1 ? Cf * Math.log(1 / (1 - R)) / R : Cf; }
 
   /* ---- one log -> operating state ---- */
@@ -70,7 +78,7 @@
     var method = o.cfc === 'auto' ? (Cc != null ? 'arith' : 'log') : o.cfc;
     if (method === 'arith' && Cc == null) method = 'log';
     var Cfc = method === 'arith' ? (Cf + Cc) / 2 : logMean(Cf, R);
-    var pifc = osmotic(Cfc, T, o.osmK), pip = osmotic(Cp, T, o.osmK);
+    var pifc = osmotic(Cfc, T, o.osmK, o.osmModel), pip = osmotic(Cp, T, o.osmK, o.osmModel);
     var NDP = pf - dP / 2 - pp - (pifc - pip);
     return {
       ok: NDP > 0, miss: [], bad: NDP > 0 ? null : 'ndp',
