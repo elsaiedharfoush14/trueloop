@@ -2,7 +2,7 @@
    Calculations: engine.js (RONorm). Excel in: assets/xlsx-lite.js via TLO.readFile; Excel out: xlsx-out.js. */
 (function () {
 'use strict';
-var VER = '2026.12.19.2', KEY = 'tl_ronorm_v1', UIKEY = 'tl_ronorm_ui';
+var VER = '2026.12.19.3', KEY = 'tl_ronorm_v1', UIKEY = 'tl_ronorm_ui';
 var D = {
  ar: {
   short: 'RO Normalize', title: 'أداء محطات الـ RO والـ Normalization',
@@ -169,8 +169,17 @@ function fix(d) {
   ['projects', 'logs', 'membranes'].forEach(function (k) { if (!Array.isArray(d[k])) d[k] = k === 'membranes' ? b.membranes : []; });
   d.cons = d.cons || b.cons; d.cons.fields = d.cons.fields || b.cons.fields; d.cons.rows = d.cons.rows || [];
   Object.keys(b.cons.fields).forEach(function (k) { if (!Array.isArray(d.cons.fields[k])) d.cons.fields[k] = b.cons.fields[k]; });
-  d.arrays = d.arrays || {}; d.meta = d.meta || {}; d.v = 1; return d;
+  d.arrays = d.arrays && typeof d.arrays === 'object' ? d.arrays : {}; d.meta = d.meta || {}; d.v = 1;
+  /* ids and field keys go into attributes and links: a shared backup must not be able to inject markup */
+  var obj = function (x) { return x && typeof x === 'object' && !Array.isArray(x); };
+  ['projects', 'logs', 'membranes'].forEach(function (k) { d[k] = d[k].filter(obj); });
+  d.cons.rows = Array.isArray(d.cons.rows) ? d.cons.rows.filter(obj) : [];
+  d.projects.concat(d.logs, d.membranes, d.cons.rows).forEach(function (r) { ['id', 'projectId', 'membraneId'].forEach(function (f) { if (r[f] != null) r[f] = sid(r[f]); }); if (r.tab != null && ['chem', 'prod', 'elec', 'feed', 'tank'].indexOf(r.tab) < 0) r.tab = 'chem'; });
+  Object.keys(d.cons.fields).forEach(function (tb) { d.cons.fields[tb] = d.cons.fields[tb].filter(obj); d.cons.fields[tb].forEach(function (x) { x.k = sid(x.k); }); });
+  var arr = {}; Object.keys(d.arrays).forEach(function (k) { var a = d.arrays[k]; if (!obj(a)) return; var pos = {}; Object.keys(obj(a.pos) ? a.pos : {}).forEach(function (q) { if (obj(a.pos[q])) pos[sid(q)] = a.pos[q]; }); a.pos = pos; arr[sid(k)] = a; }); d.arrays = arr;
+  return d;
 }
+function sid(x) { return String(x).replace(/[^\w.\-]/g, '_').slice(0, 64); }
 function load() { try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.v) return fix(d); } catch (e) {} return blank(); }
 var db = load(), ui = (function () { try { return JSON.parse(localStorage.getItem(UIKEY) || '{}') || {}; } catch (e) { return {}; } })();
 var cache = {};
@@ -248,7 +257,7 @@ function fld(name, label, val, o) {
   if (type === 'select') return '<label' + c + '>' + esc(label) + '<select name="' + name + '">' + o.opts.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (String(val == null ? '' : val) === String(x[0]) ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>' + h + '</label>';
   if (type === 'check') return '<label class="chk' + (o.cls ? ' ' + o.cls : '') + '"><input type="checkbox" name="' + name + '"' + (val ? ' checked' : '') + '> ' + esc(label) + '</label>';
   if (type === 'area') return '<label' + c + '>' + esc(label) + '<textarea class="ta" name="' + name + '">' + esc(val) + '</textarea></label>';
-  return '<label' + c + '>' + esc(label) + '<input name="' + name + '" type="' + type + '"' + (type === 'number' ? ' step="any" inputmode="decimal"' : '') +
+  return '<label' + c + '>' + esc(label) + '<input name="' + name + '" type="' + (type === 'number' ? 'text' : type) + '"' + (type === 'number' ? ' inputmode="decimal" autocomplete="off" class="numin"' : '') +
     ' value="' + esc(val == null ? '' : val) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.ro ? ' readonly tabindex="-1"' : '') + '>' + h + '</label>';
 }
 function fs(legend, inner) { return '<fieldset><legend>' + esc(legend) + '</legend>' + inner + '</fieldset>'; }
@@ -736,7 +745,7 @@ function importMem(file) {
     list.forEach(function (x) {
       if (!x || !x.model) return;
       var o = db.membranes.filter(function (m) { return (x.id && m.id === x.id) || String(m.model).toLowerCase() === String(x.model).toLowerCase(); })[0];
-      if (o) upd++; else { o = { id: x.id || uid('m') }; db.membranes.push(o); add++; }
+      if (o) upd++; else { o = { id: x.id ? sid(x.id) : uid('m') }; db.membranes.push(o); add++; }
       MEMK.forEach(function (k) { if (x[k] != null) o[k] = MEMTXT[k] ? String(x[k]) : (num(x[k]) == null ? '' : num(x[k])); });
       o.example = !!x.example && x.example !== 'no' && x.example !== '0';
     });

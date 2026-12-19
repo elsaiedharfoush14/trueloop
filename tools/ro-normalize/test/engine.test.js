@@ -150,5 +150,8 @@ const fa0 = E.state({ t: 10, qp: 127, qc: 127 / 0.72 - 127, pf: 28, pc: 24, pp: 
 near('FilmTec example Cfc start-up 3671', fs0.Cfc, 3671, 1);
 near('FilmTec example Cfc after 3 months 4052', fa0.Cfc, 4052, 1);
 near('FilmTec example: normalized permeate 144 m3/h', E.normalize(fa0, fs0, {}).npf, 144, 1.5);
+near('num: decimal comma 1,5', E.num('1,5'), 1.5, 1e-12);
+near('num: thousands 1,500', E.num('1,500'), 1500, 1e-12);
+near('num: Arabic-Indic digits', E.num('١٢٠٫٥'), 120.5, 1e-12);
 
 console.log(ok ? 'ALL OK' : 'SOME FAILED'); process.exit(ok ? 0 : 1);

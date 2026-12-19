@@ -1,7 +1,7 @@
 /* TrueLoop RO Design Suite — page logic: home, 10 tools, state in localStorage, AR/EN. Calculations live in engine.js (ROE). */
 (function () {
 'use strict';
-var VER = '2026.12.19.2', E = window.ROE, KEY = 'tl_rosuite_v1', WA = 'https://wa.me/966560861304?text=';
+var VER = '2026.12.19.3', E = window.ROE, KEY = 'tl_rosuite_v1', WA = 'https://wa.me/966560861304?text=';
 
 /* ---------------- text ---------------- */
 var D = {
@@ -44,6 +44,7 @@ ar: {
   ft_sea_uf: 'مياه بحر، UF (SDI < 2.5)', ft_sea_open_mf: 'مياه بحر، سحب مفتوح، أغشية/متقدم (SDI < 3)', ft_sea_open_conv: 'مياه بحر، سحب مفتوح، تقليدي (SDI < 5)',
   kVessels: 'Vessels', kEls: 'Elements', kFlux: 'Flux الفعلي', kArray: 'الـ array', kConcPV: 'Concentrate / vessel (آخر stage)', kFeedPV: 'Feed / vessel (أول stage)', kElRec: 'Recovery الـ element (متوسط)', kArea: 'المساحة الكلية',
   dFlows: 'التصرفات ناقصة أو مش ممكنة: اكتب قيمتين من الـ feed والـ permeate والـ recovery والـ concentrate.',
+  dBig: 'الرقم ده بيطلع أكتر من {v} vessel. راجع الـ design flux ومساحة الـ element (غالبًا في وحدة أو فاصلة غلط).', pvBig: 'راجع الأرقام: الأداة بتقبل لحد {v} vessel ولحد 8 elements في الـ vessel.', drawCap: 'الرسمة بتعرض لحد {v} vessel في الـ stage بس؛ الحسابات على العدد الكامل.',
   dArea: 'اكتب مساحة الـ element وعدد الـ elements في الـ vessel.', dFlux: 'اكتب الـ design flux.', dSplit: '{v} vessels مش كفاية لـ {s} stages.',
   dFluxLow: 'متوسط الـ flux \u2066{j} LMH\u2069 أقل من نطاق التصميم \u2066{a}–{b} LMH\u2069 (محافظ: elements أكتر من اللازم).',
   dFluxHigh: 'متوسط الـ flux \u2066{j} LMH\u2069 أعلى من نطاق التصميم \u2066{a}–{b} LMH\u2069: fouling أسرع، زوّد الـ elements.',
@@ -166,6 +167,7 @@ en: {
   ft_sea_uf: 'Seawater, UF pretreatment (SDI < 2.5)', ft_sea_open_mf: 'Seawater, open intake, membrane/advanced (SDI < 3)', ft_sea_open_conv: 'Seawater, open intake, conventional (SDI < 5)',
   kVessels: 'Vessels', kEls: 'Elements', kFlux: 'Actual flux', kArray: 'Array', kConcPV: 'Concentrate / vessel (last stage)', kFeedPV: 'Feed / vessel (first stage)', kElRec: 'Average element recovery', kArea: 'Total area',
   dFlows: 'Flows missing or not possible: type two of feed, permeate, recovery and concentrate.',
+  dBig: 'This gives more than {v} vessels. Check the design flux and element area (probably a unit or decimal-point slip).', pvBig: 'Check the inputs: the tool takes up to {v} vessels and up to 8 elements per vessel.', drawCap: 'The drawing shows up to {v} vessels per stage; the numbers use the full count.',
   dArea: 'Enter the element area and elements per vessel.', dFlux: 'Enter the design flux.', dSplit: '{v} vessels are not enough for {s} stages.',
   dFluxLow: 'Average flux {j} LMH is below the design range {a}–{b} LMH (conservative: more elements than needed).',
   dFluxHigh: 'Average flux {j} LMH is above the design range {a}–{b} LMH: faster fouling, add elements.',
@@ -265,7 +267,7 @@ function icon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentC
 /* ---------------- state ---------------- */
 var DEF = {
   recovery: { feed: '100', perm: '50', rec: '', conc: '', order: ['perm', 'feed'], tf: '1000', tc: '', trec: '75', torder: ['trec', 'tf'] },
-  deploy: { feed: '100', perm: '50', rec: '', conc: '', order: ['perm', 'feed'], flux: '20', area: '37.2', perPV: '6', mode: 'flux', vessels: '', feedType: 'well', stages: '2', last: '', grade: '41', pressure: '', port: 'side', memb: 'BW30-400', ptds: '1500', pt: '25', ff: '1', pp: '0', posm: 'nacl', ps: '2', etaP: '75', etaM: '93', erd: 'none', vpsi: '', loss: '1.5' },
+  deploy: { feed: '100', perm: '75', rec: '', conc: '', order: ['perm', 'feed'], flux: '20', area: '37.2', perPV: '6', mode: 'flux', vessels: '', feedType: 'well', stages: '2', last: '', grade: '41', pressure: '', port: 'side', memb: 'BW30-400', ptds: '1500', pt: '25', ff: '1', pp: '0', posm: 'nacl', ps: '2', etaP: '75', etaM: '93', erd: 'none', vpsi: '', loss: '1.5' },
   vessel: { perPV: '6', count: '12' },
   lsi: { ph: '7.6', tds: '1500', t: '25', ca: '180', caUnit: 'caco3', alk: '150', alkUnit: 'caco3', rec: '75', I: '' },
   scale: { ca: '120', mg: '40', na: '300', k: '10', ba: '0.01', sr: '1', hco3: '250', so4: '450', cl: '320', f: '0.5', no3: '10', sio2: '25', co3: '0', ph: '7.5', t: '25', rec: '75', acid: 'none', aph: '6.5' },
@@ -284,15 +286,25 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 var $ = function (id) { return document.getElementById(id); };
 var t = function (k, v) { return TL.t(k, v); };
 var esc = function (s) { return TL.esc(s == null ? '' : s); };
-function num(s) { if (s === '' || s == null) return null; var x = parseFloat(String(s).replace(',', '.')); return isFinite(x) ? x : null; }
+/* "1,5" -> 1.5 · "1,500" -> 1500 · "١٢٠٫٥" -> 120.5 (same rules as the normalization tool) */
+function num(s) {
+  if (s === '' || s == null) return null;
+  if (typeof s === 'number') return isFinite(s) ? s : null;
+  var v = String(s).trim().replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); })
+    .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x6F0); }).replace(/\u066B/g, '.').replace(/[\s\u066C]/g, '');
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v)) v = v.replace(/,/g, ''); else if (/^-?\d*,\d+$/.test(v)) v = v.replace(',', '.');
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(v)) return null;
+  var x = parseFloat(v); return isFinite(x) ? x : null;
+}
 function fmt(x, d) { if (x == null || !isFinite(x)) return '–'; return x.toLocaleString('en-US', { maximumFractionDigits: d == null ? 2 : d, minimumFractionDigits: 0 }); }
 function fix(x, d) { if (x == null || !isFinite(x)) return ''; return String(+x.toFixed(d == null ? 2 : d)); }
 function fld(id, lab, unit, val, o) {
   o = o || {};
   var inp = o.select ? '<select id="' + id + '">' + o.select + '</select>'
-    : '<input id="' + id + '" type="' + (o.text ? 'text' : 'number') + '" ' + (o.text ? '' : 'inputmode="decimal" step="any" ') + 'value="' + esc(val) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.data ? ' ' + o.data : '') + '>';
+    : '<input id="' + id + '" type="text" ' + (o.text ? '' : 'inputmode="decimal" autocomplete="off" class="numin" ') + 'value="' + esc(val) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.data ? ' ' + o.data : '') + '>';
   return '<label class="fld' + (o.cls ? ' ' + o.cls : '') + '" id="w_' + id + '"><span>' + esc(lab) + '<span class="tag2"></span></span><span class="in">' + inp + (unit ? '<span class="u">' + unit + '</span>' : '') + '</span></label>';
 }
+var DRAW_MAX = 60, SKID_MAX = 24;   // drawing caps (SVG vessels per stage, 3D vessels per stage)
 function kpi(lab, val, unit, cls) { return '<div class="kpi' + (cls ? ' ' + cls : '') + '"><small>' + esc(lab) + '</small><b>' + val + (unit ? '<em>' + unit + '</em>' : '') + '</b></div>'; }
 function msgs(list) { return (list || []).map(function (m) { return '<div class="msg ' + m[0] + '">' + esc(t(m[1], m[2])) + '</div>'; }).join(''); }
 function opts(list, cur) { return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); }
@@ -430,7 +442,7 @@ R.deploy = function (root) {
     '<h3 style="margin-top:14px">' + esc(t('pwH')) + '</h3><div class="grid">' + fld('d_ps', t('pwS'), 'bar', st.ps) + fld('d_loss', t('pLoss'), 'bar', st.loss) + fld('d_etaP', t('pwEp'), '%', st.etaP) + fld('d_etaM', t('pwEm'), '%', st.etaM) +
     fld('d_erd', t('pwErd'), '', '', { select: opts([['none', t('pwNone')], ['px', t('pwPx')]], st.erd) }) + '</div><div class="kpis" id="pwK"></div><div class="msgs" id="pwM"></div></div>' +
     '<div class="card"><h2>' + esc(t('skidH')) + ' <span class="tag" id="skTag"></span></h2><div class="v3d" id="sk3d" style="min-height:340px"><div class="tbtn"><button type="button" id="pSide">' + esc(t('side')) + '</button><button type="button" id="pEnd">' + esc(t('end')) + '</button></div>' +
-    hint3d([['lgFeed', '#1268d3'], ['lgPerm', '#16b9e0'], ['lgConc', '#c2561b']]) + '</div></div></div></div>' +
+    hint3d([['lgFeed', '#1268d3'], ['lgPerm', '#16b9e0'], ['lgConc', '#c2561b']]) + '</div><p class="muted" id="skCap" hidden>' + esc(t('drawCap', { v: SKID_MAX })) + '</p></div></div></div>' +
     how(formula('N<sub>elements</sub> = Q<sub>permeate</sub> × 1000 / (flux × A<sub>element</sub>)  →  vessels = ⌈N / elements per vessel⌉') +
       formula('actual flux = Q<sub>p</sub> × 1000 / (vessels × n × A)') + formula('element recovery ≈ 1 − (1 − R)<sup>1 / (stages × n)</sup>') +
       formula('Projection: Q<sub>i</sub> = A(π̄) · S · TCF · FF · (P<sub>f</sub> − ΔP<sub>fc</sub>/2 − P<sub>p</sub> − π̄ + π<sub>p</sub>) ; π̄ = π<sub>f</sub> · ½(1 + C<sub>c</sub>/C<sub>f</sub>) · e<sup>0.7 Y</sup> ; ΔP<sub>fc</sub> = 0.01 q<sub>fc</sub><sup>1.7</sup> psi') +
@@ -477,11 +489,12 @@ R.deploy = function (root) {
     }
     $('pjK').innerHTML = pk; $('pjM').innerHTML = pm; $('pjT').innerHTML = pt; $('pwK').innerHTML = wk; $('pwM').innerHTML = wm;
     $('pSide').setAttribute('aria-pressed', st.port === 'side'); $('pEnd').setAttribute('aria-pressed', st.port === 'end');
-    if (o.split && skid3d) skid3d.update({ split: o.split, perPV: Math.round(num(st.perPV)), port: st.port });
-    lastCfg = o.split ? { split: o.split, perPV: Math.round(num(st.perPV)), port: st.port } : null;
+    lastCfg = o.split ? { split: o.split.map(function (c) { return Math.min(c, SKID_MAX); }), perPV: Math.min(8, Math.round(num(st.perPV))), port: st.port } : null;
+    $('skCap').hidden = !(o.split && Math.max.apply(null, o.split) > SKID_MAX);
+    clearTimeout(skT); if (lastCfg && skid3d) skT = setTimeout(function () { if (skid3d && lastCfg) skid3d.update(lastCfg); }, 250);
     save();
   }
-  var lastCfg = null;
+  var lastCfg = null, skT = 0;
   root.oninput = root.onchange = function (e) {
     var id = e.target.id; if (!id || id.indexOf('d_') !== 0) return;
     var k = id.slice(2);
@@ -524,9 +537,10 @@ R.vessel = function (root) {
   function upd() {
     var r = E.vessels(num(st.perPV), num(st.count));
     if (!r) { $('vK').innerHTML = ''; $('vA').innerHTML = '<div class="msg">' + esc(t('waitIn')) + '</div>'; save(); return; }
+    if (r.big) { $('vK').innerHTML = ''; $('vA').innerHTML = '<div class="msg bad">' + esc(t('pvBig', { v: E.MAX_PV })) + '</div>'; save(); return; }
     var n = Math.round(num(st.perPV));
     $('vK').innerHTML = kpi(t('pvTotal'), r.total, 'pcs', 'hl') + kpi(t('pvCount'), Math.round(num(st.count)), 'PV') + kpi(t('perPV'), n, 'pcs');
-    $('vA').innerHTML = [1, 2, 3].filter(function (s) { return r.arrays[s]; }).map(function (s) { return '<div style="display:grid;gap:6px"><h3>' + esc(t('pvSt', { n: s })) + ' · ' + r.arrays[s].join(' : ') + '</h3>' + draw(r.arrays[s], n) + '</div>'; }).join('');
+    $('vA').innerHTML = [1, 2, 3].filter(function (s) { return r.arrays[s]; }).map(function (s) { return '<div style="display:grid;gap:6px"><h3>' + esc(t('pvSt', { n: s })) + ' · ' + r.arrays[s].join(' : ') + '</h3>' + (Math.max.apply(null, r.arrays[s]) > DRAW_MAX ? '<p class="muted">' + esc(t('drawCap', { v: DRAW_MAX })) + '</p>' : '') + draw(r.arrays[s].map(function (c) { return Math.min(c, DRAW_MAX); }), n) + '</div>'; }).join('');
     save();
   }
   root.oninput = function (e) { var k = (e.target.id || '').slice(2); if (k in st) { st[k] = e.target.value; upd(); } };
@@ -805,9 +819,9 @@ R.units = function (root) {
     var us = units(); if (us.indexOf(st.from) < 0) st.from = us[0]; if (us.indexOf(st.to) < 0) st.to = us[1] || us[0];
     var uo = us.map(function (u) { return [u, u]; });
     root.innerHTML = '<div class="card"><div class="chips" role="group">' + cats.map(function (c) { return '<button type="button" data-c="' + c + '" aria-pressed="' + (st.cat === c) + '">' + esc(t('u_' + c)) + '</button>'; }).join('') + '</div>' +
-      '<div class="conv"><div style="display:grid;gap:8px">' + fld('u_from', t('from'), '', '', { select: opts(uo, st.from) }) + fld('u_v', '', '', st.v) + '</div>' +
+      '<div class="conv"><div style="display:grid;gap:8px">' + fld('u_from', t('from'), '', '', { select: opts(uo, st.from) }) + fld('u_v', '', '', st.v, { data: 'aria-label="' + esc(t('from')) + '"' }) + '</div>' +
       '<button type="button" class="sw" id="uSwap" aria-label="' + esc(t('swap')) + '">⇄</button>' +
-      '<div style="display:grid;gap:8px">' + fld('u_to', t('to'), '', '', { select: opts(uo, st.to) }) + fld('u_r', '', '', '') + '</div></div>' +
+      '<div style="display:grid;gap:8px">' + fld('u_to', t('to'), '', '', { select: opts(uo, st.to) }) + fld('u_r', '', '', '', { data: 'aria-label="' + esc(t('to')) + '"' }) + '</div></div>' +
       '<p class="oneline" id="uLine"></p>' + (st.cat === 'concentration' ? '<p class="muted">' + esc(t('concNote')) + '</p>' : '') + '</div>' +
       '<div class="card"><h3 id="uAllH"></h3><div class="eqv" id="uAll"></div></div>';
     root.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { st.cat = b.getAttribute('data-c'); var u = units(); st.from = u[0]; st.to = u[1] || u[0]; build(); }; });

@@ -122,12 +122,13 @@
     else {
       if (!pos(inp.flux)) { m.push(['bad', 'dFlux']); return out; }
       var need = Qp * 1000 / (inp.flux * A);
-      V = Math.ceil(need / n - 1e-9); N = V * n; J = Qp * 1000 / (N * A); out.needEl = need;
+      V = Math.max(1, Math.ceil(need / n - 1e-9)); N = V * n; J = Qp * 1000 / (N * A); out.needEl = need;
     }
+    if (!(V <= E.MAX_PV)) { m.push(['bad', 'dBig', { v: E.MAX_PV }]); return out; }
     out.vessels = V; out.elements = N; out.flux = J; out.area = N * A;
     var S = Math.max(1, Math.min(3, Math.round(inp.stages || 2)));
     var split = E.stageSplit(V, S, inp.last);
-    if (!split) { m.push(['bad', 'dSplit', { v: V, s: S }]); return out; }
+    if (!split || !split.length) { m.push(['bad', 'dSplit', { v: V, s: S }]); return out; }
     out.split = split; out.stages = S;
     var lastV = split[split.length - 1];
     out.concPerPV = fl.conc / lastV;
@@ -153,8 +154,10 @@
   };
 
   /* ---------- 3. Pressure vessels ---------- */
+  E.MAX_PV = 2000;   // input sanity limit: no real skid set has more vessels; stops runaway 3D/SVG drawing
   E.vessels = function (perPV, count, stages) {
     if (!(perPV >= 1) || !(count >= 1)) return null;
+    if (!(count <= E.MAX_PV) || !(perPV <= 8)) return { big: true };
     var res = { total: Math.round(perPV) * Math.round(count), arrays: {} };
     [1, 2, 3].forEach(function (s) { var sp = E.stageSplit(count, s); if (sp) res.arrays[s] = sp; });
     if (stages) res.split = E.stageSplit(count, stages);

@@ -1,7 +1,7 @@
 /* TrueLoop RE adaptor - page logic: dimension table, live 2D drawings (SVG from engine.layout), 3D hand-off, PDF (jsPDF), storage. */
 (function () {
 'use strict';
-var VER = '2026.12.19.1', KEY = 'tl_re_adaptor', WA = 'https://wa.me/966560861304?text=', MAXD = 6;
+var VER = '2026.12.19.3', KEY = 'tl_re_adaptor', WA = 'https://wa.me/966560861304?text=', MAXD = 6;
 var E = window.REAdaptor;
 
 var D = {

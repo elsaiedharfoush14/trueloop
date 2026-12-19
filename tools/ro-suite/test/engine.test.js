@@ -214,6 +214,9 @@ eq('negative concentrate LSI reads as no scaling', E.lsi({ ca: 40, alk: 60, tds:
 eq('tank fill capped at 100 %', E.tank({ mode: 'cyl', d: 3, h: 4, fill: 150 }).useful, Math.PI * 9 / 4 * 4, 1e-9);
 eq('tank flow mode: total = Q x HRT / fill', E.tank({ mode: 'flow', q: 100, hrt: 2, fill: 80 }).vol, 250, 1e-9);
 eq('dosing pump smaller than dose x (1 + SF) flagged', E.dose(1000, { dose: 5, conc: 100, density: 1.2, sf: 10, pump: 0.18 }).small, true);
+eq('deploy: absurd flux refused (dBig), no NaN', E.deploy({ feed: 100, perm: 50, order: ['perm', 'feed'], flux: 0.0001, area: 37.2, perPV: 6, stages: 2 }).msgs[0][1], 'dBig');
+eq('deploy: huge flux still gives >= 1 vessel', E.deploy({ feed: 100, perm: 50, order: ['perm', 'feed'], flux: 1e12, area: 37.2, perPV: 6, stages: 1 }).vessels, 1);
+eq('vessels: count over limit flagged', E.vessels(6, 1e12).big, true);
 
 if (fails) { console.log(fails + ' of ' + n + ' checks FAILED'); process.exit(1); }
 console.log('ALL OK (' + n + ' checks)');
