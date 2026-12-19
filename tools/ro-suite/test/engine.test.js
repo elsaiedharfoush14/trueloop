@@ -117,6 +117,13 @@ eq('fig42 lead ~7500 gpd', pj.els[0].permD * 264.172, 7500, 7500 * 0.08);
 eq('fig42 last ~3300 gpd', pj.els[11].permD * 264.172, 3300, 3300 * 0.15);
 eq('fig42 12 elements', pj.els.length, 12);
 eq('fig42 dP < 1 bar', pj.maxDpEl < 1, true);
+// Elements per vessel set per stage: [6, 6] is the same run as 6; [6, 4] lists 6 + 4 element positions
+var pjA = E.project({ memb: 'BW30-400', feed: permF / 0.75, perm: permF, piF: 20 / 14.50377, t: 25, stages: [2, 1], perPV: [6, 6], ff: 0.85, pp: 0 });
+eq('perPV list [6,6] = 6', pjA.pf, pj.pf, 1e-9);
+var pjB = E.project({ memb: 'BW30-400', feed: permF / 0.75, perm: permF, piF: 20 / 14.50377, t: 25, stages: [2, 1], perPV: [6, 4], ff: 0.85, pp: 0 });
+eq('perPV [6,4] 6 + 4 positions', pjB.els.length, 10); eq('perPV [6,4] stage 2 last pos 4', pjB.els[9].stage + ':' + pjB.els[9].pos, '2:4');
+eq('perPV [6,4] needs more pressure', pjB.pf > pj.pf, true);
+eq('perPV list missing a stage', E.project({ memb: 'BW30-400', feed: 10, perm: 7, tds: 1000, t: 25, stages: [2, 1], perPV: [6] }), null);
 
 // Seawater (62.5 m3/h permeate of 156.3 m3/h feed, 41,000 mg/L): pressure must sit above
 // the concentrate osmotic pressure (~50 bar); a constant-B salt passage once let the solver settle on a 15 bar branch.

@@ -210,8 +210,10 @@
   E.project = function (inp) {
     var d = E.MEMB[inp.memb]; if (!d || !pos(inp.feed) || !pos(inp.perm) || inp.perm >= inp.feed || !ok(inp.t)) return null;
     if (!pos(inp.tds) && !pos(inp.piF) && !inp.ions) return null;
-    var st = (inp.stages || []).map(Math.round).filter(function (v) { return v >= 1; }), n = Math.round(inp.perPV || 0);
-    if (!st.length || !(n >= 1)) return null;
+    var st = (inp.stages || []).map(Math.round).filter(function (v) { return v >= 1; });
+    // perPV: one number for every stage, or a list per stage (e.g. [4, 3] for a 2:1 array with 4 and 3 elements per vessel)
+    var nS = st.map(function (v, s) { return Math.round(Array.isArray(inp.perPV) ? inp.perPV[s] || 0 : inp.perPV || 0); });
+    if (!st.length || !nS.every(function (v) { return v >= 1; })) return null;
     var m = E.calibrate(inp.memb), ff = pos(inp.ff) ? inp.ff : 1, pp = (ok(inp.pp) ? inp.pp : 0) * PSI;
     var piF0 = pos(inp.piF) ? inp.piF * PSI : null, tds = pos(inp.tds) ? inp.tds : inp.piF * PSI / E.osmNaCl(1, inp.t), osm = piF0 != null ? 'given' : 'nacl';
     if (piF0 == null && inp.ions) {   // FilmTec Eq. 53 with the real analysis: sum of the molalities of all ions (and silica)
@@ -225,7 +227,7 @@
       var q = inp.feed * GPM, P = Pf, C = tds, els = [], tot = 0, salt = 0, stg = [];
       for (var s = 0; s < st.length; s++) {
         var qv = q / st[s], sp = 0, s0 = { vessels: st[s], feedPV: qv / GPM, pin: P / PSI, dp: 0 };
-        for (var j = 0; j < n; j++) {
+        for (var j = 0; j < nS[s]; j++) {
           var piF = piF0 != null ? piF0 * C / tds : null, e = element(m, qv, P, C, inp.t, ff, pp, piF);
           e.stage = s + 1; e.pos = j + 1; e.qf = qv; e.pin = P; e.cf = C;
           els.push(e); sp += e.Q; salt += e.Q * e.cp * st[s];
