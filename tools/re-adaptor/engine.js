@@ -84,6 +84,9 @@
     var wall = get(d, 'wall');
     if (d.hole < d.sD && wall < MIN_WALL) warn('thinWall', 'wall', { t: wall, min: MIN_WALL });
     if (d.cD <= Math.max(d.sD, d.bD)) warn('noShoulder', 'cD', { d: d.cD });
+    var bw = r6((d.bD - d.hole) / 2), cw = r6((d.cD - d.hole) / 2);   // the part sits in a vessel at up to ~83 bar: every wall counts
+    if (d.hole < d.bD && bw < MIN_WALL) warn('thinBody', 'bD', { t: bw, min: MIN_WALL });
+    if (d.hole < d.cD && cw < MIN_WALL) warn('thinBody', 'cD', { t: cw, min: MIN_WALL });
     if (!(d.gN >= 0 && d.gN <= 12 && Math.round(d.gN) === d.gN)) bad('gCount', 'gN');
     else if (d.gN > 0) {
       var gm = false;

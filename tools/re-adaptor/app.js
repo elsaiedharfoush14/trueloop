@@ -28,7 +28,7 @@ var D = {
   foot: 'الحساب والرسم في المتصفح · PDF بـ jsPDF (MIT) · 3D بـ three.js (MIT)',
   m_req: '{f}: اكتب رقم.', m_pos: '{f} لازم أكبر من صفر.', m_neg: '{f} مينفعش يكون بالسالب.',
   m_holeSpigot: 'الخرم Ø{hole} قد أو أكبر من قطر الـ spigot Ø{d}، كده مفيش جدار.', m_holeCollar: 'الخرم Ø{hole} قد أو أكبر من قطر الـ collar Ø{d}.', m_holeBody: 'الخرم Ø{hole} قد أو أكبر من قطر الجسم Ø{d}.',
-  m_thinWall: 'جدار الـ spigot {t} مم رفيع (أقل من {min}). راجع الخامة والضغط.', m_noShoulder: 'الـ collar Ø{d} مش أعرض من الـ spigot والجسم، يعني مفيش كتف. اتأكد من القياس.',
+  m_thinWall: 'جدار الـ spigot {t} مم رفيع (أقل من {min}). راجع الخامة والضغط.', m_thinBody: 'جدار الجسم أو الـ collar {t} مم رفيع (أقل من {min}). القطعة جوه vessel عليها ضغط: راجع الخامة والسُمك.', m_noShoulder: 'الـ collar Ø{d} مش أعرض من الـ spigot والجسم، يعني مفيش كتف. اتأكد من القياس.',
   m_gCount: 'عدد المجاري لازم رقم صحيح من 0 لـ 12.', m_gOverlap: 'الـ pitch {p} لازم أكبر من عرض المجرى {w}، وإلا المجاري هتدخل في بعض.',
   m_gDeep: 'عمق المجرى {dep} لازم أقل من سُمك الجدار {t}.', m_gThin: 'تحت المجرى فاضل {left} مم بس (أقل من {min}). المجرى هيضعّف الـ spigot.',
   m_gFit: 'المجاري بتخلص على {end} مم من الطرف، أطول من الـ spigot ({l} مم).', m_gAtTip: 'أول مجرى لازق في الطرف، الـ O-ring ممكن يتقطع وهو داخل.'},
@@ -55,7 +55,7 @@ var D = {
   foot: 'calculated and drawn in your browser · PDF by jsPDF (MIT) · 3D by three.js (MIT)',
   m_req: '{f}: enter a number.', m_pos: '{f} must be more than zero.', m_neg: '{f} cannot be negative.',
   m_holeSpigot: 'Hole Ø{hole} is not smaller than the spigot Ø{d}: no wall left.', m_holeCollar: 'Hole Ø{hole} is not smaller than the collar Ø{d}.', m_holeBody: 'Hole Ø{hole} is not smaller than the body Ø{d}.',
-  m_thinWall: 'Spigot wall {t} mm is thin (under {min}). Check material and pressure.', m_noShoulder: 'Collar Ø{d} is not wider than the spigot and the body, so there is no shoulder. Check the measurement.',
+  m_thinWall: 'Spigot wall {t} mm is thin (under {min}). Check material and pressure.', m_thinBody: 'Body or collar wall {t} mm is thin (under {min}). The part sits in a pressurised vessel: check material and wall.', m_noShoulder: 'Collar Ø{d} is not wider than the spigot and the body, so there is no shoulder. Check the measurement.',
   m_gCount: 'Groove count must be a whole number from 0 to 12.', m_gOverlap: 'Pitch {p} must be more than the groove width {w}, or the grooves run into each other.',
   m_gDeep: 'Groove depth {dep} must be less than the wall thickness {t}.', m_gThin: 'Only {left} mm of wall is left under the groove (under {min}); the groove weakens the spigot.',
   m_gFit: 'The grooves end {end} mm from the tip, past the spigot length ({l} mm).', m_gAtTip: 'The first groove is right at the tip; the O-ring can be cut when it goes in.'}
@@ -370,7 +370,7 @@ function exportPdf() {
     cell('SCALE (A4)', '1:' + S0, bx + bw * 0.5, by + 23, bw * 0.25, { size: 7, bold: true });
     cell('SHEET', '1 / 1', bx + bw * 0.75, by + 23, bw * 0.25, { size: 7 });
     doc.setFont('helvetica', 'normal'); doc.setFontSize(5.6); doc.setTextColor.apply(doc, MUTED);
-    doc.text('General tolerances ISO 2768-m unless agreed · Material: as the existing part', bx + 1.5, by + 34.2);
+    doc.text(['General tolerances ISO 2768-m unless agreed · Material: as the existing part', 'Seal Ø and O-ring grooves: fit to be agreed (e.g. spigot f7, groove +0.1/0, Ra 0.8) · Part works under vessel pressure: confirm material and wall'], bx + 1.5, by + 33.4);
     var name = 'TrueLoop_adaptor_' + date + '.pdf';
     doc.save(name);
     window.__lastPdf = { name: name, scale: S0, pages: doc.getNumberOfPages() };

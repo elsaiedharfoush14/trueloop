@@ -36,12 +36,12 @@ var D = {
   filter: 'المشروع', all: 'كل المشاريع', addLog: '+ قراءة جديدة', import: 'استيراد Excel / CSV', template: 'Template', excel: 'Excel', recalc: 'إعادة الحساب للكل',
   recalcDone: 'اتحسب {n} قراءة، و{m} ناقصة بيانات', noLogs: 'مفيش قراءات. ضيف قراءة أو استورد ملف Excel (نزّل الـ Template الأول).',
   th_proj: 'المشروع', th_time: 'التاريخ والوقت', th_rec: 'المسجّل', th_tf: 'الحرارة / الفلو', th_ec: 'EC (F/P)', th_p: 'الضغط (F/C/P)', th_q: 'pH / SDI / NTU', th_norm: 'Normalized مقابل المرجع',
-  more: 'اعرض أكتر ({n} فاضلين)', incomplete: 'ناقص: {f}', pickProject: 'اختار المشروع الأول (أو اعمل مشروع)', ndpBad: 'الـ NDP طالع سالب — راجع الضغوط والـ EC',
+  more: 'اعرض أكتر ({n} فاضلين)', incomplete: 'ناقص: {f}', pickProject: 'اختار المشروع الأول (أو اعمل مشروع)', ndpBad: 'الـ NDP طالع سالب — راجع الضغوط والـ EC', badSensor: 'عطل جهاز قياس: {f} بيقرا صفر أو سالب', badRange: 'الحرارة برّه 0–45 °C (اتكتبت بالـ °F؟)', badPress: 'ضغط الـ concentrate أعلى من ضغط الـ feed أو ضغط الـ permeate سالب (tags مبدّلة أو psi؟)', wFlow: 'الـ flow مش متوازن: Qf − Qp − Qc أكتر من 5 % — راجع الفلوميترات', wSalt: 'ميزان الأملاح مش مقفول (أكتر من 5 %) — راجع أجهزة الـ EC', wPp: 'ضغط الـ permeate مش متسجل؛ اتاخد آخر قيمة',
   impDone: 'اتستورد {n} قراءة جديدة، {u} اتحدثت، {s} صف اتساب', impNone: 'مفيش صفوف اتعرفت. استخدم الـ Template.', impNeedProj: 'اختار المشروع من الفلتر، أو حط عمود Project code في الملف',
   logH: 'قراءة', editLog: 'تعديل القراءة', f_proj: 'المشروع *', f_date: 'التاريخ *', f_time: 'الوقت', f_rec: 'المسجّل',
   g_gen: 'عام', g_flow: 'الفلو (m³/h) — اكتب 2 من 3', g_wq: 'الملوحة — EC أو TDS', g_p: 'الضغوط (bar)', g_pre: 'الـ Pretreatment',
-  f_t: 'حرارة الـ Feed (°C) *', f_qf: 'Feed flow', f_qp: 'Permeate flow *', f_qc: 'Concentrate flow', f_ecf: 'Feed EC (µS/cm)', f_ecp: 'Permeate EC (µS/cm)',
-  f_ecc: 'Concentrate EC (µS/cm) — اختياري', f_tdsf: 'Feed TDS (mg/L)', f_tdsp: 'Permeate TDS (mg/L)', f_pf: 'Feed P *', f_pc: 'Concentrate P *', f_pp: 'Permeate P',
+  f_t: 'حرارة الـ Feed (°C) *', f_qf: 'Feed flow', f_qp: 'Permeate flow *', f_qc: 'Concentrate flow', f_ecf: 'Feed EC @25 °C (µS/cm)', f_ecp: 'Permeate EC @25 °C (µS/cm)',
+  f_ecc: 'Concentrate EC @25 °C (µS/cm) — اختياري', f_tdsf: 'Feed TDS (mg/L)', f_tdsp: 'Permeate TDS (mg/L)', f_pf: 'Feed P *', f_pc: 'Concentrate P *', f_pp: 'Permeate P',
   f_ph: 'pH', f_sdi: 'SDI', f_ntu: 'Turbidity (NTU)', f_cip: 'اتعمل CIP قبل القراءة دي', preview: 'الحساب', prevNeed: 'لسه ناقص: {f}', refIs: 'دي قراءة المرجع',
   // dashboard
   range: 'الفترة', r30: '30 يوم', r90: '90 يوم', r180: '6 شهور', rall: 'الكل', verdictQ: 'محتاج CIP؟',
@@ -106,12 +106,12 @@ var D = {
   filter: 'Project', all: 'All projects', addLog: '+ Add log entry', import: 'Import Excel / CSV', template: 'Template', excel: 'Excel', recalc: 'Recalculate all',
   recalcDone: '{n} logs calculated, {m} with missing data', noLogs: 'No logs. Add one or import an Excel file (download the template first).',
   th_proj: 'Project', th_time: 'Date & time', th_rec: 'Recorder', th_tf: 'Temp / flow', th_ec: 'EC (F/P)', th_p: 'Pressure (F/C/P)', th_q: 'pH / SDI / NTU', th_norm: 'Normalized vs baseline',
-  more: 'Show more ({n} left)', incomplete: 'missing: {f}', pickProject: 'Pick a project first (or create one)', ndpBad: 'NDP comes out negative — check pressures and EC',
+  more: 'Show more ({n} left)', incomplete: 'missing: {f}', pickProject: 'Pick a project first (or create one)', ndpBad: 'NDP comes out negative — check pressures and EC', badSensor: 'Instrument fault: {f} reads zero or negative', badRange: 'Temperature outside 0–45 °C (typed in °F?)', badPress: 'Concentrate pressure at or above feed pressure, or negative permeate pressure (swapped tags or psi?)', wFlow: 'Flows do not balance: Qf − Qp − Qc is over 5 % — check the flowmeters', wSalt: 'Salt balance does not close (over 5 %) — check the EC meters', wPp: 'Permeate pressure not logged; the last value was used',
   impDone: '{n} new logs imported, {u} updated, {s} rows skipped', impNone: 'No rows recognised. Use the template.', impNeedProj: 'Pick the project in the filter, or add a Project code column to the file',
   logH: 'Log entry', editLog: 'Edit log entry', f_proj: 'Project *', f_date: 'Date *', f_time: 'Time', f_rec: 'Recorder',
   g_gen: 'General', g_flow: 'Flows (m³/h) — any 2 of 3', g_wq: 'Salinity — EC or TDS', g_p: 'Pressures (bar)', g_pre: 'Pretreatment',
-  f_t: 'Feed temperature (°C) *', f_qf: 'Feed flow', f_qp: 'Permeate flow *', f_qc: 'Concentrate flow', f_ecf: 'Feed EC (µS/cm)', f_ecp: 'Permeate EC (µS/cm)',
-  f_ecc: 'Concentrate EC (µS/cm) — optional', f_tdsf: 'Feed TDS (mg/L)', f_tdsp: 'Permeate TDS (mg/L)', f_pf: 'Feed P *', f_pc: 'Concentrate P *', f_pp: 'Permeate P',
+  f_t: 'Feed temperature (°C) *', f_qf: 'Feed flow', f_qp: 'Permeate flow *', f_qc: 'Concentrate flow', f_ecf: 'Feed EC @25 °C (µS/cm)', f_ecp: 'Permeate EC @25 °C (µS/cm)',
+  f_ecc: 'Concentrate EC @25 °C (µS/cm) — optional', f_tdsf: 'Feed TDS (mg/L)', f_tdsp: 'Permeate TDS (mg/L)', f_pf: 'Feed P *', f_pc: 'Concentrate P *', f_pp: 'Permeate P',
   f_ph: 'pH', f_sdi: 'SDI', f_ntu: 'Turbidity (NTU)', f_cip: 'CIP done before this reading', preview: 'Result', prevNeed: 'still missing: {f}', refIs: 'this is the reference log',
   range: 'Period', r30: '30 days', r90: '90 days', r180: '6 months', rall: 'All', verdictQ: 'Is cleaning due?',
   v_ok_h: 'No — membranes are healthy', v_ok: 'Normalized values are within the limits against the baseline. Keep logging daily.',
@@ -188,12 +188,14 @@ function ser(pid) {
   if (cache[pid]) return cache[pid];
   var p = proj(pid), r = E.series(logsOf(pid), p || {}, p && mem(p.membraneId)), by = {}, sk = {};
   r.rows.forEach(function (x) { by[x.log.id] = x; }); r.skipped.forEach(function (x) { sk[x.log.id] = x.s; });
-  r.byId = by; r.skip = sk; r.last = r.rows[r.rows.length - 1] || null; r.as = r.last ? E.assess(r.last, p) : null;
+  r.byId = by; r.skip = sk; r.last = r.rows[r.rows.length - 1] || null; r.as = r.last ? E.assessTrail(r.rows, p) : null;
   return (cache[pid] = r);
 }
 function curP() { var p = ui.p && proj(ui.p) ? ui.p : (db.projects[0] && db.projects[0].id) || ''; return p; }
-var MISSL = { t: 'Temp', qp: 'Permeate flow', qc: 'Concentrate / feed flow', pf: 'Feed P', pc: 'Concentrate P', ecf: 'Feed EC/TDS', ecp: 'Permeate EC/TDS' };
-function missTxt(s) { if (s && s.bad === 'ndp') return t('ndpBad'); return t('incomplete', { f: (s.miss || []).filter(function (k, i, a) { return a.indexOf(k) === i; }).map(function (k) { return MISSL[k] || k; }).join(', ') }); }
+var MISSL = { t: 'Temp', qp: 'Permeate flow', qc: 'Concentrate / feed flow', pf: 'Feed P', pc: 'Concentrate P', pp: 'Permeate P', ecf: 'Feed EC/TDS', ecp: 'Permeate EC/TDS', ecc: 'Concentrate EC/TDS' };
+function missL(s) { return (s.miss || []).filter(function (k, i, a) { return a.indexOf(k) === i; }).map(function (k) { return MISSL[k] || k; }).join(', '); }
+function warnTxt(s) { return ((s && s.warn) || []).map(function (w) { return t(w === 'flow' ? 'wFlow' : 'wSalt'); }).concat(s && s.ppMissing ? [t('wPp')] : []).join(' · '); }
+function missTxt(s) { if (s && s.bad === 'ndp') return t('ndpBad'); if (s && s.bad === 'sensor') return t('badSensor', { f: missL(s) }); if (s && s.bad === 'range') return t('badRange'); if (s && s.bad === 'press') return t('badPress'); return t('incomplete', { f: (s.miss || []).filter(function (k, i, a) { return a.indexOf(k) === i; }).map(function (k) { return MISSL[k] || k; }).join(', ') }); }
 
 /* ---------- routing ---------- */
 function route() {
@@ -434,18 +436,19 @@ function logForm(l, pid) {
     var o = E.opt(Object.assign({}, p, { K: (mem(p.membraneId) || {}).tcfK })), lg = {};
     LOGF.forEach(function (k) { lg[k] = v[k]; });
     var s = E.state(lg, o);
-    if (!s.ok) { el.innerHTML = '<b>' + t('preview') + ':</b> ' + esc(s.bad === 'ndp' ? t('ndpBad') : t('prevNeed', { f: s.miss.map(function (k) { return MISSL[k] || k; }).filter(function (k, i, a) { return a.indexOf(k) === i; }).join(', ') })); return; }
+    if (!s.ok) { el.innerHTML = '<b>' + t('preview') + ':</b> ' + esc(s.bad ? missTxt(s) : t('prevNeed', { f: missL(s) })); return; }
     var r = ser(v.projectId), out = '<b>' + t('preview') + ':</b> ' + N('R ' + f(s.R * 100, 1) + ' % · NDP ' + f(s.NDP, 2) + ' bar · TCF ' + f(s.TCF, 3) + ' · SP ' + f(s.SP, 2) + ' %');
     if (r.ref && !(l && r.byId[l.id] && r.byId[l.id].isRef)) { var n = E.normalize(s, r.ref, o); out += '<br>' + N('NPF ' + f(n.npf, 2) + ' m³/h (' + sg(n.dNpf, 1) + ' %) · NSP ' + f(n.nsp, 2) + ' % (' + sg(n.dNsp, 1) + ' %) · NΔP ' + f(n.ndp, 2) + ' bar (' + sg(n.dNdp, 1) + ' %)'); }
     else if (r.ref) out += ' · ' + esc(t('refIs'));
+    if (warnTxt(s)) out += '<br><span style="color:#b45309">⚠ ' + esc(warnTxt(s)) + '</span>';
     el.innerHTML = out;
   });
 }
 function touch(pid) { var p = proj(pid); if (p) p.modified = nowIso(); }
 
 /* import: header names -> fields (first match wins, each column used once) */
-var IMP = [['code', /project|plant|code|مشروع|كود/i], ['date', /date|day|تاريخ/i], ['time', /^\s*time|hour|وقت|ساعة/i], ['recorder', /record|operator|shift|by\b|مسجل|المسجّل/i],
-  ['cip', /\bcip\b|clean/i], ['notes', /note|remark|comment|ملاحظ/i], ['t', /temp|°c|degc|حرار/i], ['ph', /^\s*ph\b/i], ['sdi', /sdi/i], ['ntu', /ntu|turb/i],
+var IMP = [['code', /project|plant|code|مشروع|كود/i], ['date', /date|day|time\s*stamp|تاريخ/i], ['time', /^\s*time|hour|وقت|ساعة/i], ['recorder', /record|operator|shift|by\b|مسجل|المسجّل/i],
+  ['cip', /\bcip\b|clean/i], ['notes', /note|remark|comment|ملاحظ/i], ['t', /^(?!.*(\bec\b|cond|tds|μs|µs|us\/cm)).*(temp|\btit\b|°c|°f|degc|degf|حرار)/i], ['ph', /^\s*ph\b/i], ['sdi', /sdi/i], ['ntu', /ntu|turb/i],
   ['tdsf', /feed.*tds/i], ['tdsp', /(perm|prod).*tds/i], ['ecc', /(conc|reject|brine).*(ec\b|cond)/i], ['ecf', /feed.*(ec\b|cond)/i], ['ecp', /(perm|prod).*(ec\b|cond)/i],
   ['qf', /feed.*(flow|m3|m³)|^\s*qf\b/i], ['qp', /(perm|prod).*(flow|m3|m³)|^\s*qp\b/i], ['qc', /(conc|reject|brine).*(flow|m3|m³)|^\s*qc\b/i],
   ['pc', /(conc|reject|brine).*(\bp\b|press)|^\s*pc\b/i], ['pp', /(perm|prod).*(\bp\b|press)|^\s*pp\b/i], ['pf', /feed.*(\bp\b|press)|^\s*pf\b/i]];
@@ -462,9 +465,24 @@ function isoDate(v) {
   if (v == null || v === '') return null;
   if (typeof v === 'number') { var x = E.excelDate(v); return x && x.date; }
   var s = String(v).trim(), m;
-  if ((m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(s))) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
-  if ((m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(s))) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);   // DD/MM/YYYY
+  if ((m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(s))) return ymd(+m[1], +m[2], +m[3]);
+  // DD/MM/YYYY (the default here); MM/DD/YYYY only when the second number cannot be a month
+  if ((m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(s))) return +m[2] > 12 ? ymd(+m[3], +m[1], +m[2]) : ymd(+m[3], +m[2], +m[1]);
   var d = new Date(s); return isNaN(d) ? null : d.toISOString().slice(0, 10);
+}
+function ymd(y, mo, d) {   // null for impossible dates (month 13, 31 April, ...)
+  if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && y > 1900 && y < 2200)) return null;
+  var x = new Date(Date.UTC(y, mo - 1, d)); if (x.getUTCMonth() !== mo - 1) return null;
+  return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2);
+}
+// Units in the column headers: psi -> bar, gpm -> m3/h, degF -> degC, mS/cm -> uS/cm
+function unitConv(head, m) {
+  var c = {}, h = function (k) { return m[k] != null ? String(head[m[k]] || '') : ''; };
+  ['pf', 'pc', 'pp'].forEach(function (k) { if (/psi/i.test(h(k))) c[k] = function (x) { return x * 0.0689475729; }; else if (/kpa/i.test(h(k))) c[k] = function (x) { return x / 100; }; });
+  ['qf', 'qp', 'qc'].forEach(function (k) { if (/gpm/i.test(h(k))) c[k] = function (x) { return x * 0.2271247; }; else if (/gpd/i.test(h(k))) c[k] = function (x) { return x * 0.003785411784 / 24; }; });
+  if (/°\s*f|degf|\(f\)/i.test(h('t'))) c.t = function (x) { return (x - 32) * 5 / 9; };
+  ['ecf', 'ecp', 'ecc'].forEach(function (k) { if (/ms\/cm/i.test(h(k))) c[k] = function (x) { return x * 1000; }; });
+  return c;
 }
 function isoTime(v, dateCell) {
   if (typeof v === 'number' && v < 1) { var mm = Math.round(v * 1440); return ('0' + Math.floor(mm / 60)).slice(-2) + ':' + ('0' + mm % 60).slice(-2); }
@@ -475,18 +493,18 @@ function isoTime(v, dateCell) {
 function importLogs(rows, fp) {
   var hi = rows.findIndex(function (r) { var m = mapHead(r); return m.date != null && (m.qp != null || m.pf != null); });
   if (hi < 0) return { err: t('impNone') };
-  var m = mapHead(rows[hi]), add = 0, upd = 0, skip = 0, byCode = {};
+  var m = mapHead(rows[hi]), add = 0, upd = 0, skip = 0, byCode = {}, cv = unitConv(rows[hi], m);
   db.projects.forEach(function (p) { if (p.code) byCode[String(p.code).trim().toLowerCase()] = p.id; byCode[String(p.name).trim().toLowerCase()] = byCode[String(p.name).trim().toLowerCase()] || p.id; });
   if (m.code == null && !fp) return { err: t('impNeedProj') };
   rows.slice(hi + 1).forEach(function (r) {
     var g = function (k) { return m[k] != null ? r[m[k]] : ''; };
     var code = String(g('code') || '').trim().toLowerCase(), pid = (code && byCode[code]) || fp, date = isoDate(g('date'));
-    if (!pid || !date || /example|مثال/i.test(String(g('notes')))) { if (r.some(function (c) { return c !== '' && c != null; })) skip++; return; }
+    if (!pid || !date || /^\s*(example row|مثال)/i.test(String(g('notes')))) { if (r.some(function (c) { return c !== '' && c != null; })) skip++; return; }
     var time = isoTime(g('time'), g('date'));
     var o = db.logs.filter(function (l) { return l.projectId === pid && l.date === date && (l.time || '') === time; })[0];
     if (o) upd++; else { o = { id: uid('l'), projectId: pid, date: date, time: time }; db.logs.push(o); add++; }
     o.recorder = String(g('recorder') || ''); o.notes = String(g('notes') || ''); o.cip = /^(1|y|yes|true|x|✓|نعم)$/i.test(String(g('cip')).trim()) ? 1 : '';
-    LOGF.forEach(function (k) { var x = num(g(k)); o[k] = x == null ? '' : x; });
+    LOGF.forEach(function (k) { var x = num(g(k)); if (x != null && cv[k]) x = cv[k](x); o[k] = x == null ? '' : x; });
     o.modified = nowIso(); touch(pid);
   });
   commit();
@@ -503,7 +521,7 @@ function logRowsXls(list) {
     var p = proj(l.projectId) || {}, r = ser(l.projectId), x = r.byId[l.id], sk = r.skip[l.id];
     var raw = TPLK.map(function (k) { if (k === 'code') return p.code || p.name || ''; var v = l[k]; return v == null ? '' : v; });
     var rd = function (v, d) { return v == null || !isFinite(v) ? '' : +v.toFixed(d); };
-    return raw.concat(x ? [rd(x.s.R * 100, 2), rd(x.s.NDP, 3), rd(x.s.TCF, 4), rd(x.s.SP, 3), rd(x.s.rej, 3), rd(x.n.npf, 3), rd(x.n.dNpf, 2), rd(x.n.nsp, 3), rd(x.n.dNsp, 2), rd(x.n.ndp, 3), rd(x.n.dNdp, 2), rd(x.flux, 1), x.isRef ? 'yes' : '', ''] :
+    return raw.concat(x ? [rd(x.s.R * 100, 2), rd(x.s.NDP, 3), rd(x.s.TCF, 4), rd(x.s.SP, 3), rd(x.s.rej, 3), rd(x.n.npf, 3), rd(x.n.dNpf, 2), rd(x.n.nsp, 3), rd(x.n.dNsp, 2), rd(x.n.ndp, 3), rd(x.n.dNdp, 2), rd(x.flux, 1), x.isRef ? 'yes' : '', warnTxt(x.s)] :
       ['', '', '', '', '', '', '', '', '', '', '', '', '', missTxt(sk || {})]);
   }));
 }
@@ -641,7 +659,7 @@ function howPanel(p, r) {
     ['Normalized salt passage', c('NSP = SPa × (Qp,a / Qp,s) × (TCFa / TCFs) × (Cfc,s / Cf,s) / (Cfc,a / Cf,a)') + '، ' + c('SP = Cp / Cf') + '، ' + c('Rejection = 100 − NSP')],
     ['Normalized ΔP', c('NΔP = ΔPa × (Qavg,s / Qavg,a)^n') + '، ' + c('Qavg = (Qf + Qc)/2') + '، ' + c('n = ' + o.dpExp) + (TL.lang === 'ar' ? ' (FilmTec Eq. 67: الـ ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)' : ' (FilmTec Eq. 67: ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)')],
     ['الرموز', 'a = يوم القراءة، s = المرجع (baseline). الفلو m³/h، الضغط bar، الحرارة °C.'],
-    ['حدود الغسيل', 'NPF ' + N(sg(L.npf[0], 0) + ' / ' + sg(L.npf[1], 0) + ' %') + ' · NSP ' + N(sg(L.nsp[0], 0) + ' / ' + sg(L.nsp[1], 0) + ' %') + ' · NΔP ' + N(sg(L.ndp[0], 0) + ' / ' + sg(L.ndp[1], 0) + ' %') + ' (خلي بالك / نظّف) — الإرشادات المعتادة من موردين الأغشية: نظّف لما الفلو ينزل 10–15 %، أو الـ salt passage يزيد 5–10 %، أو الـ ΔP يزيد 10–15 %.'],
+    ['حدود الغسيل', 'NPF ' + N(sg(L.npf[0], 0) + ' / ' + sg(L.npf[1], 0) + ' %') + ' · NSP ' + N(sg(L.nsp[0], 0) + ' / ' + sg(L.nsp[1], 0) + ' %') + ' · NΔP ' + N(sg(L.ndp[0], 0) + ' / ' + sg(L.ndp[1], 0) + ' %') + ' (خلي بالك / نظّف) — كتالوج FilmTec (45-D01504 جزء 6.3): نظّف لما الفلو ينزل 10 %، أو الـ salt passage يزيد 5–10 %، أو الـ ΔP يزيد 10–15 %. الحكم على متوسط آخر 3 قراءات، والمرجع متوسط أول 3 قراءات (خلال 3 أيام) من تاريخ المرجع. الـ EC لازم يكون معوَّض على 25 °C.'],
     ['ملحوظة', 'الطريقة دي (ASTM D4516) للترند والمقارنة. لمطالبات الضمان استخدم برنامج الـ normalization بتاع مورد الأغشية وقراءات أجهزة متعايرة.']
   ] : [
     ['Recovery', c('R = Qp / (Qp + Qc)') + ' — if you log feed flow, ' + c('Qc = Qf − Qp') + '.'],
@@ -655,7 +673,7 @@ function howPanel(p, r) {
     ['Normalized salt passage', c('NSP = SPa × (Qp,a / Qp,s) × (TCFa / TCFs) × (Cfc,s / Cf,s) / (Cfc,a / Cf,a)') + ', ' + c('SP = Cp / Cf') + ', ' + c('Rejection = 100 − NSP')],
     ['Normalized ΔP', c('NΔP = ΔPa × (Qavg,s / Qavg,a)^n') + ', ' + c('Qavg = (Qf + Qc)/2') + ', ' + c('n = ' + o.dpExp) + (TL.lang === 'ar' ? ' (FilmTec Eq. 67: الـ ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)' : ' (FilmTec Eq. 67: ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)')],
     ['Symbols', 'a = the logged day, s = the reference (baseline). Flow m³/h, pressure bar, temperature °C.'],
-    ['Cleaning triggers', 'NPF ' + N(sg(L.npf[0], 0) + ' / ' + sg(L.npf[1], 0) + ' %') + ' · NSP ' + N(sg(L.nsp[0], 0) + ' / ' + sg(L.nsp[1], 0) + ' %') + ' · NΔP ' + N(sg(L.ndp[0], 0) + ' / ' + sg(L.ndp[1], 0) + ' %') + ' (watch / clean) — the usual membrane-supplier guidance: clean when normalized flow drops 10–15 %, salt passage rises 5–10 % or ΔP rises 10–15 %.'],
+    ['Cleaning triggers', 'NPF ' + N(sg(L.npf[0], 0) + ' / ' + sg(L.npf[1], 0) + ' %') + ' · NSP ' + N(sg(L.nsp[0], 0) + ' / ' + sg(L.nsp[1], 0) + ' %') + ' · NΔP ' + N(sg(L.ndp[0], 0) + ' / ' + sg(L.ndp[1], 0) + ' %') + ' (watch / clean) — FilmTec manual 45-D01504 section 6.3: clean when normalized flow drops 10 %, salt passage rises 5–10 % or ΔP rises 10–15 %. The verdict uses the mean of the last 3 logs; the baseline is the mean of the first 3 logs (within 3 days) from the baseline date. EC must be compensated to 25 °C.'],
     ['Note', 'This method (ASTM D4516) is for trending and comparison. For warranty claims use the membrane supplier’s normalization software and calibrated instruments.']
   ];
   return '<details class="how" id="how"><summary>' + t('howH') + '</summary><div class="eq">' + items.map(function (i) { return '<p><b>' + esc(i[0]) + ':</b> ' + i[1] + '</p>'; }).join('') + '</div></details>';

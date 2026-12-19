@@ -40,9 +40,9 @@ eq('conc LSI', lc.lsi, (7.5 + Math.log10(4)) - E.phs(2000, 25, 400, 400), 1e-9);
 
 // Dosing — reference: Q 1000 m3/d, 5 ppm, 100 %, 1.2 kg/L, SF 10 % -> 4.17 / 4.58 L/d, set point 1.9 % (10 L/h pump)
 var d = E.dose(1000, { dose: 5, conc: 100, density: 1.2, sf: 10, pump: 10 });
-eq('dose theo', E.r(d.theoLd, 2), 4.17); eq('dose act', E.r(d.actLd, 2), 4.58); eq('setpoint', E.r(d.setPct, 1), 1.9);
+eq('dose theo', E.r(d.theoLd, 2), 4.17); eq('dose act', E.r(d.actLd, 2), 4.58); eq('setpoint on the theoretical flow (SF only sizes the pump)', E.r(d.setPct, 1), 1.7);
 d = E.dose(1000, { dose: 3, conc: 50, density: 1.2, sf: 10, pump: 10 });
-eq('dose2 theo', E.r(d.theoLd, 2), 5.00); eq('dose2 act', E.r(d.actLd, 2), 5.50); eq('setpoint2', E.r(d.setPct, 1), 2.3);
+eq('dose2 theo', E.r(d.theoLd, 2), 5.00); eq('dose2 act', E.r(d.actLd, 2), 5.50); eq('setpoint2', E.r(d.setPct, 1), 2.1);
 
 // MBR — reference
 var m = E.mbr({ flow: 1000, streams: 2, flux: 20, areaMod: 34.4, sf: 10 });
@@ -162,6 +162,58 @@ eq('pK1 seawater Mehrbach', E.carb(25, 0.7, 35).pK1, 6.000, 0.002); eq('pK2 seaw
 eq('HCl = H2SO4 eq', E.acidDose({ ph: 8, target: 7, alk: 100, t: 25, tds: 500, acid: 'hcl' }).dose, ac.dose * 36461 / 49040, 1e-9);
 eq('acid target above pH', E.acidDose({ ph: 7, target: 7.5, alk: 100, t: 25 }).bad, 'target');
 eq('SMBS practical', E.smbs(1).dose, 3.0); eq('SMBS theory', E.smbs(1).theo, 1.34);
+
+// HP pump power: 100 m3/h at 57.1 bar net, 80 % / 95 % -> 158.6 kW hydraulic, 208.7 kWe, 4.64 kWh/m3 on 45 m3/h
+var pw0 = E.pump({ feed: 100, perm: 45, pf: 59.1, ps: 2, etaP: 80, etaM: 95 });
+eq('pump hydraulic kW', pw0.hp.hyd, 158.61, 0.01); eq('pump electrical kW', pw0.elec, 208.70, 0.01); eq('pump SEC', pw0.sec, 4.638, 0.001);
+eq('pump IEC motor (198.3 kW shaft + 10 %)', pw0.hp.motor, 250);
+var pw1 = E.pump({ feed: 100, perm: 45, pf: 59.1, ps: 2, etaP: 80, etaM: 95, erd: 'px', pc: 57.5 });
+eq('PX: HP on permeate flow', pw1.hp.q, 45); eq('PX: booster lifts 56.7 -> 59.1 bar', pw1.boost.dp, 2.4, 1e-9);
+eq('PX SEC', pw1.sec, 2.194, 0.001); eq('PX keeps the no-ERD SEC', pw1.secNoErd, pw0.sec, 1e-9);
+eq('pump bad efficiency', E.pump({ feed: 10, perm: 5, pf: 10, etaP: 120 }).bad, 'eta');
+eq('pump suction above feed', E.pump({ feed: 10, perm: 5, pf: 10, ps: 12 }).bad, 'suction');
+eq('IEC motor rounding 7.6 -> 11', E.motorKw(7.0, 10), 11); eq('IEC motor 0.2 -> 0.37', E.motorKw(0.2), 0.37);
+
+// --- review fixes: limits around the projection ---
+var bw = { memb: 'BW30-400', tds: 2000, perPV: 6, ff: 0.85, pp: 0, feedType: 'well' };
+function P(o) { return E.project(Object.assign({}, bw, o)); }
+eq('55 degC refused', P({ feed: 20, perm: 10, t: 55, stages: [10] }).bad, 'temp');
+eq('0 degC refused', P({ feed: 20, perm: 10, t: 0, stages: [10] }).bad, 'temp');
+eq('38 degC warns', P({ feed: 40, perm: 30, t: 38, stages: [4, 2] }).msgs.some(function (m) { return m[1] === 'pHot'; }), true);
+eq('negative permeate pressure refused', P({ feed: 40, perm: 30, t: 25, stages: [4, 2], pp: -2 }).bad, 'pp');
+eq('flow factor 0 refused', P({ feed: 40, perm: 30, t: 25, stages: [4, 2], ff: 0 }).bad, 'ff');
+var hy = P({ feed: 100, perm: 5, t: 25, stages: [8, 4] });
+eq('impossible hydraulics (100 m3/h into 8:4) refused', hy.bad, 'hyd');
+var st2 = P({ feed: 102, perm: 51, t: 25, stages: [6, 3], perPV: 7 });
+eq('stage-2 feed above 17 m3/h flagged', st2.msgs.some(function (m) { return m[1] === 'pStgFeed' && m[2].s === 2; }), true);
+var st1 = P({ feed: 100, perm: 85, t: 25, stages: [10, 5], perPV: 7 });
+eq('stage-1 concentrate below 3.0 flagged', st1.msgs.some(function (m) { return m[1] === 'pStgConc' && m[2].s === 1; }), true);
+var okp = P({ feed: 40, perm: 30, t: 25, stages: [4, 2] });
+eq('normal 4:2 passes every stage', okp.msgs.some(function (m) { return m[1] === 'pStgOk'; }), true);
+eq('450 psi vessel check', P({ feed: 40, perm: 30, t: 25, stages: [4, 2], vesselPsi: 450 }).msgs.filter(function (m) { return m[1] === 'pVessel'; })[0][0], 'ok');
+eq('BW element on seawater warns', E.project({ memb: 'BW30-400', feed: 100, perm: 30, tds: 38000, t: 25, stages: [14], perPV: 7, feedType: 'sea_open_mf' }).msgs.some(function (m) { return m[1] === 'pBwSea'; }), true);
+eq('4-inch well water min concentrate 0.7', E.guide('well', 7.9).minConc, 0.7); eq('8-inch keeps 3.0', E.guide('well', 37.2).minConc, 3.0);
+var d4 = E.deploy({ feed: 4, perm: 3, order: ['feed', 'perm'], area: 7.9, perPV: 4, vessels: 4, stages: 2, last: 1, feedType: 'well' });
+eq('4-inch 3:1 concentrate 1.0 m3/h ok', d4.msgs.filter(function (m) { return m[1] === 'dConc'; })[0][0], 'ok');
+eq('stages advice BW 50 % -> 1', E.stagesFor(50, 'well'), 1); eq('BW 75 % -> 2', E.stagesFor(75, 'well'), 2); eq('BW 88 % -> 3', E.stagesFor(88, 'well'), 3); eq('SW 45 % -> 1', E.stagesFor(45, 'sea_open_mf'), 1);
+eq('pump discharge adds losses', E.pump({ feed: 100, perm: 45, pf: 59.1, ps: 2, etaP: 80, etaM: 95, loss: 1.5 }).hp.dp, 58.6, 1e-9);
+
+// --- review fixes: chemistry ---
+var hw = { ca: 200, mg: 30, na: 150, k: 5, hco3: 400, so4: 500, cl: 150, sio2: 10 };
+var sc0 = E.scale({ ions: hw, ph: 7.6, t: 25, rec: 75 }), scA = E.scale({ ions: hw, ph: 7.6, t: 25, rec: 75, acid: { type: 'h2so4', ph: 6.5 } });
+eq('H2SO4 adds sulfate: CaSO4 saturation rises', scA.c.caso4.ratio > sc0.c.caso4.ratio, true);
+eq('H2SO4 lowers the CaSO4 max recovery', scA.maxRec.caso4 < sc0.maxRec.caso4, true);
+var scH = E.scale({ ions: hw, ph: 7.6, t: 25, rec: 75, acid: { type: 'hcl', ph: 6.5 } });
+eq('HCl leaves CaSO4 about as it was (ionic strength only)', scH.c.caso4.ratio, sc0.c.caso4.ratio, 0.01);
+eq('acid lowers the concentrate CaCO3 index', scA.c.cc < sc0.c.cc, true);
+var sw = E.scale({ ions: { ca: 50, na: 100, hco3: 150, cl: 100, sio2: 45 }, ph: 8.0, t: 25, rec: 75 });
+eq('silica at high pH uses the feed pH factor, not pH + log CF', sw.c.sio2.sol, E.silicaSol(25) * E.silicaPhFactor(8.0), 1e-9);
+eq('acid to pH 4 warns', E.acidDose({ ph: 7.5, target: 4, alk: 100, t: 25 }).warn.indexOf('low') > -1, true);
+eq('alkalinity after acid never negative', E.acidDose({ ph: 7.5, target: 4, alk: 100, t: 25 }).alkAfter >= 0, true);
+eq('negative concentrate LSI reads as no scaling', E.lsi({ ca: 40, alk: 60, tds: 300, t: 25, ph: 5.6, rec: 75 }).conc.band[1], 'lsiNoScale');
+eq('tank fill capped at 100 %', E.tank({ mode: 'cyl', d: 3, h: 4, fill: 150 }).useful, Math.PI * 9 / 4 * 4, 1e-9);
+eq('tank flow mode: total = Q x HRT / fill', E.tank({ mode: 'flow', q: 100, hrt: 2, fill: 80 }).vol, 250, 1e-9);
+eq('dosing pump smaller than dose x (1 + SF) flagged', E.dose(1000, { dose: 5, conc: 100, density: 1.2, sf: 10, pump: 0.18 }).small, true);
 
 if (fails) { console.log(fails + ' of ' + n + ' checks FAILED'); process.exit(1); }
 console.log('ALL OK (' + n + ' checks)');

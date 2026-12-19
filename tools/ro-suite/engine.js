@@ -69,6 +69,23 @@
     if (!row) return null;
     return area < 35 ? row[0] : row[1];
   };
+  // 2.5/4-inch elements (area < 10 m2): FilmTec 45-D01504 Table 23 - minimum concentrate and max element recovery per source.
+  E.FEEDS4 = {
+    ro_permeate: [0.5, 30], well: [0.7, 19], surface_uf: [0.7, 17], surface_adv: [0.7, 17], surface_conv: [0.7, 15],
+    waste_uf: [0.9, 14], waste_mf: [0.9, 14], waste_conv: [1.1, 12], sea_uf: [0.7, 15], sea_open_mf: [0.7, 15], sea_open_conv: [0.9, 13]
+  };
+  E.guide = function (feedType, area) {
+    var g = E.FEEDS[feedType] || E.FEEDS.well, s = E.FEEDS4[feedType] || E.FEEDS4.well;
+    if (!(pos(area) && area < 10)) return g;
+    return Object.assign({}, g, { minConc: s[0], maxElRec: s[1], small: true });
+  };
+  // Number of stages FilmTec suggests for 6-element vessels (45-D01504 Tables 25/26): BW 40-60 % -> 1, 70-80 % -> 2,
+  // 85-90 % -> 3; seawater 35-45 % -> 1 (2 above 50 %).
+  E.stagesFor = function (rec, feedType) {
+    if (/^sea_/.test(feedType)) return rec <= 50 ? 1 : 2;
+    return rec <= 65 ? 1 : rec <= 82 ? 2 : 3;
+  };
+  E.VESSEL_PSI = [300, 450, 600, 1000, 1200];
   E.GRADES = { 41: 'BW30, ECO, NF270, NF90, Fortilife CR / XC-N / NF1000', 83: 'SW30, SEAMAXX', 120: 'Fortilife XC, XC-N HP, NF1000 HP, XC120UHP' };
 
   // Usual taper of vessels per stage (first stage gets the most).
@@ -116,12 +133,16 @@
     out.concPerPV = fl.conc / lastV;
     out.feedPerPV = fl.feed / split[0];
     out.elRec = (1 - Math.pow(1 - fl.rec / 100, 1 / (S * n))) * 100;
-    var g = E.FEEDS[inp.feedType] || E.FEEDS.well; out.guide = g;
+    var g = E.guide(inp.feedType, A); out.guide = g;
     if (J < g.flux[0]) m.push(['info', 'dFluxLow', { j: r(J, 1), a: g.flux[0], b: g.flux[1] }]);
     else if (J > g.flux[1]) m.push(['warn', 'dFluxHigh', { j: r(J, 1), a: g.flux[0], b: g.flux[1] }]);
     else m.push(['ok', 'dFluxOk', { j: r(J, 1), a: g.flux[0], b: g.flux[1] }]);
     m.push([out.concPerPV >= g.minConc ? 'ok' : 'bad', 'dConc', { q: r(out.concPerPV, 2), min: g.minConc }]);
-    m.push([out.elRec <= g.maxElRec ? 'ok' : 'bad', 'dElRec', { e: r(out.elRec, 1), max: g.maxElRec }]);
+    // average element recovery: above the max it is bad for sure; below it the lead element can still exceed it (see the projection)
+    m.push([out.elRec <= g.maxElRec ? 'info' : 'bad', 'dElRec', { e: r(out.elRec, 1), max: g.maxElRec }]);
+    var adv = E.stagesFor(fl.rec, inp.feedType);
+    if (n === 6 && adv !== S) m.push(['info', 'dStgAdv', { s: adv, r: r(fl.rec, 0) }]);
+    if (n > 8) m.push(['warn', 'dPerPV', { n: n }]);
     if (pos(inp.pressure)) {
       var gmax = +inp.grade || 41;
       m.push([inp.pressure <= gmax ? 'ok' : 'bad', 'dPress', { p: r(inp.pressure, 1), max: gmax }]);
@@ -214,6 +235,9 @@
     // perPV: one number for every stage, or a list per stage (e.g. [4, 3] for a 2:1 array with 4 and 3 elements per vessel)
     var nS = st.map(function (v, s) { return Math.round(Array.isArray(inp.perPV) ? inp.perPV[s] || 0 : inp.perPV || 0); });
     if (!st.length || !nS.every(function (v) { return v >= 1; })) return null;
+    if (inp.t < 1 || inp.t > 45) return { bad: 'temp' };            // FilmTec elements: 1-45 degC feed (TCF data range)
+    if (ok(inp.ff) && inp.ff <= 0) return { bad: 'ff' };
+    if (ok(inp.pp) && inp.pp < 0) return { bad: 'pp' };
     var m = E.calibrate(inp.memb), ff = pos(inp.ff) ? inp.ff : 1, pp = (ok(inp.pp) ? inp.pp : 0) * PSI;
     var piF0 = pos(inp.piF) ? inp.piF * PSI : null, tds = pos(inp.tds) ? inp.tds : inp.piF * PSI / E.osmNaCl(1, inp.t), osm = piF0 != null ? 'given' : 'nacl';
     if (piF0 == null && inp.ions) {   // FilmTec Eq. 53 with the real analysis: sum of the molalities of all ions (and silica)
@@ -244,6 +268,8 @@
     if (run(hi).perm < target) return { bad: 'pressure' };
     for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; res = run(mid); if (res.perm < target) lo = mid; else hi = mid; }
     res = run(hi);
+    // Hydraulics: the pressure drop must leave the concentrate above the permeate pressure, or the array cannot pass the flow.
+    if (!(res.pout > pp + 0.5 * PSI) || res.els.some(function (e) { return !(e.ndp > 0); })) return { bad: 'hyd', pConc: res.pout / PSI };
     var out = { osm: osm, pif: (piF0 != null ? piF0 : E.osmNaCl(tds, inp.t)) / PSI, pf: hi / PSI, perm: res.perm / 1440 / GPM, cp: res.cp, cc: res.conc, pConc: res.pout / PSI, memb: d, area: d.s / FT2, ff: ff };
     out.rej = (1 - res.cp / tds) * 100;
     out.stages = res.stages;
@@ -263,6 +289,19 @@
     msg.push([out.maxDpEl <= E.DP_EL ? 'ok' : 'bad', 'pDpEl', { d: r(out.maxDpEl, 2), max: E.DP_EL }]);
     msg.push([out.maxDpPV <= E.DP_PV ? 'ok' : 'bad', 'pDpPV', { d: r(out.maxDpPV, 2), max: E.DP_PV }]);
     msg.push([out.pf <= d.grade ? 'ok' : 'bad', 'pPress', { p: r(out.pf, 1), max: d.grade }]);
+    // every stage against the FilmTec max feed and min concentrate per vessel (not only stage 1 / the last stage)
+    var gg = E.guide(inp.feedType, d.s / FT2), mfv = g ? E.maxFeedPV(inp.feedType, d.s / FT2) : null, stBad = 0;
+    out.stages.forEach(function (sg, i) {
+      sg.concPV = sg.feedPV - sg.perm / 1440 / GPM / sg.vessels;
+      if (mfv != null && sg.feedPV > mfv) { stBad++; msg.push(['bad', 'pStgFeed', { s: i + 1, q: r(sg.feedPV, 2), max: mfv }]); }
+      if (g && sg.concPV < gg.minConc) { stBad++; msg.push(['bad', 'pStgConc', { s: i + 1, q: r(sg.concPV, 2), min: gg.minConc }]); }
+    });
+    if (g && !stBad) msg.push(['ok', 'pStgOk']);
+    if (pos(inp.vesselPsi)) { var vb = inp.vesselPsi / PSI; msg.push([out.pf <= vb ? 'ok' : 'bad', 'pVessel', { p: r(out.pf, 1), max: r(vb, 1), psi: inp.vesselPsi }]); }
+    if (d.shape === 'bw' && /^sea_/.test(inp.feedType || '')) msg.push(['warn', 'pBwSea']);
+    if (inp.t > 35) msg.push(['warn', 'pHot', { t: inp.t }]);
+    if (ff > 1) msg.push(['warn', 'pFf']);
+    if (pp / PSI > 0.3) msg.push(['info', 'pPp', { p: r(pp / PSI, 2) }]);
     return out;
   };
 
@@ -363,10 +402,11 @@
       // the FilmTec "Alk / free CO2 ratio" step with Cc = Cf for CO2).
       var cf = 1 / (1 - inp.rec / 100), phc = inp.ph + Math.log10(cf), sc = E.phs(inp.tds * cf, inp.t, ca * cf, alk * cf);
       out.conc = { cf: cf, ph: phc, phs: sc, lsi: phc - sc, tds: inp.tds * cf, I: If * cf };
-      out.conc.band = E.lsiBand(out.conc.lsi);
+      var cb = function (v) { return v < 0 ? ['ok', 'lsiNoScale'] : E.lsiBand(v); };
+      out.conc.band = cb(out.conc.lsi);
       out.conc.index = out.conc.tds > E.SDSI_TDS ? 'sdsi' : 'lsi';
       var sdc = E.sdsiPhs(ca * cf, alk * cf, If * cf, inp.t);
-      if (sdc) { out.conc.sd = { phs: sdc.phs, K: sdc.K, v: phc - sdc.phs, outside: sdc.outside }; out.conc.sd.band = E.lsiBand(out.conc.sd.v); }
+      if (sdc) { out.conc.sd = { phs: sdc.phs, K: sdc.K, v: phc - sdc.phs, outside: sdc.outside }; out.conc.sd.band = cb(out.conc.sd.v); }
       // The decision uses the index FilmTec prescribes for the concentrate: LSI below 10,000 mg/L, S&DSI above.
       var L = out.conc.index === 'sdsi' && out.conc.sd ? out.conc.sd.v : out.conc.lsi;
       out.conc.decide = L;
@@ -439,7 +479,10 @@
     out.baso4 = sat(mol.ba * mol.so4 * cf * cf, E.ksp.baso4(Ic));
     out.srso4 = sat(mol.sr * mol.so4 * cf * cf, E.ksp.srso4(Ic));
     out.caf2 = sat(mol.ca * mol.f * mol.f * cf * cf * cf, E.ksp.caf2(Ic));
-    var si = ok(inp.ions.sio2) ? inp.ions.sio2 : 0, sol = E.silicaSol(inp.t) * E.silicaPhFactor(out.ph);
+    // silica: the pH factor of Fig. 26 has its minimum around pH 7-7.8 and rises fast above 7.7, so pH_f + log CF
+    // (safe for CaCO3) can overstate the limit; use a measured concentrate pH when given, else the smaller factor
+    // of the feed pH and the estimated concentrate pH (the real concentrate pH lies between them)
+    var si = ok(inp.ions.sio2) ? inp.ions.sio2 : 0, sol = E.silicaSol(inp.t) * (ok(inp.phc) ? E.silicaPhFactor(inp.phc) : Math.min(E.silicaPhFactor(inp.ph), E.silicaPhFactor(out.ph)));
     out.sio2 = { c: si * cf, sol: sol, ratio: si * cf / sol };
     // CaCO3: LSI below 10,000 mg/L in the concentrate, S&DSI above
     var caCO3 = inp.ions.ca * E.CA_TO_CACO3 * cf, alkCO3 = ((inp.ions.hco3 || 0) * E.HCO3_TO_CACO3 + (inp.ions.co3 || 0) * 1.6675) * cf;
@@ -453,6 +496,17 @@
   };
   E.scale = function (inp) {
     if (!inp || !inp.ions || !ok(inp.ph) || !ok(inp.t)) return null;
+    // Acid before the RO: lower the pH, turn bicarbonate into CO2 and add the acid's anion (sulfate from H2SO4 raises
+    // CaSO4/BaSO4/SrSO4 saturation - FilmTec 45-D01504 sec. 2.3.2), then check the salts on the acidified water.
+    if (inp.acid && (inp.acid.type === 'h2so4' || inp.acid.type === 'hcl') && ok(inp.acid.ph) && inp.acid.ph < inp.ph) {
+      var io = inp.ions, a0 = E.ionic(io);
+      var ad = E.acidDose({ ph: inp.ph, target: inp.acid.ph, alk: (io.hco3 || 0) * E.HCO3_TO_CACO3 + (io.co3 || 0) * 1.6675, t: inp.t, tds: a0.tds, acid: inp.acid.type });
+      if (!ad || ad.bad) return E.scale(Object.assign({}, inp, { acid: null }));
+      var ni = Object.assign({}, io, { hco3: ad.alkAfter / E.HCO3_TO_CACO3, co3: 0, so4: (io.so4 || 0) + ad.so4Add, cl: (io.cl || 0) + ad.clAdd });
+      var ra = E.scale(Object.assign({}, inp, { ions: ni, ph: inp.acid.ph, acid: null }));
+      if (ra) { ra.acid = ad; ra.acidType = inp.acid.type; ra.raw = E.scale(Object.assign({}, inp, { acid: null })); }
+      return ra;
+    }
     var a = E.ionic(inp.ions); if (!(a.I > 0)) return null;
     var out = { feed: a, Imeas: false };
     out.f = E.scaleAt(a, inp, 0);
@@ -487,6 +541,38 @@
     return out;
   };
 
+  /* ---------- 5b. HP pump power and specific energy ---------- */
+  // Hydraulic kW = Q (m3/h) x dP (bar) / 36 ; shaft = hydraulic / pump eff. ; electrical = shaft / motor eff.
+  // ERD 'px' (isobaric exchanger): the HP pump carries the permeate flow only; the exchanger returns the concentrate
+  // flow at the concentrate pressure less its losses (pxLoss, bar, ~0.8 per side, about 95-96 % efficient) and a
+  // booster pump lifts that flow to the feed pressure. Lubrication flow and the low-pressure side loss are left out.
+  E.IEC_KW = [0.37, 0.55, 0.75, 1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90, 110, 132, 160, 200, 250, 315,
+    355, 400, 450, 500, 560, 630, 710, 800, 900, 1000, 1250, 1600, 2000];
+  E.motorKw = function (shaft, margin) {
+    var need = shaft * (1 + (ok(margin) ? margin : 10) / 100);
+    for (var i = 0; i < E.IEC_KW.length; i++) if (E.IEC_KW[i] >= need - 1e-9) return E.IEC_KW[i];
+    return null;
+  };
+  E.pump = function (inp) {
+    if (!inp || !pos(inp.feed) || !pos(inp.perm) || inp.perm >= inp.feed || !pos(inp.pf)) return null;
+    var ps = ok(inp.ps) ? inp.ps : 0, ep = (pos(inp.etaP) ? inp.etaP : 75) / 100, em = (pos(inp.etaM) ? inp.etaM : 93) / 100;
+    if (ep > 1 || em > 1) return { bad: 'eta' };
+    var loss = ok(inp.loss) && inp.loss >= 0 ? inp.loss : 0, pd = inp.pf + loss;   // pump discharge = membrane inlet + piping/valve/flowmeter losses
+    if (ps >= pd) return { bad: 'suction' };
+    var qc = inp.feed - inp.perm, erd = inp.erd === 'px' && pos(inp.pc) ? 'px' : 'none', out = { erd: erd, pd: pd, loss: loss };
+    function unit(q, dp) { var h = q * dp / 36, sh = h / ep; return { q: q, dp: dp, hyd: h, shaft: sh, elec: sh / em, motor: E.motorKw(sh, inp.margin) }; }
+    if (erd === 'px') {
+      var loss = ok(inp.pxLoss) ? inp.pxLoss : 0.8, pout = inp.pc - loss;
+      out.hp = unit(inp.perm, pd - ps);
+      out.boost = unit(qc, Math.max(pd - pout, 0));
+      out.pxOut = pout;
+      out.elec = out.hp.elec + out.boost.elec;
+    } else { out.hp = unit(inp.feed, pd - ps); out.elec = out.hp.elec; }
+    out.sec = out.elec / inp.perm;
+    out.secNoErd = unit(inp.feed, pd - ps).elec / inp.perm;
+    return out;
+  };
+
   /* ---------- 6. Chemical dosing ---------- */
   // pure kg/d = Q (m3/d) x dose (mg/L = g/m3) / 1000 ; solution kg/d = pure / (conc/100) ; L/d = kg/d / density
   E.dose = function (Q, p) {
@@ -494,7 +580,7 @@
     var pure = Q * p.dose / 1000, sol = pure / (p.conc / 100), Ld = sol / p.density;
     var sf = ok(p.sf) ? p.sf : 0, act = Ld * (1 + sf / 100), Lh = act / 24;
     var out = { pureKgD: pure, solKgD: sol, theoLd: Ld, actLd: act, actLh: Lh, mlMin: Lh * 1000 / 60, monthL: act * 30 };
-    if (pos(p.pump)) out.setPct = Lh / p.pump * 100;
+    if (pos(p.pump)) { out.setPct = Ld / 24 / p.pump * 100; out.small = p.pump < Lh; }   // set point delivers the dose; pump must cover dose x (1 + SF)
     if (pos(p.tank)) out.days = p.tank / act;
     return out;
   };
@@ -539,13 +625,17 @@
     var CT = co2 * (1 + r1 + r1 * r2), after = carbAlk(c, inp.target, CT);
     var eq = alk0 - after.alk, mw = E.ACIDS[inp.acid] || E.ACIDS.h2so4;
     if (!(eq > 0)) return { bad: 'alk' };
-    return { I: I, eq: eq, dose: eq * mw, alkAfter: after.alk * 50044, co2Before: co2 * 44010, co2After: after.co2 * 44010,
+    var warn = [];
+    if (inp.target < 5.5) warn.push('low');                         // below ~5.5 almost all alkalinity is gone; dose climbs fast
+    if (after.alk * 50044 < 0.1 * inp.alk) warn.push('alk');        // less than 10 % alkalinity left: no buffer, pH control unstable
+    return { warn: warn, I: I, eq: eq, dose: eq * mw, alkAfter: Math.max(after.alk * 50044, 0), co2Before: co2 * 44010, co2After: after.co2 * 44010,
       so4Add: inp.acid === 'hcl' ? 0 : eq / 2 * 96060, clAdd: inp.acid === 'hcl' ? eq * 35453 : 0, pK1: c.pK1, pK2: c.pK2, method: c.sea ? 'sea' : 'davies' };
   };
 
   /* ---------- 6c. Sodium metabisulfite for dechlorination ----------
      DuPont FilmTec manual 45-D01504 Rev 20, section 2.6.3: 1.34 mg Na2S2O5 removes 1 mg free chlorine in theory;
-     in practice dose 3.0 mg per mg chlorine. Inject after the cartridge filters' upstream chlorine has had its contact time,
+     in practice dose 3.0 mg per mg chlorine. Inject upstream of the cartridge filters (after the chlorine contact time) and
+     control on ORP (about 175-200 mV) at the RO feed;
      and mix the stock to last: 10 wt% about 1 week, 20 wt% about 1 month, 30 wt% about 6 months (keep away from air). */
   E.SMBS = { theo: 1.34, prac: 3.0, life: [[10, '1w'], [20, '1m'], [30, '6m']] };
   E.smbs = function (cl2, factor) {
@@ -571,8 +661,10 @@
     else if (mode === 'rect') { if (pos(inp.l) && pos(inp.w) && pos(inp.h)) v = inp.l * inp.w * inp.h; }
     else if (mode === 'flow') { if (pos(inp.q) && pos(inp.hrt)) v = inp.q * inp.hrt; }
     if (v == null) return null;
-    var out = { vol: v, liters: v * 1000 };
-    if (pos(inp.fill)) out.useful = v * inp.fill / 100;
+    var fill = pos(inp.fill) ? Math.min(inp.fill, 100) : null;
+    if (mode === 'flow' && fill) v = v / (fill / 100);              // Q x HRT is the useful volume; the tank holds it at the fill level
+    var out = { vol: v, liters: v * 1000, fillCap: pos(inp.fill) && inp.fill > 100 };
+    if (fill) out.useful = v * fill / 100;
     if (mode === 'flow' && pos(inp.d)) out.hNeed = v / (Math.PI * inp.d * inp.d / 4);
     if (pos(inp.q) && mode !== 'flow') out.hrt = v / inp.q;
     return out;

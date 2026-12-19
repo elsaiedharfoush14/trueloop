@@ -84,12 +84,36 @@ const ser = E.series([A, S], proj, { tcfK: '', areaM2: 37 });
 check('series sorts by date and picks the baseline day', ser.refLog === S && ser.rows.length === 2 && ser.rows[0].isRef);
 near('flux = 10 m3/h x 1000 / (18 x 37 m2) = 15.02 LMH', ser.rows[0].flux, 15.015, 1e-3);
 const as = E.assess(ser.rows[1], proj);
-check('NPF -17 % -> act (default -10 / -15)', as.levels.npf === 'act');
+check('NPF -17 % -> act (default -7 / -10)', as.levels.npf === 'act');
 check('NSP -5.4 % -> ok', as.levels.nsp === 'ok');
 check('NdP +30 % -> act (default +10 / +15)', as.levels.ndp === 'act' && as.level === 'act');
 check('levelOf watch band', E.levelOf(-12, [-10, -15], -1) === 'watch' && E.levelOf(6, [5, 10], 1) === 'watch' && E.levelOf(4, [5, 10], 1) === 'ok');
 const man = E.series([A], Object.assign({}, proj, { refMode: 'manual', ref: S }), null);
 check('manual reference conditions', man.ref && Math.abs(man.rows[0].n.npf - 8.29910) < 1e-4);
+
+// --- instrument plausibility (review) ---
+check('feed EC 0 -> sensor fault, not ok', E.state(Object.assign({}, S, { ecf: 0 }), proj).bad === 'sensor');
+check('permeate EC 0 -> sensor fault', E.state(Object.assign({}, S, { ecp: 0 }), proj).bad === 'sensor');
+check('temperature 77 (degF typed) -> range', E.state(Object.assign({}, S, { t: 77 }), proj).bad === 'range');
+check('Pc above Pf -> press', E.state(Object.assign({}, S, { pc: 13 }), proj).bad === 'press');
+check('negative permeate pressure -> press', E.state(Object.assign({}, S, { pp: -1 }), proj).bad === 'press');
+check('flow balance 25 % off -> warn flow', E.state(Object.assign({}, S, { qf: 20 }), proj).warn.indexOf('flow') > -1);
+check('flow balance closed -> no warn', E.state(Object.assign({}, S, { qf: 15 }), proj).warn.length === 0);
+(function () {
+  const B = Object.assign({}, S, { date: '2026-01-02', pp: '' });
+  const r = E.series([S, B], Object.assign({}, proj, { refN: 1 }), null);
+  near('blank permeate pressure carries the last value (0.5 bar)', r.rows[1].s.pp, 0.5, 1e-12);
+  const c1 = Object.assign({}, S, { date: '2026-01-02', ecc: 5500 });
+  const r2 = E.series([S, c1], Object.assign({}, proj, { refN: 1 }), null);
+  check('concentration method fixed per series (log-mean when not every log has concentrate EC)', r2.rows.every(x => x.s.cfcMethod === 'log'));
+  const d2 = Object.assign({}, S, { date: '2026-01-02', qp: 10.6 }), d3 = Object.assign({}, S, { date: '2026-01-03', qp: 9.4 });
+  const r3 = E.series([S, d2, d3, A], proj, null);
+  near('baseline = mean of the first 3 logs within 3 days (NPF ref 10.0)', r3.ref.qp, 10, 1e-9);
+  check('the 3 baseline logs are marked', r3.rows.filter(x => x.isRef).length === 3 && !r3.rows[3].isRef);
+  const spike = r3.rows.slice(0, 3).concat([{ n: { dNpf: -20, dNsp: 0, dNdp: 0 } }]);
+  check('one -20 % reading is act on its own', E.assess(spike[3], proj).levels.npf === 'act');
+  check('but not on the trailing mean of 3 logs', E.assessTrail(spike, proj).levels.npf !== 'act');
+})();
 
 // --- array / units / consumption ---
 check('array 2:1 x 6 = 18 elements', E.totalElements({ array: '2:1', elemPerVessel: 6 }) === 18);

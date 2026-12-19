@@ -33,7 +33,7 @@ const ROOT = path.join(__dirname, '..', '..', '..'), PORT = 8771, OUT = process.
     check('deploy: 3D skid canvas drawn', await pg.locator('#sk3d canvas').count() === 1);
     await shot(pg, 'deploy_en');
     t = await pg.textContent('#pjK');
-    check('deploy: projection shows feed pressure', /Calculated feed pressure/.test(t) && (await pg.locator('#pjT tbody tr').count()) > 0);
+    check('deploy: projection shows feed pressure', /Feed pressure at the membrane inlet/.test(t) && (await pg.locator('#pjT tbody tr').count()) > 0);
 
     await pg.goto(URL + '#lsi'); await pg.waitForTimeout(200);
     await pg.fill('#l_ph', '7.5'); await pg.fill('#l_tds', '500'); await pg.fill('#l_t', '25'); await pg.fill('#l_ca', '100'); await pg.fill('#l_alk', '100'); await pg.fill('#l_rec', ''); await pg.waitForTimeout(100);
@@ -67,7 +67,7 @@ const ROOT = path.join(__dirname, '..', '..', '..'), PORT = 8771, OUT = process.
 
     await pg.goto(URL + '#dosing'); await pg.waitForTimeout(200);
     t = await txt();
-    check('dosing default -> 4.17 / 4.58 L/d, set point 1.9 % (reference)', t.includes('4.17 L/d') && t.includes('4.58 L/d') && t.includes('1.9 %'));
+    check('dosing default -> 4.17 / 4.58 L/d, set point 1.7 % (on the theoretical flow)', t.includes('4.17 L/d') && t.includes('4.58 L/d') && t.includes('1.7 %'));
     await pg.click('#addPt'); await pg.selectOption('#p1_preset', 'hcl'); await pg.fill('#p1_dose', '20'); await pg.waitForTimeout(100);
     check('dosing: second point with HCl preset', (await pg.inputValue('#p1_density')) === '1.16' && (await txt()).includes('52.25 L/d'));
     await pg.fill('#a_aph', '8'); await pg.fill('#a_atg', '7'); await pg.fill('#a_aalk', '100'); await pg.fill('#a_at', '25'); await pg.fill('#a_atds', '500'); await pg.waitForTimeout(100);

@@ -20,7 +20,10 @@
     osmK: 0.69,        // linear model only: bar per 1000 mg/L TDS at 25 degC (~1 psi per 100 mg/L; NaCl-rich seawater ~0.77)
     dpExp: 1.7,        // exponent of the feed-concentrate average flow in the dP correction (FilmTec manual Eq. 67: dP ~ qfc^1.7)
     cfc: 'auto',       // 'auto' = arithmetic (Cf+Cc)/2 when concentrate EC/TDS is logged, else log-mean from recovery; 'log'; 'arith'
-    limits: { npf: [-10, -15], nsp: [5, 10], ndp: [10, 15] } // [watch, act] in % against the baseline
+    limits: { npf: [-7, -10], nsp: [5, 10], ndp: [10, 15] }, // [watch, act] in % against the baseline (FilmTec 45-D01504 sec. 6.3: clean at -10 % NPF)
+    refN: 3,           // baseline = average of up to this many valid logs from the baseline date, within 3 days of the first (FilmTec: first 24-72 h)
+    trail: 3,          // verdict on the mean of the last this-many logs, so one spike or bad reading does not flip it
+    balTol: 5          // % : flow balance |Qf - Qp - Qc| / Qf and salt balance tolerance (FilmTec Eq. 79/80)
   };
   var FT2_M2 = 0.09290304, GAL_M3 = 0.003785411784;
 
@@ -35,7 +38,8 @@
   function opt(o) {
     o = o || {}; var r = {};
     Object.keys(DEF).forEach(function (k) { r[k] = o[k] != null && o[k] !== '' ? o[k] : DEF[k]; });
-    ['tdsFactor', 'osmK', 'dpExp'].forEach(function (k) { var x = num(r[k]); r[k] = x != null && x > 0 ? x : DEF[k]; });
+    ['refN', 'trail'].forEach(function (k) { var x = num(r[k]); r[k] = x != null && x >= 1 ? Math.round(x) : DEF[k]; });
+    ['tdsFactor', 'osmK', 'dpExp', 'balTol'].forEach(function (k) { var x = num(r[k]); r[k] = x != null && x > 0 ? x : DEF[k]; });
     if (r.osmModel !== 'linear') r.osmModel = 'filmtec';
     r.K = num(o.K);           // membrane TCF constant; null -> default 2640 / 3020
     return r;
@@ -58,6 +62,7 @@
   /* ---- one log -> operating state ---- */
   var NEED = ['t', 'qp', 'pf', 'pc'];
   function state(log, o) {
+    var ppFill = o && num(o.ppFill);
     o = opt(o);
     var g = function (k) { return num(log[k]); };
     var T = g('t'), qp = g('qp'), qc = g('qc'), qf = g('qf'), pf = g('pf'), pc = g('pc'), pp = g('pp');
@@ -73,7 +78,18 @@
     if (Cp == null) miss.push('ecp');
     if (miss.length) return { ok: false, miss: miss };
     if (!(qp > 0) || !(qc > 0)) return { ok: false, miss: ['qp', 'qc'], bad: 'flow' };
-    if (pp == null) pp = 0;
+    // instrument plausibility: a dead 4-20 mA loop reads 0; conductivity and TDS must be > 0, temperature 0-45 degC,
+    // concentrate pressure below feed pressure, permeate pressure not negative
+    var sens = [];
+    if (!(Cf > 0)) sens.push('ecf'); if (!(Cp > 0)) sens.push('ecp'); if (Cc != null && !(Cc > 0)) sens.push('ecc');
+    if (sens.length) return { ok: false, miss: sens, bad: 'sensor' };
+    if (T < 0 || T > 45) return { ok: false, miss: ['t'], bad: 'range' };
+    if (!(pf > pc) || (pp != null && pp < 0)) return { ok: false, miss: pp != null && pp < 0 ? ['pp'] : ['pf', 'pc'], bad: 'press' };
+    var ppMissing = pp == null;
+    if (pp == null) pp = ppFill != null ? ppFill : 0;
+    var warn = [];
+    if (qf != null && g('qf') != null && g('qc') != null && Math.abs(qf - qp - qc) / qf * 100 > o.balTol) warn.push('flow');
+    if (Cc != null) { var sb = (qp * Cp + qc * Cc) / ((qp + qc) * Cf); if (Math.abs(sb - 1) * 100 > o.balTol) warn.push('salt'); }
     var R = qp / qf, dP = pf - pc;
     var method = o.cfc === 'auto' ? (Cc != null ? 'arith' : 'log') : o.cfc;
     if (method === 'arith' && Cc == null) method = 'log';
@@ -81,7 +97,7 @@
     var pifc = osmotic(Cfc, T, o.osmK, o.osmModel), pip = osmotic(Cp, T, o.osmK, o.osmModel);
     var NDP = pf - dP / 2 - pp - (pifc - pip);
     return {
-      ok: NDP > 0, miss: [], bad: NDP > 0 ? null : 'ndp',
+      ok: NDP > 0, miss: [], bad: NDP > 0 ? null : 'ndp', warn: warn, ppMissing: ppMissing,
       T: T, qp: qp, qc: qc, qf: qf, R: R, pf: pf, pc: pc, pp: pp, dP: dP,
       Cf: Cf, Cp: Cp, Cc: Cc, Cfc: Cfc, cfcMethod: method, pifc: pifc, pip: pip, NDP: NDP,
       TCF: tcf(T, o.K), K: kOf(T, o.K), SP: Cp / Cf * 100, rej: (1 - Cp / Cf) * 100, qavg: (qf + qc) / 2
@@ -103,6 +119,14 @@
     };
   }
 
+  // Baseline from several logs: the mean of each quantity the normalization uses.
+  var AVG = ['T', 'qp', 'qc', 'qf', 'R', 'pf', 'pc', 'pp', 'dP', 'Cf', 'Cp', 'Cfc', 'pifc', 'pip', 'NDP', 'TCF', 'SP', 'rej', 'qavg'];
+  function avgState(list) {
+    if (list.length === 1) return list[0];
+    var r = Object.assign({}, list[0], { n: list.length });
+    AVG.forEach(function (k) { r[k] = list.reduce(function (t, s) { return t + s[k]; }, 0) / list.length; });
+    return r;
+  }
   function stamp(l) { return String(l.date || '') + 'T' + String(l.time || '00:00'); }
   function sortLogs(logs) { return logs.slice().sort(function (a, b) { return stamp(a) < stamp(b) ? -1 : stamp(a) > stamp(b) ? 1 : 0; }); }
 
@@ -111,25 +135,38 @@
   function series(logs, project, membrane) {
     project = project || {};
     var o = opt(Object.assign({}, project, { K: membrane && membrane.tcfK }));
-    var sorted = sortLogs(logs), st = sorted.map(function (l) { return { log: l, s: state(l, o) }; });
+    var sorted = sortLogs(logs);
+    // One concentration method for the whole series: switching per log (arithmetic on days with concentrate EC,
+    // log-mean on the others) moves NPF/NSP by several % with no change in the membranes.
+    if (o.cfc === 'auto') o.cfc = sorted.length && sorted.every(function (l) { return num(l.tdsc) != null || num(l.ecc) != null; }) ? 'arith' : 'log';
+    // A blank permeate pressure carries the last logged value forward (0 only before any value was logged).
+    var lastPp = null, st = sorted.map(function (l) {
+      var s = state(l, Object.assign({}, o, { ppFill: lastPp }));
+      if (num(l.pp) != null) lastPp = num(l.pp);
+      return { log: l, s: s };
+    });
     var good = st.filter(function (x) { return x.s.ok; }), skipped = st.filter(function (x) { return !x.s.ok; });
-    var ref = null, refLog = null;
+    var ref = null, refLog = null, refLogs = [];
     if (project.refMode === 'manual' && project.ref) {
       var rs = state(project.ref, o);
       if (rs.ok) { ref = rs; refLog = Object.assign({ manual: true }, project.ref); }
     }
     if (!ref && good.length) {
-      var bd = project.baseDate || '', pick = good.filter(function (x) { return !bd || String(x.log.date) >= bd; })[0] || good[0];
-      ref = pick.s; refLog = pick.log;
+      var bd = project.baseDate || '', from = good.filter(function (x) { return !bd || String(x.log.date) >= bd; });
+      if (!from.length) from = good;
+      var d0 = Date.parse(from[0].log.date), pick = from.slice(0, o.refN).filter(function (x, i) {   // within 3 days of the first one
+        return i === 0 || !(d0 >= 0) || Date.parse(x.log.date) - d0 <= 3 * 864e5;
+      });
+      ref = avgState(pick.map(function (x) { return x.s; })); refLog = pick[0].log; refLogs = pick.map(function (x) { return x.log; });
     }
     var area = membrane ? (num(membrane.areaM2) || (num(membrane.areaFt2) ? num(membrane.areaFt2) * FT2_M2 : null)) : null;
     var nEl = totalElements(project);
     var rows = ref ? good.map(function (x) {
-      var n = normalize(x.s, ref, o), r = { log: x.log, s: x.s, n: n, isRef: x.log === refLog };
+      var n = normalize(x.s, ref, o), r = { log: x.log, s: x.s, n: n, isRef: x.log === refLog || refLogs.indexOf(x.log) > -1 };
       r.flux = area && nEl ? x.s.qp * 1000 / (area * nEl) : null;     // L/m2/h
       return r;
     }) : [];
-    return { ref: ref, refLog: refLog, rows: rows, skipped: skipped, opts: o };
+    return { ref: ref, refLog: refLog, refLogs: refLogs, rows: rows, skipped: skipped, opts: o };
   }
 
   /* ---- cleaning triggers ---- */
@@ -151,6 +188,19 @@
     var all = [lv.npf, lv.nsp, lv.ndp];
     return { levels: lv, limits: L, level: all.indexOf('act') > -1 ? 'act' : all.indexOf('watch') > -1 ? 'watch' : 'ok',
       dNpf: n.dNpf, dNsp: n.dNsp, dNdp: n.dNdp };
+  }
+
+  // Verdict on the mean change of the last n rows: one spike or one bad reading cannot flip it.
+  function assessTrail(rows, project, n) {
+    if (!rows || !rows.length) return null;
+    n = num(n) || (project && num(project.trail)) || DEF.trail;
+    var last = rows.slice(-Math.max(1, Math.round(n))), m = function (k) {
+      var v = last.map(function (r) { return r.n[k]; }).filter(function (x) { return x != null && isFinite(x); });
+      return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null;
+    };
+    var a = assess({ n: { dNpf: m('dNpf'), dNsp: m('dNsp'), dNdp: m('dNdp') } }, project);
+    a.trail = last.length;
+    return a;
   }
 
   /* ---- array: "2:1" -> [2,1] vessels per stage ---- */
@@ -199,6 +249,6 @@
   }
 
   return { K_HI: K_HI, K_LO: K_LO, DEF: DEF, num: num, opt: opt, tcf: tcf, kOf: kOf, tds: tds, osmotic: osmotic, logMean: logMean,
-    state: state, normalize: normalize, series: series, sortLogs: sortLogs, assess: assess, levelOf: levelOf, limitsOf: limitsOf,
+    state: state, normalize: normalize, series: series, sortLogs: sortLogs, assess: assess, assessTrail: assessTrail, avgState: avgState, levelOf: levelOf, limitsOf: limitsOf,
     parseArray: parseArray, totalElements: totalElements, positions: positions, monthTotals: monthTotals, conv: conv, excelDate: excelDate };
 });
