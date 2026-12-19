@@ -189,7 +189,7 @@ export function skid(el, cfg) {
     if (G) { scene.remove(G); G.traverse(o => { if (o.geometry) o.geometry.dispose(); }); ticks.splice(0, ticks.length, ...ticks.filter(f => myTicks.indexOf(f) < 0)); }
     G = new THREE.Group(); myTicks = []; scene.add(G);
     const split = (c.split || [1]).slice(0, 3), n = Math.max(1, c.perPV || 6), side = c.port !== 'end';
-    const L = Math.min(9, 0.95 * n + 0.6), R = 0.2, gapY = 0.5, gapZ = 0.55, maxLv = 6;
+    const small = c.dia === 4, L = Math.min(9, 0.95 * n + 0.6), R = small ? 0.1 : 0.2, gapY = small ? 0.32 : 0.5, gapZ = small ? 0.36 : 0.55, maxLv = 6;   // 4-inch or 8-inch vessels (40-inch elements)
     const pvm = mat(0xf5f7f9, { metalness: 0.08, roughness: 0.35 }), cap = mat(0x5f6f7a), frame = mat(0x2b3a45);
     let z0 = 0; const stagesInfo = [];
     split.forEach((cnt, s) => {

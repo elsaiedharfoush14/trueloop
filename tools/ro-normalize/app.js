@@ -2,7 +2,7 @@
    Calculations: engine.js (RONorm). Excel in: assets/xlsx-lite.js via TLO.readFile; Excel out: xlsx-out.js. */
 (function () {
 'use strict';
-var VER = '2026.12.19.3', KEY = 'tl_ronorm_v1', UIKEY = 'tl_ronorm_ui';
+var VER = '2026.12.19.4', KEY = 'tl_ronorm_v1', UIKEY = 'tl_ronorm_ui';
 var D = {
  ar: {
   short: 'RO Normalize', title: 'أداء محطات الـ RO والـ Normalization',
@@ -39,9 +39,9 @@ var D = {
   more: 'اعرض أكتر ({n} فاضلين)', incomplete: 'ناقص: {f}', pickProject: 'اختار المشروع الأول (أو اعمل مشروع)', ndpBad: 'الـ NDP طالع سالب — راجع الضغوط والـ EC', badSensor: 'عطل جهاز قياس: {f} بيقرا صفر أو سالب', badRange: 'الحرارة برّه 0–45 °C (اتكتبت بالـ °F؟)', badPress: 'ضغط الـ concentrate أعلى من ضغط الـ feed أو ضغط الـ permeate سالب (tags مبدّلة أو psi؟)', wFlow: 'الـ flow مش متوازن: Qf − Qp − Qc أكتر من 5 % — راجع الفلوميترات', wSalt: 'ميزان الأملاح مش مقفول (أكتر من 5 %) — راجع أجهزة الـ EC', wPp: 'ضغط الـ permeate مش متسجل؛ اتاخد آخر قيمة',
   impDone: 'اتستورد {n} قراءة جديدة، {u} اتحدثت، {s} صف اتساب', impNone: 'مفيش صفوف اتعرفت. استخدم الـ Template.', impNeedProj: 'اختار المشروع من الفلتر، أو حط عمود Project code في الملف',
   logH: 'قراءة', editLog: 'تعديل القراءة', f_proj: 'المشروع *', f_date: 'التاريخ *', f_time: 'الوقت', f_rec: 'المسجّل',
-  g_gen: 'عام', g_flow: 'الفلو (m³/h) — اكتب 2 من 3', g_wq: 'الملوحة — EC أو TDS', g_p: 'الضغوط (bar)', g_pre: 'الـ Pretreatment',
+  g_gen: 'عام', g_flow: 'الفلو (m³/h) — اكتب 2 من 3', g_wq: 'الملوحة — EC أو TDS', g_p: 'الضغوط (bar g — gauge)', g_pre: 'الـ Pretreatment',
   f_t: 'حرارة الـ Feed (°C) *', f_qf: 'Feed flow', f_qp: 'Permeate flow *', f_qc: 'Concentrate flow', f_ecf: 'Feed EC @25 °C (µS/cm)', f_ecp: 'Permeate EC @25 °C (µS/cm)',
-  f_ecc: 'Concentrate EC @25 °C (µS/cm) — اختياري', f_tdsf: 'Feed TDS (mg/L)', f_tdsp: 'Permeate TDS (mg/L)', f_pf: 'Feed P *', f_pc: 'Concentrate P *', f_pp: 'Permeate P',
+  f_ecc: 'Concentrate EC @25 °C (µS/cm) — اختياري', f_tdsf: 'Feed TDS (mg/L)', f_tdsp: 'Permeate TDS (mg/L)', f_pf: 'Feed P *', f_pc: 'Concentrate P *', f_pp: 'Permeate P', storageNear: 'البيانات وصلت {mb} MB من حوالي 5 MB مسموحة في المتصفح: اعمل backup وامسح القراءات القديمة.', f_pi: 'Interstage P (stage 1 out) — اختياري', wPi: 'الضغط بين الـ stages مش بين الـ feed والـ concentrate (اتجاهله)', stDp: 'Stage {s}: {v} bar ({d} %)', why_ndpS: 'الـ ΔP في stage {s} طالع {v} %', f_tdsFacP: 'معامل TDS/EC للـ permeate (فاضي = نفس الـ feed؛ غالبًا 0.45–0.55)', f_tdsFacC: 'معامل TDS/EC للـ concentrate (فاضي = نفس الـ feed؛ غالبًا 0.70–0.80)',
   f_ph: 'pH', f_sdi: 'SDI', f_ntu: 'Turbidity (NTU)', f_cip: 'اتعمل CIP قبل القراءة دي', preview: 'الحساب', prevNeed: 'لسه ناقص: {f}', refIs: 'دي قراءة المرجع',
   // dashboard
   range: 'الفترة', r30: '30 يوم', r90: '90 يوم', r180: '6 شهور', rall: 'الكل', verdictQ: 'محتاج CIP؟',
@@ -67,7 +67,7 @@ var D = {
   // consumption
   t_chem: 'كيماويات', t_prod: 'إنتاج', t_elec: 'كهربا', t_feed: 'تحليل تانك الـ Feed', t_tank: 'تحليل تانك المنتج', fieldCfg: 'إعداد الأعمدة', addEntry: '+ إدخال جديد',
   month: 'الشهر', allMonths: 'كل الشهور', monthly: 'إجمالي كل شهر', days: 'أيام', sumL: 'مجموع', avgL: 'متوسط', entries: 'الإدخالات', noEntries: 'مفيش إدخالات في التاب ده.',
-  addField: '+ عمود', fLabel: 'اسم العمود', fUnit: 'الوحدة', fAgg: 'الشهري', dupDay: 'فيه إدخال لنفس اليوم — اتحدّث', sec: 'SEC (kWh/m³)', entryH: 'إدخال', cfgH: 'أعمدة تاب «{t}»',
+  addField: '+ عمود', fLabel: 'اسم العمود', fUnit: 'الوحدة', fAgg: 'الشهري', dupDay: 'فيه إدخال لنفس اليوم — اتحدّث', sec: 'SEC (kWh لكل m³ منتج — كل العدادات المسجلة)', entryH: 'إدخال', cfgH: 'أعمدة تاب «{t}»',
   // array
   arrNote: 'لكل مشروع: كل stage فيها vessels، وكل vessel فيها elements. اكتب السيريال أو امسح الباركود؛ Enter ينقل للخانة اللي بعدها (مناسب لـ scanner).',
   arrSearch: 'دوّر باسم المشروع أو الكود…', serialSearch: 'دوّر بالسيريال في كل المشاريع…', complete: 'مكتمل {p} %', stage: 'Stage {n}', vessel: 'Vessel {n}',
@@ -109,9 +109,9 @@ var D = {
   more: 'Show more ({n} left)', incomplete: 'missing: {f}', pickProject: 'Pick a project first (or create one)', ndpBad: 'NDP comes out negative — check pressures and EC', badSensor: 'Instrument fault: {f} reads zero or negative', badRange: 'Temperature outside 0–45 °C (typed in °F?)', badPress: 'Concentrate pressure at or above feed pressure, or negative permeate pressure (swapped tags or psi?)', wFlow: 'Flows do not balance: Qf − Qp − Qc is over 5 % — check the flowmeters', wSalt: 'Salt balance does not close (over 5 %) — check the EC meters', wPp: 'Permeate pressure not logged; the last value was used',
   impDone: '{n} new logs imported, {u} updated, {s} rows skipped', impNone: 'No rows recognised. Use the template.', impNeedProj: 'Pick the project in the filter, or add a Project code column to the file',
   logH: 'Log entry', editLog: 'Edit log entry', f_proj: 'Project *', f_date: 'Date *', f_time: 'Time', f_rec: 'Recorder',
-  g_gen: 'General', g_flow: 'Flows (m³/h) — any 2 of 3', g_wq: 'Salinity — EC or TDS', g_p: 'Pressures (bar)', g_pre: 'Pretreatment',
+  g_gen: 'General', g_flow: 'Flows (m³/h) — any 2 of 3', g_wq: 'Salinity — EC or TDS', g_p: 'Pressures (bar g — gauge)', g_pre: 'Pretreatment',
   f_t: 'Feed temperature (°C) *', f_qf: 'Feed flow', f_qp: 'Permeate flow *', f_qc: 'Concentrate flow', f_ecf: 'Feed EC @25 °C (µS/cm)', f_ecp: 'Permeate EC @25 °C (µS/cm)',
-  f_ecc: 'Concentrate EC @25 °C (µS/cm) — optional', f_tdsf: 'Feed TDS (mg/L)', f_tdsp: 'Permeate TDS (mg/L)', f_pf: 'Feed P *', f_pc: 'Concentrate P *', f_pp: 'Permeate P',
+  f_ecc: 'Concentrate EC @25 °C (µS/cm) — optional', f_tdsf: 'Feed TDS (mg/L)', f_tdsp: 'Permeate TDS (mg/L)', f_pf: 'Feed P *', f_pc: 'Concentrate P *', f_pp: 'Permeate P', storageNear: 'Saved data is {mb} MB of the ~5 MB a browser allows: make a backup and delete old logs.', f_pi: 'Interstage P (stage 1 out) — optional', wPi: 'Interstage pressure is not between feed and concentrate (ignored)', stDp: 'Stage {s}: {v} bar ({d} %)', why_ndpS: 'stage {s} ΔP is up {v} %', f_tdsFacP: 'Permeate TDS/EC factor (blank = feed factor; often 0.45–0.55)', f_tdsFacC: 'Concentrate TDS/EC factor (blank = feed factor; often 0.70–0.80)',
   f_ph: 'pH', f_sdi: 'SDI', f_ntu: 'Turbidity (NTU)', f_cip: 'CIP done before this reading', preview: 'Result', prevNeed: 'still missing: {f}', refIs: 'this is the reference log',
   range: 'Period', r30: '30 days', r90: '90 days', r180: '6 months', rall: 'All', verdictQ: 'Is cleaning due?',
   v_ok_h: 'No — membranes are healthy', v_ok: 'Normalized values are within the limits against the baseline. Keep logging daily.',
@@ -134,7 +134,7 @@ var D = {
   memImp: '{n} membranes added, {u} updated', defK: 'default',
   t_chem: 'Chemical', t_prod: 'Production', t_elec: 'Electrical', t_feed: 'Analysis feed tank', t_tank: 'Analysis product tank', fieldCfg: 'Field config', addEntry: '+ Add entry',
   month: 'Month', allMonths: 'All months', monthly: 'Monthly totals', days: 'days', sumL: 'sum', avgL: 'average', entries: 'Entries', noEntries: 'No entries in this tab.',
-  addField: '+ Column', fLabel: 'Column name', fUnit: 'Unit', fAgg: 'Monthly', dupDay: 'An entry for that day existed — updated', sec: 'SEC (kWh/m³)', entryH: 'Entry', cfgH: 'Columns of “{t}”',
+  addField: '+ Column', fLabel: 'Column name', fUnit: 'Unit', fAgg: 'Monthly', dupDay: 'An entry for that day existed — updated', sec: 'SEC (kWh per m³ product — all logged meters)', entryH: 'Entry', cfgH: 'Columns of “{t}”',
   arrNote: 'Per project: stages → vessels → element positions. Type the serial or scan the barcode; Enter jumps to the next position (handy with a scanner).',
   arrSearch: 'Search project name or code…', serialSearch: 'Search a serial in all projects…', complete: '{p} % complete', stage: 'Stage {n}', vessel: 'Vessel {n}',
   scan: 'Scan', scanTitle: 'Point the camera at the barcode', noScan: 'Camera barcode scanning is not supported in this browser — type the serial or use a keyboard scanner.',
@@ -184,8 +184,11 @@ function load() { try { var d = JSON.parse(localStorage.getItem(KEY) || 'null');
 var db = load(), ui = (function () { try { return JSON.parse(localStorage.getItem(UIKEY) || '{}') || {}; } catch (e) { return {}; } })();
 var cache = {};
 function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  var js = JSON.stringify(db);
+  try { localStorage.setItem(KEY, js); }
   catch (e) { TL.toast(t('storageFull')); }
+  // browsers keep about 5 MB per site: warn early so the user backs up and trims old logs before a save fails
+  if (js.length > 3.5e6 && !persist.warned) { persist.warned = 1; TL.toast(t('storageNear', { mb: (js.length / 1e6).toFixed(1) })); }
   if (!persist.asked && navigator.storage && navigator.storage.persist) { persist.asked = 1; navigator.storage.persist().catch(function () {}); }
 }
 function commit() { cache = {}; persist(); }
@@ -203,7 +206,7 @@ function ser(pid) {
 function curP() { var p = ui.p && proj(ui.p) ? ui.p : (db.projects[0] && db.projects[0].id) || ''; return p; }
 var MISSL = { t: 'Temp', qp: 'Permeate flow', qc: 'Concentrate / feed flow', pf: 'Feed P', pc: 'Concentrate P', pp: 'Permeate P', ecf: 'Feed EC/TDS', ecp: 'Permeate EC/TDS', ecc: 'Concentrate EC/TDS' };
 function missL(s) { return (s.miss || []).filter(function (k, i, a) { return a.indexOf(k) === i; }).map(function (k) { return MISSL[k] || k; }).join(', '); }
-function warnTxt(s) { return ((s && s.warn) || []).map(function (w) { return t(w === 'flow' ? 'wFlow' : 'wSalt'); }).concat(s && s.ppMissing ? [t('wPp')] : []).join(' · '); }
+function warnTxt(s) { return ((s && s.warn) || []).map(function (w) { return t(w === 'flow' ? 'wFlow' : w === 'pi' ? 'wPi' : 'wSalt'); }).concat(s && s.ppMissing ? [t('wPp')] : []).join(' · '); }
 function missTxt(s) { if (s && s.bad === 'ndp') return t('ndpBad'); if (s && s.bad === 'sensor') return t('badSensor', { f: missL(s) }); if (s && s.bad === 'range') return t('badRange'); if (s && s.bad === 'press') return t('badPress'); return t('incomplete', { f: (s.miss || []).filter(function (k, i, a) { return a.indexOf(k) === i; }).map(function (k) { return MISSL[k] || k; }).join(', ') }); }
 
 /* ---------- routing ---------- */
@@ -354,14 +357,14 @@ function projForm(p) {
       fld('refMode', t('f_refMode'), p.refMode, { type: 'select', opts: [['log', t('ref_log')], ['manual', t('ref_man')]], cls: 'wide' })) +
     '<fieldset id="refFs"><legend>' + esc(t('refH')) + '</legend>' + ['t', 'qp', 'qc', 'pf', 'pc', 'pp', 'ecf', 'ecp'].map(function (k) { return fld('ref_' + k, t('f_' + k).replace(' *', ''), ref[k]); }).join('') + '</fieldset>' +
     fs(t('limH'), ['npf', 'nsp', 'ndp'].map(function (k) { return fld('lim_' + k + '_0', t(k) + ' · ' + t('l_watch'), L[k][0]) + fld('lim_' + k + '_1', t(k) + ' · ' + t('l_act'), L[k][1]); }).join('')) +
-    fs(t('advH'), fld('tdsFactor', t('f_tdsFac'), p.tdsFactor) + fld('osmModel', t('f_osmModel'), p.osmModel || 'filmtec', { type: 'select', opts: [['filmtec', t('osm_ft')], ['linear', t('osm_lin')]] }) + fld('osmK', t('f_osm'), p.osmK) + fld('dpExp', t('f_dpexp'), p.dpExp) +
+    fs(t('advH'), fld('tdsFactor', t('f_tdsFac'), p.tdsFactor) + fld('tdsFactorP', t('f_tdsFacP'), p.tdsFactorP) + fld('tdsFactorC', t('f_tdsFacC'), p.tdsFactorC) + fld('osmModel', t('f_osmModel'), p.osmModel || 'filmtec', { type: 'select', opts: [['filmtec', t('osm_ft')], ['linear', t('osm_lin')]] }) + fld('osmK', t('f_osm'), p.osmK) + fld('dpExp', t('f_dpexp'), p.dpExp) +
       fld('cfc', t('f_cfc'), p.cfc || 'auto', { type: 'select', opts: [['auto', t('cfc_auto')], ['log', t('cfc_log')], ['arith', t('cfc_arith')]] })) +
     fld('notes', t('f_notes'), p.notes, { type: 'area' });
   dialog(isNew ? t('newProject').replace('+ ', '') : t('editProject'), body, function (v) {
     if (!v.name) return t('required', { f: t('f_name').replace(' *', '') });
     var o = isNew ? { id: uid('p'), created: nowIso() } : p;
     ['name', 'code', 'company', 'location', 'water', 'membraneId', 'array', 'baseDate', 'refMode', 'cfc', 'osmModel', 'notes'].forEach(function (k) { o[k] = v[k]; });
-    ['elemPerVessel', 'tdsFactor', 'osmK', 'dpExp'].forEach(function (k) { o[k] = num(v[k]); });
+    ['elemPerVessel', 'tdsFactor', 'tdsFactorP', 'tdsFactorC', 'osmK', 'dpExp'].forEach(function (k) { o[k] = num(v[k]); });
     o.ref = {}; ['t', 'qp', 'qc', 'pf', 'pc', 'pp', 'ecf', 'ecp'].forEach(function (k) { o.ref[k] = num(v['ref_' + k]); });
     o.limits = {}; ['npf', 'nsp', 'ndp'].forEach(function (k) { o.limits[k] = [num(v['lim_' + k + '_0']), num(v['lim_' + k + '_1'])]; });
     o.modified = nowIso();
@@ -382,7 +385,7 @@ function delProject(id) {
 }
 
 /* ---------- daily logs ---------- */
-var LOGF = ['t', 'qf', 'qp', 'qc', 'ecf', 'ecp', 'ecc', 'tdsf', 'tdsp', 'pf', 'pc', 'pp', 'ph', 'sdi', 'ntu'];
+var LOGF = ['t', 'qf', 'qp', 'qc', 'ecf', 'ecp', 'ecc', 'tdsf', 'tdsp', 'pf', 'pi', 'pc', 'pp', 'ph', 'sdi', 'ntu'];
 function projSelect(id, val, withAll) {
   return '<select dir="auto" id="' + id + '" aria-label="' + esc(t('filter')) + '">' + (withAll ? '<option value="">' + t('all') + '</option>' : '') +
     db.projects.map(function (p) { return '<option dir="auto"  value="' + p.id + '"' + (p.id === val ? ' selected' : '') + '>' + esc(p.name + (p.code ? ' · ' + p.code : '')) + '</option>'; }).join('') + '</select>';
@@ -414,7 +417,7 @@ function pLogs(q) {
       '<td data-l="' + esc(t('th_time')) + '"' + (fp ? ' class="full"' : '') + '>' + N(esc(l.date) + ' ' + esc(l.time || '')) + (l.cip ? ' <span class="pill ok">CIP</span>' : '') + '</td><td data-l="' + esc(t('th_rec')) + '">' + esc(l.recorder || '—') + '</td>' +
       '<td data-l="' + esc(t('th_tf')) + '"><div class="dl">' + N(f(num(l.t), 1) + ' °C') + N('Qp ' + f(num(l.qp), 2) + ' · Qc ' + f(num(l.qc) != null ? num(l.qc) : (num(l.qf) != null && num(l.qp) != null ? num(l.qf) - num(l.qp) : null), 2)) + '</div></td>' +
       '<td data-l="' + esc(t('th_ec')) + '"><div class="dl">' + N(ec('ecf', 'tdsf')) + N(ec('ecp', 'tdsp')) + '</div></td>' +
-      '<td data-l="' + esc(t('th_p')) + '"><div class="dl">' + N(f(num(l.pf), 2) + ' / ' + f(num(l.pc), 2)) + N(f(num(l.pp), 2)) + '</div></td>' +
+      '<td data-l="' + esc(t('th_p')) + '"><div class="dl">' + N(f(num(l.pf), 2) + ' / ' + f(num(l.pc), 2)) + N(f(num(l.pp), 2) + (num(l.pi) != null ? ' · i ' + f(num(l.pi), 2) : '')) + '</div></td>' +
       '<td data-l="' + esc(t('th_q')) + '">' + N(f(num(l.ph), 2) + ' / ' + f(num(l.sdi), 1) + ' / ' + f(num(l.ntu), 2)) + '</td>' +
       '<td data-l="' + esc(t('th_norm')) + '">' + nrm + '</td>' +
       '<td class="full no-print act"><button type="button" class="sm" data-act="editLog" data-id="' + l.id + '">' + t('edit') + '</button> <button type="button" class="sm dan" data-act="delLog" data-id="' + l.id + '">' + t('del') + '</button></td></tr>';
@@ -429,7 +432,7 @@ function logForm(l, pid) {
       fld('date', t('f_date'), l.date, { type: 'date' }) + fld('time', t('f_time'), l.time, { type: 'time' }) + fld('recorder', t('f_rec'), l.recorder, { type: 'text' }) + fld('t', t('f_t'), l.t)) +
     fs(t('g_flow'), fld('qf', t('f_qf'), l.qf) + fld('qp', t('f_qp'), l.qp) + fld('qc', t('f_qc'), l.qc)) +
     fs(t('g_wq'), fld('ecf', t('f_ecf'), l.ecf) + fld('ecp', t('f_ecp'), l.ecp) + fld('ecc', t('f_ecc'), l.ecc) + fld('tdsf', t('f_tdsf'), l.tdsf) + fld('tdsp', t('f_tdsp'), l.tdsp)) +
-    fs(t('g_p'), fld('pf', t('f_pf'), l.pf) + fld('pc', t('f_pc'), l.pc) + fld('pp', t('f_pp'), l.pp)) +
+    fs(t('g_p'), fld('pf', t('f_pf'), l.pf) + fld('pc', t('f_pc'), l.pc) + fld('pp', t('f_pp'), l.pp) + fld('pi', t('f_pi'), l.pi)) +
     fs(t('g_pre'), fld('ph', t('f_ph'), l.ph) + fld('sdi', t('f_sdi'), l.sdi) + fld('ntu', t('f_ntu'), l.ntu) + fld('cip', t('f_cip'), l.cip, { type: 'check', cls: 'wide' })) +
     fld('notes', t('f_notes'), l.notes, { type: 'area' }) + '<div class="preview" id="prev" aria-live="polite"></div>';
   dialog(isNew ? t('addLog').replace('+ ', '') : t('editLog'), body, function (v) {
@@ -460,11 +463,11 @@ var IMP = [['code', /project|plant|code|مشروع|كود/i], ['date', /date|day
   ['cip', /\bcip\b|clean/i], ['notes', /note|remark|comment|ملاحظ/i], ['t', /^(?!.*(\bec\b|cond|tds|μs|µs|us\/cm)).*(temp|\btit\b|°c|°f|degc|degf|حرار)/i], ['ph', /^\s*ph\b/i], ['sdi', /sdi/i], ['ntu', /ntu|turb/i],
   ['tdsf', /feed.*tds/i], ['tdsp', /(perm|prod).*tds/i], ['ecc', /(conc|reject|brine).*(ec\b|cond)/i], ['ecf', /feed.*(ec\b|cond)/i], ['ecp', /(perm|prod).*(ec\b|cond)/i],
   ['qf', /feed.*(flow|m3|m³)|^\s*qf\b/i], ['qp', /(perm|prod).*(flow|m3|m³)|^\s*qp\b/i], ['qc', /(conc|reject|brine).*(flow|m3|m³)|^\s*qc\b/i],
-  ['pc', /(conc|reject|brine).*(\bp\b|press)|^\s*pc\b/i], ['pp', /(perm|prod).*(\bp\b|press)|^\s*pp\b/i], ['pf', /feed.*(\bp\b|press)|^\s*pf\b/i]];
+  ['pi', /inter\s*-?\s*stage|stage\s*1.*(out|conc|reject|brine)|^\s*pi\b|بين/i], ['pc', /(conc|reject|brine).*(\bp\b|press)|^\s*pc\b/i], ['pp', /(perm|prod).*(\bp\b|press)|^\s*pp\b/i], ['pf', /feed.*(\bp\b|press)|^\s*pf\b/i]];
 var TPL = ['Project code', 'Date (YYYY-MM-DD)', 'Time (HH:MM)', 'Recorder', 'Feed temp (°C)', 'Feed flow (m3/h)', 'Permeate flow (m3/h)', 'Concentrate flow (m3/h)',
-  'Feed EC (uS/cm)', 'Permeate EC (uS/cm)', 'Concentrate EC (uS/cm)', 'Feed TDS (mg/L)', 'Permeate TDS (mg/L)', 'Feed P (bar)', 'Concentrate P (bar)', 'Permeate P (bar)',
+  'Feed EC (uS/cm)', 'Permeate EC (uS/cm)', 'Concentrate EC (uS/cm)', 'Feed TDS (mg/L)', 'Permeate TDS (mg/L)', 'Feed P (bar)', 'Concentrate P (bar)', 'Permeate P (bar)', 'Interstage P (bar)',
   'pH', 'SDI', 'NTU', 'CIP (1 = cleaned before this reading)', 'Notes'];
-var TPLK = ['code', 'date', 'time', 'recorder', 't', 'qf', 'qp', 'qc', 'ecf', 'ecp', 'ecc', 'tdsf', 'tdsp', 'pf', 'pc', 'pp', 'ph', 'sdi', 'ntu', 'cip', 'notes'];
+var TPLK = ['code', 'date', 'time', 'recorder', 't', 'qf', 'qp', 'qc', 'ecf', 'ecp', 'ecc', 'tdsf', 'tdsp', 'pf', 'pc', 'pp', 'pi', 'ph', 'sdi', 'ntu', 'cip', 'notes'];
 function mapHead(head) {
   var m = {}, used = {};
   IMP.forEach(function (c) { head.forEach(function (h, i) { if (m[c[0]] == null && !used[i] && c[1].test(String(h == null ? '' : h))) { m[c[0]] = i; used[i] = 1; } }); });
@@ -487,7 +490,7 @@ function ymd(y, mo, d) {   // null for impossible dates (month 13, 31 April, ...
 // Units in the column headers: psi -> bar, gpm -> m3/h, degF -> degC, mS/cm -> uS/cm
 function unitConv(head, m) {
   var c = {}, h = function (k) { return m[k] != null ? String(head[m[k]] || '') : ''; };
-  ['pf', 'pc', 'pp'].forEach(function (k) { if (/psi/i.test(h(k))) c[k] = function (x) { return x * 0.0689475729; }; else if (/kpa/i.test(h(k))) c[k] = function (x) { return x / 100; }; });
+  ['pf', 'pc', 'pp', 'pi'].forEach(function (k) { if (/psi/i.test(h(k))) c[k] = function (x) { return x * 0.0689475729; }; else if (/kpa/i.test(h(k))) c[k] = function (x) { return x / 100; }; });
   ['qf', 'qp', 'qc'].forEach(function (k) { if (/gpm/i.test(h(k))) c[k] = function (x) { return x * 0.2271247; }; else if (/gpd/i.test(h(k))) c[k] = function (x) { return x * 0.003785411784 / 24; }; });
   if (/°\s*f|degf|\(f\)/i.test(h('t'))) c.t = function (x) { return (x - 32) * 5 / 9; };
   ['ecf', 'ecp', 'ecc'].forEach(function (k) { if (/ms\/cm/i.test(h(k))) c[k] = function (x) { return x * 1000; }; });
@@ -522,16 +525,16 @@ function importLogs(rows, fp) {
 function tplLogs() {
   var p = proj(ui.lf) || db.projects[0];
   XLSXOut.save('TrueLoop_RO_daily_log_template.xlsx', [{ name: 'Daily log', rows: [TPL,
-    [p ? p.code || p.name : 'PLANT-01', today(), '08:00', 'Operator A', 28.5, 20, 14, 6, 2550, 42, '', '', '', 11.8, 10.2, 0.8, 7.1, 3.1, 0.15, '', 'example row — delete before import']] }]);
+    [p ? p.code || p.name : 'PLANT-01', today(), '08:00', 'Operator A', 28.5, 20, 14, 6, 2550, 42, '', '', '', 11.8, 10.2, 0.8, '', 7.1, 3.1, 0.15, '', 'example row — delete before import']] }]);
 }
 function logRowsXls(list) {
-  var head = TPL.concat(['Recovery %', 'NDP bar', 'TCF', 'Salt passage %', 'Rejection %', 'NPF m3/h', 'NPF change %', 'NSP %', 'NSP change %', 'NdP bar', 'NdP change %', 'Flux LMH', 'Baseline', 'Status']);
+  var head = TPL.concat(['Recovery %', 'NDP bar', 'TCF', 'Salt passage %', 'Rejection %', 'NPF m3/h', 'NPF change %', 'NSP %', 'NSP change %', 'NdP bar', 'NdP change %', 'NdP stage 1 bar', 'NdP stage 1 change %', 'NdP stage 2 bar', 'NdP stage 2 change %', 'Flux LMH', 'Baseline', 'Status']);
   return [head].concat(list.map(function (l) {
     var p = proj(l.projectId) || {}, r = ser(l.projectId), x = r.byId[l.id], sk = r.skip[l.id];
     var raw = TPLK.map(function (k) { if (k === 'code') return p.code || p.name || ''; var v = l[k]; return v == null ? '' : v; });
     var rd = function (v, d) { return v == null || !isFinite(v) ? '' : +v.toFixed(d); };
-    return raw.concat(x ? [rd(x.s.R * 100, 2), rd(x.s.NDP, 3), rd(x.s.TCF, 4), rd(x.s.SP, 3), rd(x.s.rej, 3), rd(x.n.npf, 3), rd(x.n.dNpf, 2), rd(x.n.nsp, 3), rd(x.n.dNsp, 2), rd(x.n.ndp, 3), rd(x.n.dNdp, 2), rd(x.flux, 1), x.isRef ? 'yes' : '', warnTxt(x.s)] :
-      ['', '', '', '', '', '', '', '', '', '', '', '', '', missTxt(sk || {})]);
+    return raw.concat(x ? [rd(x.s.R * 100, 2), rd(x.s.NDP, 3), rd(x.s.TCF, 4), rd(x.s.SP, 3), rd(x.s.rej, 3), rd(x.n.npf, 3), rd(x.n.dNpf, 2), rd(x.n.nsp, 3), rd(x.n.dNsp, 2), rd(x.n.ndp, 3), rd(x.n.dNdp, 2), rd(x.n.ndp1, 3), rd(x.n.dNdp1, 2), rd(x.n.ndp2, 3), rd(x.n.dNdp2, 2), rd(x.flux, 1), x.isRef ? 'yes' : '', warnTxt(x.s)] :
+      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', missTxt(sk || {})]);
   }));
 }
 function xlsLogs() {
@@ -562,7 +565,7 @@ function pDash(q) {
   var why = [], lv = a.levels;
   if (lv.npf !== 'ok') why.push(t('why_npf', { v: f(-a.dNpf, 1) }));
   if (lv.nsp !== 'ok') why.push(t('why_nsp', { v: f(a.dNsp, 1) }));
-  if (lv.ndp !== 'ok') why.push(t('why_ndp', { v: f(a.dNdp, 1) }));
+  if (lv.ndp !== 'ok') why.push(a.dpStage ? t('why_ndpS', { s: a.dpStage, v: f(a.dpWorst, 1) }) : t('why_ndp', { v: f(a.dNdp, 1) }));
   var whyTxt = why.length > 1 ? why.slice(0, -1).join(TL.lang === 'ar' ? '، ' : ', ') + t('and') + why[why.length - 1] : why[0];
   var extra = '';
   if (a.level !== 'ok' && lv.nsp !== 'ok' && lv.npf === 'ok' && lv.ndp === 'ok') extra = t('v_nspOnly');
@@ -576,7 +579,8 @@ function pDash(q) {
   };
   var stats = '<div class="stats">' + card('npf', f(n.npf, 2), 'm³/h', a.dNpf, esc(t('rawFlow', { v: f(s.qp, 2) })) + ' · ' + esc(t('baseline')) + ' ' + N(f(ref.qp, 2))) +
     card('nsp', f(n.nsp, 2), '%', a.dNsp, esc(t('rejTxt', { v: f(n.nrej, 2) })) + ' · ' + esc(t('baseline')) + ' ' + N(f(ref.SP, 2) + ' %')) +
-    card('ndp', f(n.ndp, 2), 'bar', a.dNdp, esc(t('rawDp', { v: f(s.dP, 2) })) + ' · ' + esc(t('baseline')) + ' ' + N(f(ref.dP, 2) + ' bar')) + '</div>';
+    card('ndp', f(n.ndp, 2), 'bar', a.dNdp, esc(t('rawDp', { v: f(s.dP, 2) })) + ' · ' + esc(t('baseline')) + ' ' + N(f(ref.dP, 2) + ' bar') +
+      [1, 2].filter(function (i) { return n['ndp' + i] != null; }).map(function (i) { return '<br>' + N(esc(t('stDp', { s: i, v: f(n['ndp' + i], 2), d: sg(n['dNdp' + i], 1) }))); }).join('')) + '</div>';
   var ctx = '<div class="ctx">' + [[t('c_temp'), f(s.T, 1) + ' °C'], [t('c_pf'), f(s.pf, 2) + ' bar'], [t('c_rec'), f(s.R * 100, 1) + ' %'], ['NDP', f(s.NDP, 2) + ' bar'], ['TCF', f(s.TCF, 3)],
     [t('flux'), last.flux != null ? f(last.flux, 1) + ' LMH' : '—']].map(function (c) { return '<span>' + esc(c[0]) + ' <b>' + N(c[1]) + '</b></span>'; }).join('') + '</div>';
   var cips = rows.filter(function (x) { return x.log.cip; }).map(function (x) { return x.log.date; });
@@ -658,28 +662,30 @@ function howPanel(p, r) {
   var c = function (s) { return '<code>' + s + '</code>'; };
   var items = ar ? [
     ['الـ Recovery', c('R = Qp / (Qp + Qc)') + ' — لو كتبت Feed flow بنحسب ' + c('Qc = Qf − Qp') + '.'],
-    ['الـ TDS من الـ EC', c('TDS = f × EC') + '، ' + c('f = ' + o.tdsFactor) + ' mg/L لكل µS/cm (من إعدادات المشروع؛ الأحسن تحسبه من تحليل معمل).'],
+    ['الـ TDS من الـ EC', c('TDS = f × EC') + '، ' + c('f = ' + o.tdsFactor) + ' mg/L لكل µS/cm (من إعدادات المشروع؛ الأحسن تحسبه من تحليل معمل)' + (o.tdsFactorP !== o.tdsFactor || o.tdsFactorC !== o.tdsFactor ? '، والـ permeate ' + c('f = ' + o.tdsFactorP) + ' والـ concentrate ' + c('f = ' + o.tdsFactorC) : '') + '. الـ permeate معظمه NaCl فمعامله أقل، والـ concentrate أعلى.'],
     ['متوسط تركيز الـ Feed-Concentrate', c('Cfc = Cf × ln(1/(1−R)) / R') + ' (log-mean)، أو ' + c('Cfc = (Cf + Cc)/2') + ' لو EC الـ concentrate متسجل.'],
     ['الضغط الأسموزي', o.osmModel === 'linear' ? c('π = kπ × TDS/1000 × (273.15+T)/298.15') + '، ' + c('kπ = ' + o.osmK) + ' bar لكل 1000 mg/L (تقريب خطي).' :
       c('π = Cfc × (T + 320) / 491,000') + ' لحد ' + N('20,000 mg/L') + '، وفوقها ' + c('π = (0.0117 Cfc − 34) / 14.23 × (T + 320) / 345') + ' (bar، T بالـ °C) — كتالوج DuPont FilmTec 45-D01504، Eq. 75/76.'],
     ['الـ Net Driving Pressure', c('ΔP = Pf − Pc') + '، ' + c('NDP = Pf − ΔP/2 − Pp − (πfc − πp)')],
+    ['الـ ΔP لكل stage', 'لو سجّلت الضغط بين الـ stages (Pi): ' + c('ΔP1 = Pf − Pi') + '، ' + c('ΔP2 = Pi − Pc') + '، وكل واحد بيتصحح بنفس معامل الفلو. الحكم على أسوأ قيمة: الـ biofouling بيظهر في stage 1 والـ scaling في آخر stage، وممكن يستخبّوا في الـ ΔP الكلي.'],
     ['معامل تصحيح الحرارة', c('TCF = exp[K × (1/(273.15+T) − 1/298.15)]') + ' = بيحوّل الفلو عند T لـ 25 °C. ' + 'K = ' + K + ' — القيم الافتراضية من الـ Technical Manual بتاع DuPont FilmTec؛ كل مورد له رقمه، حطه في الغشاء.'],
     ['Normalized permeate flow', c('NPF = Qp,a × (NDPs / NDPa) × (TCFa / TCFs)')],
-    ['Normalized salt passage', c('NSP = SPa × (Qp,a / Qp,s) × (TCFa / TCFs) × (Cfc,s / Cf,s) / (Cfc,a / Cf,a)') + '، ' + c('SP = Cp / Cf') + '، ' + c('Rejection = 100 − NSP')],
+    ['Normalized salt passage', c('NSP = SPa × (Qp,a / Qp,s) × (TCFa / TCFs) × (Cfc,s / Cf,s) / (Cfc,a / Cf,a)') + '، ' + c('SP = Cp / Cf') + '، ' + c('Rejection = 100 − NSP') + '. الـ SP هنا على الـ feed (Cp / Cf) زي ASTM D4516؛ برامج زي WAVE بتعرض الـ rejection على متوسط الـ feed-concentrate، فالرقم المطلق بيختلف شوية، بس نسبة التغيّر عن المرجع هي هي.'],
     ['Normalized ΔP', c('NΔP = ΔPa × (Qavg,s / Qavg,a)^n') + '، ' + c('Qavg = (Qf + Qc)/2') + '، ' + c('n = ' + o.dpExp) + (TL.lang === 'ar' ? ' (FilmTec Eq. 67: الـ ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)' : ' (FilmTec Eq. 67: ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)')],
     ['الرموز', 'a = يوم القراءة، s = المرجع (baseline). الفلو m³/h، الضغط bar، الحرارة °C.'],
     ['حدود الغسيل', 'NPF ' + N(sg(L.npf[0], 0) + ' / ' + sg(L.npf[1], 0) + ' %') + ' · NSP ' + N(sg(L.nsp[0], 0) + ' / ' + sg(L.nsp[1], 0) + ' %') + ' · NΔP ' + N(sg(L.ndp[0], 0) + ' / ' + sg(L.ndp[1], 0) + ' %') + ' (خلي بالك / نظّف) — كتالوج FilmTec (45-D01504 جزء 6.3): نظّف لما الفلو ينزل 10 %، أو الـ salt passage يزيد 5–10 %، أو الـ ΔP يزيد 10–15 %. الحكم على متوسط آخر 3 قراءات، والمرجع متوسط أول 3 قراءات (خلال 3 أيام) من تاريخ المرجع. الـ EC لازم يكون معوَّض على 25 °C.'],
     ['ملحوظة', 'الطريقة دي (ASTM D4516) للترند والمقارنة. لمطالبات الضمان استخدم برنامج الـ normalization بتاع مورد الأغشية وقراءات أجهزة متعايرة.']
   ] : [
     ['Recovery', c('R = Qp / (Qp + Qc)') + ' — if you log feed flow, ' + c('Qc = Qf − Qp') + '.'],
-    ['TDS from EC', c('TDS = f × EC') + ', ' + c('f = ' + o.tdsFactor) + ' mg/L per µS/cm (project setting; best set from a lab TDS/EC pair).'],
+    ['TDS from EC', c('TDS = f × EC') + ', ' + c('f = ' + o.tdsFactor) + ' mg/L per µS/cm (project setting; best set from a lab TDS/EC pair)' + (o.tdsFactorP !== o.tdsFactor || o.tdsFactorC !== o.tdsFactor ? '; permeate ' + c('f = ' + o.tdsFactorP) + ', concentrate ' + c('f = ' + o.tdsFactorC) : '') + '. Permeate is mostly NaCl so its factor is lower; concentrate higher.'],
     ['Feed-concentrate average', c('Cfc = Cf × ln(1/(1−R)) / R') + ' (log-mean), or ' + c('Cfc = (Cf + Cc)/2') + ' when concentrate EC is logged.'],
     ['Osmotic pressure', o.osmModel === 'linear' ? c('π = kπ × TDS/1000 × (273.15+T)/298.15') + ', ' + c('kπ = ' + o.osmK) + ' bar per 1000 mg/L (linear approximation).' :
       c('π = Cfc × (T + 320) / 491,000') + ' up to 20,000 mg/L, above it ' + c('π = (0.0117 Cfc − 34) / 14.23 × (T + 320) / 345') + ' (bar, T in °C) — DuPont FilmTec manual 45-D01504, Eq. 75/76.'],
     ['Net driving pressure', c('ΔP = Pf − Pc') + ', ' + c('NDP = Pf − ΔP/2 − Pp − (πfc − πp)')],
+    ['ΔP per stage', 'When the interstage pressure (Pi) is logged: ' + c('ΔP1 = Pf − Pi') + ', ' + c('ΔP2 = Pi − Pc') + ', each with the same flow correction. The verdict uses the worst value: biofouling shows in stage 1 and scaling in the last stage, and either can hide in the total ΔP.'],
     ['Temperature correction', c('TCF = exp[K × (1/(273.15+T) − 1/298.15)]') + ' converts flow at T to 25 °C. K = ' + K + ' — defaults from the DuPont FilmTec technical manual; suppliers differ, enter yours in the membrane record.'],
     ['Normalized permeate flow', c('NPF = Qp,a × (NDPs / NDPa) × (TCFa / TCFs)')],
-    ['Normalized salt passage', c('NSP = SPa × (Qp,a / Qp,s) × (TCFa / TCFs) × (Cfc,s / Cf,s) / (Cfc,a / Cf,a)') + ', ' + c('SP = Cp / Cf') + ', ' + c('Rejection = 100 − NSP')],
+    ['Normalized salt passage', c('NSP = SPa × (Qp,a / Qp,s) × (TCFa / TCFs) × (Cfc,s / Cf,s) / (Cfc,a / Cf,a)') + ', ' + c('SP = Cp / Cf') + ', ' + c('Rejection = 100 − NSP') + '. SP is on the feed (Cp / Cf) as in ASTM D4516; programs such as WAVE quote rejection on the feed-concentrate average, so the absolute value differs a little, but the change against the baseline is the same.'],
     ['Normalized ΔP', c('NΔP = ΔPa × (Qavg,s / Qavg,a)^n') + ', ' + c('Qavg = (Qf + Qc)/2') + ', ' + c('n = ' + o.dpExp) + (TL.lang === 'ar' ? ' (FilmTec Eq. 67: الـ ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)' : ' (FilmTec Eq. 67: ΔP ∝ q<sub>fc</sub><sup>1.7</sup>)')],
     ['Symbols', 'a = the logged day, s = the reference (baseline). Flow m³/h, pressure bar, temperature °C.'],
     ['Cleaning triggers', 'NPF ' + N(sg(L.npf[0], 0) + ' / ' + sg(L.npf[1], 0) + ' %') + ' · NSP ' + N(sg(L.nsp[0], 0) + ' / ' + sg(L.nsp[1], 0) + ' %') + ' · NΔP ' + N(sg(L.ndp[0], 0) + ' / ' + sg(L.ndp[1], 0) + ' %') + ' (watch / clean) — FilmTec manual 45-D01504 section 6.3: clean when normalized flow drops 10 %, salt passage rises 5–10 % or ΔP rises 10–15 %. The verdict uses the mean of the last 3 logs; the baseline is the mean of the first 3 logs (within 3 days) from the baseline date. EC must be compensated to 25 °C.'],
@@ -987,9 +993,9 @@ function loadDemo() {
   ui.p = s.projects[0].id; ui.rg = 'all'; saveUi(); commit(); TL.toast(t('demoLoaded')); go('dash', { p: ui.p });
 }
 function xlsAll() {
-  var projRows = [['ID', 'Name', 'Code', 'Company', 'Location', 'Water', 'Membrane', 'Elements/vessel', 'Array', 'Total elements', 'Baseline date', 'Reference', 'TDS factor', 'Osmotic bar/1000 mg/L', 'dP exponent', 'NPF watch %', 'NPF CIP %', 'NSP watch %', 'NSP CIP %', 'NdP watch %', 'NdP CIP %', 'Notes']]
+  var projRows = [['ID', 'Name', 'Code', 'Company', 'Location', 'Water', 'Membrane', 'Elements/vessel', 'Array', 'Total elements', 'Baseline date', 'Reference', 'TDS factor', 'TDS factor permeate', 'TDS factor concentrate', 'Osmotic bar/1000 mg/L', 'dP exponent', 'NPF watch %', 'NPF CIP %', 'NSP watch %', 'NSP CIP %', 'NdP watch %', 'NdP CIP %', 'Notes']]
     .concat(db.projects.map(function (p) { var L = E.limitsOf(p), m = mem(p.membraneId); return [p.id, p.name, p.code || '', p.company || '', p.location || '', p.water || '', m ? m.model : '', p.elemPerVessel || '', p.array || '', E.totalElements(p) || '', p.baseDate || '', p.refMode || 'log',
-      p.tdsFactor || '', p.osmK || '', p.dpExp || '', L.npf[0], L.npf[1], L.nsp[0], L.nsp[1], L.ndp[0], L.ndp[1], p.notes || '']; }));
+      p.tdsFactor || '', p.tdsFactorP || '', p.tdsFactorC || '', p.osmK || '', p.dpExp || '', L.npf[0], L.npf[1], L.nsp[0], L.nsp[1], L.ndp[0], L.ndp[1], p.notes || '']; }));
   var cons = [['Project', 'Tab', 'Date', 'Field', 'Unit', 'Value']];
   db.cons.rows.forEach(function (r) { var p = proj(r.projectId) || {}; (db.cons.fields[r.tab] || []).forEach(function (x) { var v = r.v[x.k]; if (v !== '' && v != null) cons.push([p.name || '', D.en['t_' + r.tab], r.date, x.label, x.unit, v]); }); });
   var sn = [['Project', 'Code', 'Position', 'Stage', 'Vessel', 'Element', 'Serial', 'Install date']];

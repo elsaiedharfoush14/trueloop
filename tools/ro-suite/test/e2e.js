@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, '..', '..', '..'), PORT = 8771, OUT = process.
     await pg.goto(URL); await pg.waitForTimeout(400);
     check('home lists 11 tools + 2 sister tools', await pg.locator('a.tool').count() === 13);
     await shot(pg, 'home_en');
-    const txt = async () => pg.textContent('#tool');
+    const txt = async () => (await pg.textContent('#tool')).replace(/\u00a0/g, ' ');   // messages keep number and unit together with a no-break space
 
     await pg.goto(URL + '#recovery'); await pg.waitForTimeout(200);
     check('recovery 100/50 -> 50 %, CF 2', /50\s*%/.test(await pg.textContent('#rvOut')) && (await pg.textContent('#rvOut')).includes('2×'));
@@ -31,6 +31,15 @@ const ROOT = path.join(__dirname, '..', '..', '..'), PORT = 8771, OUT = process.
     await pg.selectOption('#d_feedType', 'well');
     await pg.waitForTimeout(2500);
     check('deploy: 3D skid canvas drawn', await pg.locator('#sk3d canvas').count() === 1);
+    check('deploy: pipe size table with DN', /DN 1\d\d/.test((await pg.textContent('#pipeT')).replace(/\u00a0/g, ' ')));
+    check('deploy: NPSH available shown', /NPSH available/.test(await pg.textContent('#pwK')));
+    check('deploy: PX fields hidden without ERD', await pg.isHidden('#w_d_pxMix'));
+    await pg.selectOption('#d_erd', 'px'); await pg.waitForTimeout(200);
+    check('deploy: PX mixing note with the salinity rise', /PX mixing raises the membrane feed salinity/.test(await pg.textContent('#pwM')));
+    await pg.selectOption('#d_erd', 'none');
+    await pg.selectOption('#d_memb', 'SW30HRLE-400'); await pg.waitForTimeout(200);
+    check('deploy: grade follows the element (SW -> 83 bar)', await pg.inputValue('#d_grade') === '83');
+    await pg.selectOption('#d_memb', 'BW30-400'); await pg.waitForTimeout(200);
     await shot(pg, 'deploy_en');
     t = await pg.textContent('#pjK');
     check('deploy: projection shows feed pressure', /Feed pressure at the membrane inlet/.test(t) && (await pg.locator('#pjT tbody tr').count()) > 0);

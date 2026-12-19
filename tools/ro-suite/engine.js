@@ -300,6 +300,10 @@
       if (g && sg.concPV < gg.minConc) { stBad++; msg.push(['bad', 'pStgConc', { s: i + 1, q: r(sg.concPV, 2), min: gg.minConc }]); }
     });
     if (g && !stBad) msg.push(['ok', 'pStgOk']);
+    // flux balance: the lead elements carry too much when the last stage makes far less (FilmTec 45-D01504 sec. 3.11, design step 9)
+    var last = out.els.filter(function (e) { return e.stage === st.length; }), lastJ = last.reduce(function (t, e) { return t + e.flux; }, 0) / last.length;
+    out.fluxRatio = lastJ > 0 ? lead.flux / lastJ : null;
+    if (st.length > 1 && ((g && lead.flux > g.maxElFlux) || out.fluxRatio > 2.5)) msg.push(['info', 'pBal', { r: r(out.fluxRatio, 1) }]);
     if (pos(inp.vesselPsi)) { var vb = inp.vesselPsi / PSI; msg.push([out.pf <= vb ? 'ok' : 'bad', 'pVessel', { p: r(out.pf, 1), max: r(vb, 1), psi: inp.vesselPsi }]); }
     if (d.shape === 'bw' && /^sea_/.test(inp.feedType || '')) msg.push(['warn', 'pBwSea']);
     if (inp.t > 35) msg.push(['warn', 'pHot', { t: inp.t }]);
@@ -396,6 +400,12 @@
     if (s == null || !ok(inp.ph) || inp.ph <= 0) return null;
     var out = { phs: s, lsi: inp.ph - s, caCO3: ca, alkCO3: alk };
     out.band = E.lsiBand(out.lsi);
+    // inputs outside the range the method and the water make sense for: still calculated, but flagged
+    var w = out.warn = [];
+    if (inp.ph < 4 || inp.ph > 11) w.push('lsiPh');
+    if (inp.t < 0 || inp.t > 50) w.push('lsiT');
+    if (ca + alk > 2 * inp.tds) w.push('lsiSum');      // Ca and alkalinity (as CaCO3) cannot be most of the TDS
+    if (inp.tds > 70000) w.push('lsiTds');
     var If = pos(inp.I) ? inp.I : E.ionicFromTds(inp.tds); out.I = If; out.Iest = !pos(inp.I);
     out.index = inp.tds > E.SDSI_TDS ? 'sdsi' : 'lsi';
     var sd = E.sdsiPhs(ca, alk, If, inp.t);
@@ -556,6 +566,44 @@
     for (var i = 0; i < E.IEC_KW.length; i++) if (E.IEC_KW[i] >= need - 1e-9) return E.IEC_KW[i];
     return null;
   };
+  // PX defaults; confirm both with the ERD maker's sizing program for the selected model and flow
+  E.PX = { mix: 5, lub: 1.5 };
+  // Membrane feed salinity rise from volumetric mixing in an isobaric ERD (100 % rejection, balanced flow):
+  //   PX outlet = Cf + mix (Cc - Cf), Cc = Cf Qf / Qc  ->  rise = mix x Qc/Qf x (Qf/Qc - 1) = mix x recovery
+  E.pxInc = function (feed, perm, mix) {
+    if (!pos(feed) || !pos(perm) || perm >= feed) return null;
+    var m = (ok(mix) && mix >= 0 && mix <= 30 ? mix : E.PX.mix) / 100;
+    return m * perm / feed;
+  };
+  /* NPSH available at the pump suction from the gauge pressure there (velocity head left out: conservative).
+     NPSHa = (Ps,g + Patm - Pv(T)) / (rho g); Pv from the Antoine equation for water (1-100 degC), rho from T and TDS. */
+  E.vapour = function (t) { return Math.pow(10, 8.07131 - 1730.63 / (233.426 + t)) * 0.00133322368; };   // bar
+  E.rho = function (t, tds) { return 1000 * (1 - (t - 4) * (t - 4) / 180000) + 0.75 * (pos(tds) ? tds : 0) / 1000; };   // kg/m3
+  E.npsha = function (ps, t, tds, patm) {
+    if (!ok(ps) || !ok(t) || t < 0 || t > 100) return null;
+    var pa = ok(patm) ? patm : 1.01325, h = (ps + pa - E.vapour(t)) * 1e5 / (E.rho(t, tds) * 9.80665);
+    return { h: h, pv: E.vapour(t), rho: E.rho(t, tds) };
+  };
+  /* Pipe size per stream: the smallest nominal size that keeps the velocity at or under the usual RO design maximum.
+     Inside diameters for ASME B36.19 Sch 40S up to DN 300, standard wall above (check the real schedule, material and
+     pressure class). Velocity limits (m/s): pump suction 1.5, HP feed 3.0, permeate 2.0, HP concentrate 3.0. */
+  E.PIPE_ID = [[15, 15.8], [20, 20.9], [25, 26.6], [32, 35.1], [40, 40.9], [50, 52.5], [65, 62.7], [80, 77.9], [100, 102.3], [125, 128.2],
+    [150, 154.1], [200, 202.7], [250, 254.5], [300, 304.8], [350, 336.6], [400, 387.4], [450, 438.2], [500, 489.0], [600, 590.6]];
+  E.VMAX = { suction: 1.5, hp: 3.0, perm: 2.0, conc: 3.0 };
+  E.pipe = function (q, vmax) {
+    if (!pos(q) || !pos(vmax)) return null;
+    var v = function (id) { return q / 3600 / (Math.PI * id * id / 4e6); };
+    for (var i = 0; i < E.PIPE_ID.length; i++) if (v(E.PIPE_ID[i][1]) <= vmax + 1e-9) return { dn: E.PIPE_ID[i][0], id: E.PIPE_ID[i][1], v: v(E.PIPE_ID[i][1]) };
+    return { dn: null, idNeed: Math.sqrt(4e6 * q / 3600 / Math.PI / vmax), v: vmax };
+  };
+  // FilmTec 45-D01504 sec. 3.15: wetted HP metal by concentrate TDS (316L minimum below 7,000 mg/L; above it 904L pipe
+  // and 254 SMO or similar >= 6 % Mo where crevices occur), and stainless pipe velocity above 1.5 m/s for the passive film.
+  E.VMIN_SS = 1.5;
+  E.pipeMat = function (concTds) { return pos(concTds) ? (concTds > 7000 ? 'hi' : 'lo') : null; };
+  E.pipes = function (feed, perm) {
+    if (!pos(feed) || !pos(perm) || perm >= feed) return null;
+    return { suction: E.pipe(feed, E.VMAX.suction), hp: E.pipe(feed, E.VMAX.hp), perm: E.pipe(perm, E.VMAX.perm), conc: E.pipe(feed - perm, E.VMAX.conc) };
+  };
   E.pump = function (inp) {
     if (!inp || !pos(inp.feed) || !pos(inp.perm) || inp.perm >= inp.feed || !pos(inp.pf)) return null;
     var ps = ok(inp.ps) ? inp.ps : 0, ep = (pos(inp.etaP) ? inp.etaP : 75) / 100, em = (pos(inp.etaM) ? inp.etaM : 93) / 100;
@@ -565,10 +613,14 @@
     var qc = inp.feed - inp.perm, erd = inp.erd === 'px' && pos(inp.pc) ? 'px' : 'none', out = { erd: erd, pd: pd, loss: loss };
     function unit(q, dp) { var h = q * dp / 36, sh = h / ep; return { q: q, dp: dp, hyd: h, shaft: sh, elec: sh / em, motor: E.motorKw(sh, inp.margin) }; }
     if (erd === 'px') {
+      // Isobaric ERD (PX type): lubrication flow (high-pressure leakage, % of the PX flow) leaves with the LP brine,
+      // so the HP pump makes it up and the booster carries the rest; mixing raises the membrane feed salinity.
       var loss = ok(inp.pxLoss) ? inp.pxLoss : 0.8, pout = inp.pc - loss;
-      out.hp = unit(inp.perm, pd - ps);
-      out.boost = unit(qc, Math.max(pd - pout, 0));
-      out.pxOut = pout;
+      var lub = (ok(inp.pxLub) && inp.pxLub >= 0 && inp.pxLub < 20 ? inp.pxLub : E.PX.lub) / 100;
+      out.hp = unit(inp.perm + lub * qc, pd - ps);
+      out.boost = unit(qc * (1 - lub), Math.max(pd - pout, 0));
+      out.pxOut = pout; out.lub = lub * qc;
+      out.pxInc = E.pxInc(inp.feed, inp.perm, inp.pxMix);
       out.elec = out.hp.elec + out.boost.elec;
     } else { out.hp = unit(inp.feed, pd - ps); out.elec = out.hp.elec; }
     out.sec = out.elec / inp.perm;
@@ -677,7 +729,7 @@
   // factor = value of 1 unit in the base unit of the category.
   E.UNITS = {
     flow: { base: 'm3/h', u: [['m3/h', 1], ['m3/d', 1 / 24], ['L/s', 3.6], ['L/min', 0.06], ['L/h', 0.001], ['MLD', 1000 / 24],
-      ['gpm (US)', 0.227124707], ['gpd (US)', 0.227124707 / 1440], ['MGD (US)', 157.725491], ['ft3/min', 1.699010796], ['Imp gpm', 0.27276]] },
+      ['gpm (US)', 0.227124707], ['gpd (US)', 0.227124707 / 1440], ['MGD (US)', 157.725491], ['ft3/min', 1.699010796], ['Imp gpm', 0.272765400]] },
     pressure: { base: 'bar', u: [['bar', 1], ['mbar', 0.001], ['kPa', 0.01], ['MPa', 10], ['Pa', 1e-5], ['psi', 0.0689475729], ['kg/cm2', 0.980665],
       ['atm', 1.01325], ['m H2O', 0.0980665], ['mm Hg', 0.00133322368], ['in H2O', 0.00249088908]] },
     length: { base: 'm', u: [['m', 1], ['km', 1000], ['cm', 0.01], ['mm', 0.001], ['mi', 1609.344], ['yd', 0.9144], ['ft', 0.3048], ['in', 0.0254]] },
@@ -688,7 +740,7 @@
     velocity: { base: 'm/s', u: [['m/s', 1], ['m/h', 1 / 3600], ['km/h', 1 / 3.6], ['ft/s', 0.3048], ['ft/min', 0.00508]] },
     flux: { base: 'LMH', u: [['LMH', 1], ['GFD', 1.69779], ['m3/m2/d', 1000 / 24], ['m/d', 1000 / 24]] },
     conductivity: { base: 'uS/cm', u: [['uS/cm', 1], ['mS/cm', 1000], ['S/m', 10000], ['mS/m', 10], ['uS/m', 0.01]] },
-    concentration: { base: 'mg/L', u: [['mg/L', 1], ['ppm', 1], ['g/L', 1000], ['ppb', 0.001], ['ug/L', 0.001], ['%', 10000], ['gpg', 17.1185], ['g/m3', 1]] },
+    concentration: { base: 'mg/L', u: [['mg/L', 1], ['ppm', 1], ['g/L', 1000], ['ppb', 0.001], ['ug/L', 0.001], ['%', 10000], ['gpg', 17.1180606], ['g/m3', 1]] },
     temperature: { base: 'C', u: [['C'], ['F'], ['K'], ['R']] }
   };
   function toC(v, u) { return u === 'C' ? v : u === 'F' ? (v - 32) * 5 / 9 : u === 'K' ? v - 273.15 : (v - 491.67) * 5 / 9; }
