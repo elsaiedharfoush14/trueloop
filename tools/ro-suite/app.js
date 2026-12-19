@@ -1,7 +1,7 @@
 /* TrueLoop RO Design Suite — page logic: home, 10 tools, state in localStorage, AR/EN. Calculations live in engine.js (ROE). */
 (function () {
 'use strict';
-var VER = '2026.12.19.3', E = window.ROE, KEY = 'tl_rosuite_v1', WA = 'https://wa.me/966560861304?text=';
+var VER = '2026.12.19.4', E = window.ROE, KEY = 'tl_rosuite_v1', WA = 'https://wa.me/966560861304?text=';
 
 /* ---------------- text ---------------- */
 var D = {
@@ -116,7 +116,7 @@ ar: {
   dStgAdv: 'FilmTec بيقترح \u2066{s}\u2069 stage لـ recovery \u2066{r} %\u2069 بـ vessels فيها 6 elements (جدول 25/26).', dPerPV: '\u2066{n}\u2069 elements في الـ vessel أكتر من المعتاد (أقصى 8).', pStgFeed: 'الـ feed لكل vessel في stage \u2066{s}\u2069 = \u2066{q} m³/h\u2069 (أقصى \u2066{max}\u2069).', pStgConc: 'الـ concentrate لكل vessel في stage \u2066{s}\u2069 = \u2066{q} m³/h\u2069 (أقل حاجة \u2066{min}\u2069).', pStgOk: 'كل الـ stages جوه حدود الـ feed والـ concentrate لكل vessel.', pVessel: 'الضغط على الـ vessel \u2066{p} bar\u2069 والـ vessel \u2066{psi} psi\u2069 أقصاه \u2066{max} bar\u2069 (سيب هامش للـ trip).', pBwSea: 'element مياه آبار على مياه بحر: مش مناسب، اختار element مياه بحر.', pHot: 'الحرارة \u2066{t} °C\u2069: فوق 35 °C الضغط الأقصى للـ element بيقل، راجع الـ datasheet.', pFf: 'الـ flow factor أكبر من 1: ده element أحسن من الـ datasheet، اتأكد.', pPp: 'ضغط الـ permeate \u2066{p} bar\u2069: FilmTec بينصح بأقل من 0.3 bar إلا لو لازم، وراجع rating الـ permeate port للـ vessel.', pjTemp: 'الحرارة لازم تكون من 1 لـ 45 °C (حدود الأغشية).', pjHyd: 'الـ array ده مش هيعدّي التصرف: الـ ΔP بياكل الضغط كله. زوّد الـ vessels أو قلّل الـ feed.', pjFf: 'الـ flow factor لازم يكون أكبر من صفر.', pjPp: 'ضغط الـ permeate مينفعش يكون سالب.', pVes: 'rating الـ vessel', pVesNone: 'من غير مراجعة', pLoss: 'خسارة المواسير والمحابس بعد الطلمبة', lsiNoScale: 'مفيش ترسيب CaCO₃', scAcidK: 'acid قبل الـ RO', scAcidPh: 'الـ pH بعد الـ acid', scAcidNone: 'من غير acid', scAcidMsg: 'الـ acid \u2066{d} mg/L\u2069 خلّى الـ pH \u2066{p}\u2069. الجدول بعد الـ acid؛ الـ CaSO₄ في الـ concentrate كان \u2066{c0} %\u2069 وبقى \u2066{c1} %\u2069.', acLow: 'pH أقل من 5.5: معظم الـ alkalinity راحت والجرعة بتزيد بسرعة.', acLowAlk: 'فاضل أقل من 10 % alkalinity: التحكم في الـ pH هيبقى مش ثابت.', pumpSmall: 'الطلمبة أصغر من الجرعة × (1 + معامل الأمان): كبّرها.',
   pjH: 'Projection عنصر بعنصر (معادلات FilmTec)', pjP: 'بيحسب ضغط الـ feed والـ flux والـ recovery والـ ΔP لكل element بمعادلات كتالوج FilmTec. ده للمراجعة السريعة ومش بديل عن WAVE.',
   posm: 'الضغط الأسموزي من', posmNa: 'الـ TDS كـ NaCl (أحوط)', posmIons: 'التحليل الكامل في أداة الـ Scaling (أدق)', posmNote: 'الضغط الأسموزي من التحليل الكامل: \u2066π<sub>f</sub> = {p} bar\u2069.', posmNaNote: 'الضغط الأسموزي من الـ TDS كأنه NaCl (\u2066{p} bar\u2069). لو المياه فيها sulfate وcalcium كتير ده بيطلّع الضغط أعلى من الحقيقي؛ دخّل التحليل في أداة الـ Scaling واختار «التحليل الكامل».',
-  memb: 'الـ element', ff: 'Flow factor', ffPh: '1 جديد · 0.85 بعد 3 سنين', ppL: 'ضغط الـ permeate', pwH: 'طلمبة الضغط العالي والطاقة', pwS: 'ضغط السحب', pwEp: 'كفاءة الطلمبة', pwEm: 'كفاءة الموتور', pwErd: 'استرجاع الطاقة (ERD)', pwNone: 'من غير ERD', pwPx: 'Isobaric (PX)', pwHp: 'كهرباء طلمبة الـ HP', pwMot: 'موتور الـ HP (IEC)', pwBo: 'كهرباء الـ booster', pwBoM: 'موتور الـ booster', pwSec: 'الطاقة النوعية', pwSave: 'الـ ERD بيوفّر {p} % (من غير ERD: {s} kWh/m³).', pwNote: 'القدرة على عمود الطلمبة + 10 % ومقرّبة لأقرب مقاس IEC. المحسوب هو طلمبة الـ HP (والـ booster) بس، من غير طلمبة التغذية والـ dosing. الموتور الكبير يقوم بـ VFD أو soft starter مع ramp للضغط.', pwBad: 'الكفاءة لازم تكون من 1 لـ 100 % وضغط السحب أقل من ضغط الـ feed.', pjTds: 'TDS الـ feed', pjT: 'الحرارة',
+  memb: 'الـ element', ff: 'Flow factor', ffPh: '1 جديد · 0.85 بعد 3 سنين', ppL: 'ضغط الـ permeate', pwH: 'طلمبة الضغط العالي والطاقة', pwS: 'ضغط السحب', pwEp: 'كفاءة الطلمبة', pwEm: 'كفاءة الموتور', pwErd: 'استرجاع الطاقة (ERD)', pwNone: 'من غير ERD', pwPx: 'Isobaric (PX)', pwHp: 'كهرباء طلمبة الـ HP', pwMot: 'موتور الـ HP (IEC)', pwBo: 'كهرباء الـ booster', pwBoM: 'موتور الـ booster', pwSec: 'الطاقة النوعية', pwSave: 'الـ ERD بيوفّر {p} % (من غير ERD: {s} kWh/m³).', pwNote: 'القدرة على عمود الطلمبة + 10 % ومقرّبة لأقرب مقاس IEC. المحسوب هو طلمبة الـ HP (والـ booster) بس، من غير طلمبة التغذية والـ dosing. الموتور الكبير يقوم بـ VFD أو soft starter مع ramp للضغط.', pxMix: 'الـ mixing في الـ PX', pxLub: 'الـ lubrication flow', pwMix: 'الـ mixing في الـ PX بيزوّد ملوحة الـ feed عند الأغشية ⁦{p} %⁩ (داخلة في الـ projection فوق)، والـ lubrication ⁦{l} m³/h⁩ بتطلع مع الـ brine فطلمبة الـ HP بتعوّضها. القيم الافتراضية تقريبية: خد الأرقام من برنامج مصنّع الـ ERD.', npsh: 'NPSH available', npshMsg: 'الـ NPSHa عند سحب الطلمبة ⁦{h} m⁩ (من ضغط السحب ⁦{p} bar g⁩ والحرارة؛ ضغط البخار ⁦{v} bar⁩). لازم يزيد عن الـ NPSHr بتاع الطلمبة عند فلو التشغيل بـ 1 m على الأقل.', npshLow: 'الـ NPSHa ⁦{h} m⁩ بس: خطر cavitation. زوّد ضغط السحب (booster أو feed pump) أو قلّل الفواقد قبل الطلمبة.', pipeH: 'مقاسات المواسير المقترحة', pipeS: 'سحب طلمبة الـ HP', pipeHp: 'الـ HP feed', pipePerm: 'الـ permeate', pipeConc: 'الـ concentrate (HP)', pipeQ: 'الفلو', pipeV: 'السرعة', pipeMax: 'أقصى', pipeNote: 'أصغر مقاس يخلّي السرعة تحت الحد المعتاد في الـ RO. القطر الداخلي Sch 40S لحد DN 300 وstandard wall فوقها؛ راجع الـ schedule الحقيقي والـ pressure class.', matLo: 'الـ concentrate حوالي \u2066{c} mg/L\u2069 (أقل من 7,000): أقل خامة للمواسير الـ HP هي 316L (C < 0.03 %)؛ 316 مقبولة للأجزاء اللي مش ملحومة. (FilmTec 3.15.1)', matHi: 'الـ concentrate حوالي \u2066{c} mg/L\u2069 (أكتر من 7,000): 904L للمواسير والأكواع، و254 SMO أو ما يعادلها (Mo ≥ 6 %) عند الفلانشات والمحابس والطلمبات؛ وفي مياه البحر super duplex هو المعتاد. (FilmTec 3.15.2)', pipeSlow: 'سرعة الـ HP أقل من \u2066{v} m/s\u2069 في مقاس منهم: FilmTec بيطلب سرعة أعلى من كده في الـ stainless عشان الـ passive film؛ خد المقاس الأصغر لو الـ ΔP يسمح.', pBal: 'الـ flux مش متوازن (أول element ÷ متوسط آخر stage = \u2066{r}\u2069). الحلول المعتادة: booster بين الـ stages، أو back-pressure على permeate الـ stage الأولى، أو elements أقل نفاذية في الأول (hybrid)، أو vessels أكتر في آخر stage.', fillCap: 'نسبة الملء أكبر من 100 %: اتحسبت على 100 %.', lsiPh: 'الـ pH برّه 4–11: راجع القراءة (المعادلة مش معمولة للمدى ده).', lsiT: 'الحرارة برّه 0–50 °C: راجع الوحدة (°F؟).', lsiSum: 'الكالسيوم والقلوية (كـ CaCO3) أكبر من ضعف الـ TDS: غالبًا وحدة غلط (mg/L as Ca مقابل as CaCO3) أو الـ TDS ناقص.', lsiTds: 'الـ TDS أعلى من 70,000 mg/L: برّه مدى معادلات الـ S&DSI.', gradeSync: 'اتغيّر الـ grade لـ ⁦{g} bar⁩ على حسب الـ element المختار.', pwBad: 'الكفاءة لازم تكون من 1 لـ 100 % وضغط السحب أقل من ضغط الـ feed.', pjTds: 'TDS الـ feed', pjT: 'الحرارة',
   pjPf: 'ضغط الـ feed عند مدخل الأغشية', pjCp: 'TDS الـ permeate', pjLeadK: 'Flux أول element', pjRecK: 'أعلى recovery لـ element', pjDpK: 'أعلى ΔP لـ vessel', pjPc: 'ضغط الـ concentrate',
   pjBad: 'الضغط المطلوب كبير جداً: الـ array أو الـ element مش مناسبين للتصرف ده.', pjArea: 'مساحة الـ element المختار \u2066{a} m²\u2069 مش زي اللي فوق \u2066{b} m²\u2069، فالـ flux هنا هيختلف.',
   pLead: 'Flux أول element \u2066{j} LMH\u2069 (أقصى \u2066{max} LMH\u2069 حسب FilmTec).', pElRec: 'أعلى recovery لـ element \u2066{e} %\u2069 (أقصى \u2066{max} %\u2069).',
@@ -229,7 +229,7 @@ en: {
   dStgAdv: 'FilmTec suggests {s} stage(s) for {r} % recovery with 6-element vessels (Tables 25/26).', dPerPV: '{n} elements per vessel is more than usual (max 8).', pStgFeed: 'Stage {s} feed per vessel {q} m³/h (max {max}).', pStgConc: 'Stage {s} concentrate per vessel {q} m³/h (min {min}).', pStgOk: 'Every stage is inside the feed and concentrate limits per vessel.', pVessel: 'Vessel inlet {p} bar vs {psi} psi vessel max {max} bar (leave a margin for the trip).', pBwSea: 'Brackish-water element on seawater: not suitable, pick a seawater element.', pHot: 'Temperature {t} °C: above 35 °C the element pressure rating drops, check the data sheet.', pFf: 'Flow factor above 1 means an element better than its data sheet; check it.', pPp: 'Permeate pressure {p} bar: FilmTec advises under 0.3 bar unless needed; check the vessel permeate-port rating.', pjTemp: 'Temperature must be 1 to 45 °C (membrane limits).', pjHyd: 'This array cannot pass the flow: the pressure drop eats all the pressure. Add vessels or cut the feed.', pjFf: 'Flow factor must be above zero.', pjPp: 'Permeate pressure cannot be negative.', pVes: 'Vessel rating', pVesNone: 'No check', pLoss: 'Piping and valve losses after the pump', lsiNoScale: 'No CaCO₃ scaling', scAcidK: 'Acid before the RO', scAcidPh: 'pH after acid', scAcidNone: 'No acid', scAcidMsg: 'Acid {d} mg/L brings the pH to {p}. The table is after acid; concentrate CaSO₄ went from {c0} % to {c1} %.', acLow: 'pH below 5.5: most alkalinity is gone and the dose climbs fast.', acLowAlk: 'Less than 10 % alkalinity left: pH control will be unstable.', pumpSmall: 'Pump smaller than dose × (1 + safety factor): pick a bigger pump.',
   pjH: 'Element-by-element projection (FilmTec equations)', pjP: 'Feed pressure, flux, recovery and ΔP of every element with the FilmTec manual equations. A quick check, not a replacement for WAVE.',
   posm: 'Osmotic pressure from', posmNa: 'TDS as NaCl (conservative)', posmIons: 'Full analysis in the Scaling tool (closer)', posmNote: 'Osmotic pressure from the full analysis: π<sub>f</sub> = {p} bar.', posmNaNote: 'Osmotic pressure from TDS as NaCl ({p} bar). For water rich in sulfate and calcium this overstates the pressure; enter the analysis in the Scaling tool and pick "Full analysis".',
-  memb: 'Element', ff: 'Flow factor', ffPh: '1 new · 0.85 after 3 years', ppL: 'Permeate pressure', pwH: 'HP pump and energy', pwS: 'Suction pressure', pwEp: 'Pump efficiency', pwEm: 'Motor efficiency', pwErd: 'Energy recovery (ERD)', pwNone: 'No ERD', pwPx: 'Isobaric (PX)', pwHp: 'HP pump electrical', pwMot: 'HP motor (IEC)', pwBo: 'Booster electrical', pwBoM: 'Booster motor', pwSec: 'Specific energy', pwSave: 'The ERD saves {p} % (no ERD: {s} kWh/m³).', pwNote: 'Shaft power + 10 %, rounded up to the next IEC rating. Covers the HP pump (and booster) only, not the feed or dosing pumps. Start a large motor with a VFD or soft starter and a pressure ramp.', pwBad: 'Efficiencies must be 1 to 100 % and suction below the feed pressure.', pjTds: 'Feed TDS', pjT: 'Temperature',
+  memb: 'Element', ff: 'Flow factor', ffPh: '1 new · 0.85 after 3 years', ppL: 'Permeate pressure', pwH: 'HP pump and energy', pwS: 'Suction pressure', pwEp: 'Pump efficiency', pwEm: 'Motor efficiency', pwErd: 'Energy recovery (ERD)', pwNone: 'No ERD', pwPx: 'Isobaric (PX)', pwHp: 'HP pump electrical', pwMot: 'HP motor (IEC)', pwBo: 'Booster electrical', pwBoM: 'Booster motor', pwSec: 'Specific energy', pwSave: 'The ERD saves {p} % (no ERD: {s} kWh/m³).', pwNote: 'Shaft power + 10 %, rounded up to the next IEC rating. Covers the HP pump (and booster) only, not the feed or dosing pumps. Start a large motor with a VFD or soft starter and a pressure ramp.', pxMix: 'PX volumetric mixing', pxLub: 'PX lubrication flow', pwMix: 'PX mixing raises the membrane feed salinity by {p} % (included in the projection above); the {l} m³/h lubrication flow leaves with the brine, so the HP pump makes it up. Defaults are typical values: take the real ones from the ERD maker\'s program.', npsh: 'NPSH available', npshMsg: 'NPSHa at the pump suction {h} m (from {p} bar g suction pressure and the feed temperature; vapour pressure {v} bar). Keep it at least 1 m above the pump NPSHr at the duty flow.', npshLow: 'NPSHa only {h} m: cavitation risk. Raise the suction pressure (feed or booster pump) or cut the losses ahead of the pump.', pipeH: 'Suggested pipe sizes', pipeS: 'HP pump suction', pipeHp: 'HP feed', pipePerm: 'Permeate', pipeConc: 'Concentrate (HP)', pipeQ: 'Flow', pipeV: 'Velocity', pipeMax: 'max', pipeNote: 'Smallest size that keeps the velocity under the usual RO limit. Inside diameter Sch 40S up to DN 300, standard wall above; check the real schedule and the pressure class.', matLo: 'Concentrate about {c} mg/L (below 7,000): 316L (C < 0.03 %) is the minimum for the HP pipe; 316 is acceptable for parts that are not welded. (FilmTec 3.15.1)', matHi: 'Concentrate about {c} mg/L (above 7,000): 904L for pipe and bends, and 254 SMO or similar (Mo ≥ 6 %) at flanges, valves and pumps; super duplex is the usual choice on seawater. (FilmTec 3.15.2)', pipeSlow: 'HP velocity below {v} m/s in one of the sizes: FilmTec asks for more than that in stainless pipe to keep the passive film; take the smaller size if the pressure drop allows.', pBal: 'Flux is unbalanced (lead element ÷ last-stage average = {r}). The usual fixes: an interstage booster, permeate back-pressure on stage 1, lower-permeability lead elements (hybrid), or more vessels in the last stage.', fillCap: 'Fill level above 100 %: calculated at 100 %.', lsiPh: 'pH outside 4–11: check the reading (the method is not meant for this range).', lsiT: 'Temperature outside 0–50 °C: check the unit (°F?).', lsiSum: 'Calcium plus alkalinity (as CaCO3) above twice the TDS: probably a unit slip (as Ca vs as CaCO3) or a low TDS.', lsiTds: 'TDS above 70,000 mg/L: outside the S&DSI range.', gradeSync: 'Grade set to {g} bar to match the selected element.', pwBad: 'Efficiencies must be 1 to 100 % and suction below the feed pressure.', pjTds: 'Feed TDS', pjT: 'Temperature',
   pjPf: 'Feed pressure at the membrane inlet', pjCp: 'Permeate TDS', pjLeadK: 'Lead element flux', pjRecK: 'Highest element recovery', pjDpK: 'Highest vessel ΔP', pjPc: 'Concentrate pressure',
   pjBad: 'The pressure needed is too high: the array or element does not suit this flow.', pjArea: 'The selected element area {a} m² differs from the area above ({b} m²), so the flux here differs.',
   pLead: 'Lead element flux {j} LMH (FilmTec max {max} LMH).', pElRec: 'Highest element recovery {e} % (max {max} %).',
@@ -267,7 +267,7 @@ function icon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentC
 /* ---------------- state ---------------- */
 var DEF = {
   recovery: { feed: '100', perm: '50', rec: '', conc: '', order: ['perm', 'feed'], tf: '1000', tc: '', trec: '75', torder: ['trec', 'tf'] },
-  deploy: { feed: '100', perm: '75', rec: '', conc: '', order: ['perm', 'feed'], flux: '20', area: '37.2', perPV: '6', mode: 'flux', vessels: '', feedType: 'well', stages: '2', last: '', grade: '41', pressure: '', port: 'side', memb: 'BW30-400', ptds: '1500', pt: '25', ff: '1', pp: '0', posm: 'nacl', ps: '2', etaP: '75', etaM: '93', erd: 'none', vpsi: '', loss: '1.5' },
+  deploy: { feed: '100', perm: '75', rec: '', conc: '', order: ['perm', 'feed'], flux: '20', area: '37.2', perPV: '6', mode: 'flux', vessels: '', feedType: 'well', stages: '2', last: '', grade: '41', pressure: '', port: 'side', memb: 'BW30-400', ptds: '1500', pt: '25', ff: '1', pp: '0', posm: 'nacl', ps: '2', etaP: '75', etaM: '93', erd: 'none', vpsi: '', loss: '1.5', pxMix: '5', pxLub: '1.5' },
   vessel: { perPV: '6', count: '12' },
   lsi: { ph: '7.6', tds: '1500', t: '25', ca: '180', caUnit: 'caco3', alk: '150', alkUnit: 'caco3', rec: '75', I: '' },
   scale: { ca: '120', mg: '40', na: '300', k: '10', ba: '0.01', sr: '1', hco3: '250', so4: '450', cl: '320', f: '0.5', no3: '10', sio2: '25', co3: '0', ph: '7.5', t: '25', rec: '75', acid: 'none', aph: '6.5' },
@@ -306,7 +306,9 @@ function fld(id, lab, unit, val, o) {
 }
 var DRAW_MAX = 60, SKID_MAX = 24;   // drawing caps (SVG vessels per stage, 3D vessels per stage)
 function kpi(lab, val, unit, cls) { return '<div class="kpi' + (cls ? ' ' + cls : '') + '"><small>' + esc(lab) + '</small><b>' + val + (unit ? '<em>' + unit + '</em>' : '') + '</b></div>'; }
-function msgs(list) { return (list || []).map(function (m) { return '<div class="msg ' + m[0] + '">' + esc(t(m[1], m[2])) + '</div>'; }).join(''); }
+// keep a number and its unit on one line in messages (phones wrapped "19" / "%)")
+function nb(x) { return String(x).replace(/(\d)\s+(?=(%|LMH|bar|psi|m³\/h|m³|m\/s|mg\/L|µS\/cm|°C|kW|kWh|PV|pcs|mm|m\b|L\/h|L\b))/g, '$1\u00a0'); }
+function msgs(list) { return (list || []).map(function (m) { return '<div class="msg ' + m[0] + '">' + esc(nb(t(m[1], m[2]))) + '</div>'; }).join(''); }
 function opts(list, cur) { return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); }
 function how(html) { return '<details class="how"><summary>' + esc(t('how')) + '</summary><div style="display:grid;gap:8px">' + html + '</div></details>'; }
 function formula(s) { return '<div class="formula">' + s + '</div>'; }
@@ -432,15 +434,16 @@ R.deploy = function (root) {
     fld('d_stages', t('stages'), '', '', { select: opts([['1', '1'], ['2', '2'], ['3', '3']], st.stages) }) +
     fld('d_last', t('last'), 'PV', st.last, { ph: t('lastPh') }) +
     fld('d_grade', t('grade'), '', '', { select: opts([['41', '41 bar: ' + E.GRADES[41]], ['83', '83 bar: ' + E.GRADES[83]], ['120', '120 bar: ' + E.GRADES[120]]], st.grade) }) +
-    fld('d_pressure', t('press'), 'bar', st.pressure, { ph: t('optional') }) + '</div></div></div>' +
+    fld('d_pressure', t('press'), 'bar g', st.pressure, { ph: t('optional') }) + '</div></div></div>' +
     '<div style="display:grid;gap:16px;align-content:start;min-width:0"><div class="card"><div class="kpis" id="dKpi"></div><div class="msgs" id="dMsg"></div><p class="muted" style="font-size:.8rem">' + esc(t('dNote')) + '</p></div>' +
     '<div class="card"><h2>' + esc(t('pjH')) + '</h2><p class="muted">' + esc(t('pjP')) + '</p><div class="grid">' +
     fld('d_memb', t('memb'), '', '', { select: opts(Object.keys(E.MEMB).map(function (k) { var m = E.MEMB[k]; return [k, k + ' (' + m.s + ' ft²)']; }), st.memb) }) +
-    fld('d_posm', t('posm'), '', '', { select: opts([['nacl', t('posmNa')], ['ions', t('posmIons')]], st.posm) }) + fld('d_ptds', t('pjTds'), 'mg/L', st.ptds) + fld('d_pt', t('pjT'), '°C', st.pt) + fld('d_ff', t('ff'), '', st.ff, { ph: t('ffPh') }) + fld('d_pp', t('ppL'), 'bar', st.pp) +
+    fld('d_posm', t('posm'), '', '', { select: opts([['nacl', t('posmNa')], ['ions', t('posmIons')]], st.posm) }) + fld('d_ptds', t('pjTds'), 'mg/L', st.ptds) + fld('d_pt', t('pjT'), '°C', st.pt) + fld('d_ff', t('ff'), '', st.ff, { ph: t('ffPh') }) + fld('d_pp', t('ppL'), 'bar g', st.pp) +
     fld('d_vpsi', t('pVes'), '', '', { select: opts([['', t('pVesNone')]].concat(E.VESSEL_PSI.map(function (x) { return [String(x), x + ' psi (' + fmt(x / 14.50377, 1) + ' bar)']; })), st.vpsi) }) + '</div>' +
     '<div class="kpis" id="pjK"></div><div class="msgs" id="pjM"></div><div class="tblw" id="pjT"></div>' +
-    '<h3 style="margin-top:14px">' + esc(t('pwH')) + '</h3><div class="grid">' + fld('d_ps', t('pwS'), 'bar', st.ps) + fld('d_loss', t('pLoss'), 'bar', st.loss) + fld('d_etaP', t('pwEp'), '%', st.etaP) + fld('d_etaM', t('pwEm'), '%', st.etaM) +
-    fld('d_erd', t('pwErd'), '', '', { select: opts([['none', t('pwNone')], ['px', t('pwPx')]], st.erd) }) + '</div><div class="kpis" id="pwK"></div><div class="msgs" id="pwM"></div></div>' +
+    '<h3 style="margin-top:14px">' + esc(t('pwH')) + '</h3><div class="grid">' + fld('d_ps', t('pwS'), 'bar g', st.ps) + fld('d_loss', t('pLoss'), 'bar', st.loss) + fld('d_etaP', t('pwEp'), '%', st.etaP) + fld('d_etaM', t('pwEm'), '%', st.etaM) +
+    fld('d_erd', t('pwErd'), '', '', { select: opts([['none', t('pwNone')], ['px', t('pwPx')]], st.erd) }) + fld('d_pxMix', t('pxMix'), '%', st.pxMix) + fld('d_pxLub', t('pxLub'), '%', st.pxLub) + '</div><div class="kpis" id="pwK"></div><div class="msgs" id="pwM"></div>' +
+    '<h3 style="margin-top:14px">' + esc(t('pipeH')) + '</h3><div class="tblw" id="pipeT"></div><p class="muted" style="font-size:.8rem">' + esc(t('pipeNote')) + '</p></div>' +
     '<div class="card"><h2>' + esc(t('skidH')) + ' <span class="tag" id="skTag"></span></h2><div class="v3d" id="sk3d" style="min-height:340px"><div class="tbtn"><button type="button" id="pSide">' + esc(t('side')) + '</button><button type="button" id="pEnd">' + esc(t('end')) + '</button></div>' +
     hint3d([['lgFeed', '#1268d3'], ['lgPerm', '#16b9e0'], ['lgConc', '#c2561b']]) + '</div><p class="muted" id="skCap" hidden>' + esc(t('drawCap', { v: SKID_MAX })) + '</p></div></div></div>' +
     how(formula('N<sub>elements</sub> = Q<sub>permeate</sub> × 1000 / (flux × A<sub>element</sub>)  →  vessels = ⌈N / elements per vessel⌉') +
@@ -465,12 +468,15 @@ R.deploy = function (root) {
     var pk = '', pm = '', pt = '';
     if (o.split && o.flows) {
       var ions = null; if (st.posm === 'ions') { ions = {}; SC_IONS.forEach(function (x) { ions[x[0]] = num(S.scale[x[0]]) || 0; }); }
-      var pj = E.project({ memb: st.memb, feed: o.flows.feed, perm: o.flows.perm, tds: st.posm === 'ions' ? null : num(st.ptds), ions: ions, t: num(st.pt), stages: o.split, perPV: num(st.perPV), ff: num(st.ff), pp: num(st.pp), feedType: st.feedType, vesselPsi: num(st.vpsi) });
+      // isobaric ERD: the mixing raises the salinity the membranes see; the projection runs on the raised value
+      var inc = st.erd === 'px' ? E.pxInc(o.flows.feed, o.flows.perm, num(st.pxMix)) || 0 : 0;
+      if (ions && inc) Object.keys(ions).forEach(function (k) { ions[k] *= 1 + inc; });
+      var tdsIn = st.posm === 'ions' ? null : num(st.ptds), pj = E.project({ memb: st.memb, feed: o.flows.feed, perm: o.flows.perm, tds: tdsIn == null ? null : tdsIn * (1 + inc), ions: ions, t: num(st.pt), stages: o.split, perPV: num(st.perPV), ff: num(st.ff), pp: num(st.pp), feedType: st.feedType, vesselPsi: num(st.vpsi) });
       if (pj && pj.bad) pm = '<div class="msg bad">' + esc(t({ temp: 'pjTemp', hyd: 'pjHyd', ff: 'pjFf', pp: 'pjPp' }[pj.bad] || 'pjBad')) + '</div>';
       else if (pj) {
         var pl = function (key) { var m = pj.msgs.filter(function (x) { return x[1] === key; })[0]; return m ? (m[0] === 'ok' ? 'good' : 'bad') : ''; };
-        pk = kpi(t('pjPf'), fmt(pj.pf, 1), 'bar', 'hl') + kpi(t('pjCp'), fmt(pj.cp, 1), 'mg/L') + kpi(t('pjLeadK'), fmt(pj.lead.flux, 1), 'LMH', pl('pLead')) +
-          kpi(t('pjRecK'), fmt(pj.maxRec, 1), '%', pl('pElRec')) + kpi(t('pjDpK'), fmt(pj.maxDpPV, 2), 'bar', pl('pDpPV')) + kpi(t('pjPc'), fmt(pj.pConc, 1), 'bar');
+        pk = kpi(t('pjPf'), fmt(pj.pf, 1), 'bar g', 'hl') + kpi(t('pjCp'), fmt(pj.cp, 1), 'mg/L') + kpi(t('pjLeadK'), fmt(pj.lead.flux, 1), 'LMH', pl('pLead')) +
+          kpi(t('pjRecK'), fmt(pj.maxRec, 1), '%', pl('pElRec')) + kpi(t('pjDpK'), fmt(pj.maxDpPV, 2), 'bar', pl('pDpPV')) + kpi(t('pjPc'), fmt(pj.pConc, 1), 'bar g');
         pm = msgs(pj.msgs) + '<div class="msg info">' + t(pj.osm === 'ions' ? 'posmNote' : 'posmNaNote', { p: fmt(pj.pif, 2) }) + '</div>' + (Math.abs(pj.area - num(st.area)) > 0.5 ? '<div class="msg info">' + esc(t('pjArea', { a: fmt(pj.area, 1), b: fmt(num(st.area), 1) })) + '</div>' : '');
         pt = '<table class="tbl"><thead><tr>' + ['thEl', 'thFeed', 'thPerm', 'thRec', 'thFlux', 'thPin', 'thDp', 'thCp'].map(function (x) { return '<th>' + esc(t(x)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
           pj.els.map(function (e) { return '<tr><td>S' + e.stage + '-' + e.pos + '</td><td>' + fmt(e.feed, 2) + '</td><td>' + fmt(e.permD, 1) + '</td><td>' + fmt(e.rec, 1) + '</td><td>' + fmt(e.flux, 1) + '</td><td>' + fmt(e.pin, 1) + '</td><td>' + fmt(e.dp, 2) + '</td><td>' + fmt(e.cp, 1) + '</td></tr>'; }).join('') + '</tbody></table>';
@@ -478,18 +484,30 @@ R.deploy = function (root) {
     }
     var wk = '', wm = '';
     if (pj && !pj.bad) {
-      var pw = E.pump({ feed: o.flows.feed, perm: o.flows.perm, pf: pj.pf, pc: pj.pConc, ps: num(st.ps), loss: num(st.loss), etaP: num(st.etaP), etaM: num(st.etaM), erd: st.erd });
+      var pw = E.pump({ feed: o.flows.feed, perm: o.flows.perm, pf: pj.pf, pc: pj.pConc, ps: num(st.ps), loss: num(st.loss), etaP: num(st.etaP), etaM: num(st.etaM), erd: st.erd, pxMix: num(st.pxMix), pxLub: num(st.pxLub) });
       if (pw && pw.bad) wm = '<div class="msg bad">' + esc(t('pwBad')) + '</div>';
       else if (pw) {
         wk = kpi(t('pwHp'), fmt(pw.hp.elec, 1), 'kW', 'hl') + kpi(t('pwMot'), pw.hp.motor == null ? '—' : fmt(pw.hp.motor, pw.hp.motor < 1 ? 2 : pw.hp.motor < 10 ? 1 : 0), 'kW') +
           (pw.boost ? kpi(t('pwBo'), fmt(pw.boost.elec, 1), 'kW') + kpi(t('pwBoM'), pw.boost.motor == null ? '—' : fmt(pw.boost.motor, pw.boost.motor < 1 ? 2 : pw.boost.motor < 10 ? 1 : 0), 'kW') : '') +
           kpi(t('pwSec'), fmt(pw.sec, 2), 'kWh/m³');
-        wm = (pw.boost ? '<div class="msg info">' + esc(t('pwSave', { p: fmt((1 - pw.sec / pw.secNoErd) * 100, 0), s: fmt(pw.secNoErd, 2) })) + '</div>' : '') + '<div class="msg info">' + esc(t('pwNote')) + '</div>';
+        wm = (pw.boost ? '<div class="msg info">' + esc(t('pwSave', { p: fmt((1 - pw.sec / pw.secNoErd) * 100, 0), s: fmt(pw.secNoErd, 2) })) + '</div><div class="msg info">' + esc(t('pwMix', { p: fmt(pw.pxInc * 100, 2), l: fmt(pw.lub, 2) })) + '</div>' : '') + '<div class="msg info">' + esc(t('pwNote')) + '</div>';
+        var ns = E.npsha(num(st.ps), num(st.pt), num(st.ptds));
+        if (ns) { wk += kpi(t('npsh'), fmt(ns.h, 1), 'm', ns.h < 5 ? 'bad' : ''); wm += '<div class="msg ' + (ns.h < 5 ? 'bad' : 'info') + '">' + esc(t(ns.h < 5 ? 'npshLow' : 'npshMsg', { h: fmt(ns.h, 1), p: fmt(num(st.ps), 2), v: fmt(ns.pv, 3) })) + '</div>'; }
       }
     }
     $('pjK').innerHTML = pk; $('pjM').innerHTML = pm; $('pjT').innerHTML = pt; $('pwK').innerHTML = wk; $('pwM').innerHTML = wm;
+    $('w_d_pxMix').hidden = $('w_d_pxLub').hidden = st.erd !== 'px';
+    var pq = o.flows ? E.pipes(o.flows.feed, o.flows.perm) : null;
+    $('pipeT').innerHTML = pq ? '<table class="tbl"><thead><tr><th></th><th>' + esc(t('pipeQ')) + '</th><th>DN</th><th>' + esc(t('pipeV')) + '</th></tr></thead><tbody>' +
+      [['suction', 'pipeS', o.flows.feed], ['hp', 'pipeHp', o.flows.feed], ['perm', 'pipePerm', o.flows.perm], ['conc', 'pipeConc', o.flows.feed - o.flows.perm]].map(function (x) {
+        var r = pq[x[0]]; return '<tr><td>' + esc(t(x[1])) + '</td><td>' + fmt(x[2], 1) + '\u00a0m³/h</td><td>' + (r.dn ? 'DN\u00a0' + r.dn : '> DN\u00a0600 (ID ' + fmt(r.idNeed, 0) + '\u00a0mm)') + '</td><td>' + fmt(r.v, 2) + '\u00a0m/s <span class="muted">(' + esc(t('pipeMax')) + ' ' + E.VMAX[x[0]] + ')</span></td></tr>';
+      }).join('') + '</tbody></table>' : '';
+    if (pq) {   // material from the concentrate TDS (projection when it ran, else feed TDS x CF) and the stainless velocity floor
+      var ccT = pj && !pj.bad ? pj.cc : (num(st.ptds) > 0 ? num(st.ptds) / (1 - o.flows.perm / o.flows.feed) : null), mt = E.pipeMat(ccT), slow = ['hp', 'conc'].filter(function (k) { return pq[k].dn && pq[k].v < E.VMIN_SS; });
+      $('pipeT').innerHTML += (mt ? '<div class="msg info">' + esc(t(mt === 'hi' ? 'matHi' : 'matLo', { c: fmt(ccT, 0) })) + '</div>' : '') + (slow.length ? '<div class="msg warn">' + esc(t('pipeSlow', { v: E.VMIN_SS })) + '</div>' : '');
+    }
     $('pSide').setAttribute('aria-pressed', st.port === 'side'); $('pEnd').setAttribute('aria-pressed', st.port === 'end');
-    lastCfg = o.split ? { split: o.split.map(function (c) { return Math.min(c, SKID_MAX); }), perPV: Math.min(8, Math.round(num(st.perPV))), port: st.port } : null;
+    lastCfg = o.split ? { split: o.split.map(function (c) { return Math.min(c, SKID_MAX); }), perPV: Math.min(8, Math.round(num(st.perPV))), port: st.port, dia: num(st.area) < 10 ? 4 : 8 } : null;
     $('skCap').hidden = !(o.split && Math.max.apply(null, o.split) > SKID_MAX);
     clearTimeout(skT); if (lastCfg && skid3d) skT = setTimeout(function () { if (skid3d && lastCfg) skid3d.update(lastCfg); }, 250);
     save();
@@ -500,6 +518,9 @@ R.deploy = function (root) {
     var k = id.slice(2);
     if (FK.indexOf(k) >= 0) { if (e.type === 'input') flowInput(st, 'd_', k, e.target.value); }
     else st[k] = e.target.value;
+    if (k === 'memb' && E.MEMB[st.memb] && String(E.MEMB[st.memb].grade) !== String(st.grade)) {   // keep the grade check on the chosen element
+      st.grade = String(E.MEMB[st.memb].grade); $('d_grade').value = st.grade; TL.toast(t('gradeSync', { g: st.grade }));
+    }
     upd();
   };
   $('pSide').onclick = function () { st.port = 'side'; upd(); };
@@ -577,7 +598,8 @@ R.lsi = function (root) {
     };
     var fb = o.index === 'sdsi' && o.sd ? o.sd.band : o.band;
     var h = '<h2>' + esc(t('feedRes')) + '</h2><div class="kpis">' + kpi(t('phs'), fmt(o.index === 'sdsi' && o.sd ? o.sd.phs : o.phs, 2), '') + pair(o, o.index) + '</div>' +
-      '<div class="msg ' + fb[0] + '">' + esc(t(fb[1])) + '</div><div class="msg info">' + esc(t(o.index === 'sdsi' ? 'idxSd' : 'idxLsi')) + '</div>';
+      '<div class="msg ' + fb[0] + '">' + esc(t(fb[1])) + '</div><div class="msg info">' + esc(t(o.index === 'sdsi' ? 'idxSd' : 'idxLsi')) + '</div>' +
+      (o.warn || []).map(function (w) { return '<div class="msg warn">' + esc(t(w)) + '</div>'; }).join('');
     if (o.conc) {
       var c = o.conc, cb = c.index === 'sdsi' && c.sd ? c.sd.band : c.band, idxN = c.index === 'sdsi' ? 'S&DSI' : 'LSI';
       h += '<h2>' + esc(t('concRes')) + ' <span class="tag">CF ' + fmt(c.cf, 2) + '</span></h2><div class="kpis">' + kpi(t('phC'), fmt(c.ph, 2), '') + pair(c, c.index) + kpi('TDS', fmt(c.tds, 0), 'mg/L') + kpi(t('ionI'), fmt(c.I, 3), 'mol/L') + '</div>' +
@@ -804,7 +826,7 @@ R.tank = function (root) {
   function upd() {
     var o = E.tank({ mode: st.mode, d: num(st.d), h: num(st.h), l: num(st.l), w: num(st.w), q: num(st.q), hrt: num(st.hrt), fill: num(st.fill) });
     $('kO').innerHTML = !o ? '<div class="msg">' + esc(t('waitIn')) + '</div>' : '<div class="kpis">' + kpi(t('vol'), fmt(o.vol, 2), 'm³', 'hl') + kpi(t('liters'), fmt(o.liters, 0), 'L') +
-      (o.useful != null ? kpi(t('useful'), fmt(o.useful, 2), 'm³') : '') + (o.hNeed != null ? kpi(t('hNeed'), fmt(o.hNeed, 2), 'm') : '') + (o.hrt != null ? kpi(t('hrtRes'), fmt(o.hrt, 2), t('hr')) : '') + '</div>';
+      (o.useful != null ? kpi(t('useful'), fmt(o.useful, 2), 'm³') : '') + (o.hNeed != null ? kpi(t('hNeed'), fmt(o.hNeed, 2), 'm') : '') + (o.hrt != null ? kpi(t('hrtRes'), fmt(o.hrt, 2), t('hr')) : '') + '</div>' + (o.fillCap ? '<div class="msg warn">' + esc(t('fillCap')) + '</div>' : '');
     save();
   }
   root.oninput = function (e) { var k = (e.target.id || '').slice(2); if (k in st) { st[k] = e.target.value; upd(); } };
@@ -848,7 +870,7 @@ R.units = function (root) {
 };
 
 /* ---------------- 10. plant 3D ---------------- */
-var EQ = [['tank'], ['units'], ['sdi'], ['dosing'], ['sdi'], ['deploy'], ['deploy'], ['recovery'], ['tank'], ['tank']];
+var EQ = [['tank'], ['deploy'], ['sdi'], ['dosing'], ['sdi'], ['deploy'], ['deploy'], ['recovery'], ['tank'], ['tank']];
 R.plant = function (root) {
   var sel = -1;
   root.innerHTML = '<div class="plant"><div class="v3d" id="pl3d"><div class="tbtn"><button type="button" id="plReset" aria-label="Reset view">⟲</button></div>' +

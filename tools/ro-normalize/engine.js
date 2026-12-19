@@ -16,6 +16,8 @@
   var T0 = 298.15, KELVIN = 273.15;
   var DEF = {
     tdsFactor: 0.67,   // mg/L per uS/cm (typical brackish water 0.55-0.75; set it from a lab TDS / EC pair)
+    tdsFactorP: null,  // permeate factor (low-TDS water is mostly NaCl/HCO3: often 0.45-0.55); blank = tdsFactor
+    tdsFactorC: null,  // concentrate factor (often 0.70-0.80); blank = tdsFactor
     osmModel: 'filmtec', // 'filmtec' = DuPont FilmTec manual 45-D01504 Eq. 75/76 (normalization section); 'linear' = osmK below
     osmK: 0.69,        // linear model only: bar per 1000 mg/L TDS at 25 degC (~1 psi per 100 mg/L; NaCl-rich seawater ~0.77)
     dpExp: 1.7,        // exponent of the feed-concentrate average flow in the dP correction (FilmTec manual Eq. 67: dP ~ qfc^1.7)
@@ -41,6 +43,7 @@
     Object.keys(DEF).forEach(function (k) { r[k] = o[k] != null && o[k] !== '' ? o[k] : DEF[k]; });
     ['refN', 'trail'].forEach(function (k) { var x = num(r[k]); r[k] = x != null && x >= 1 ? Math.round(x) : DEF[k]; });
     ['tdsFactor', 'osmK', 'dpExp', 'balTol'].forEach(function (k) { var x = num(r[k]); r[k] = x != null && x > 0 ? x : DEF[k]; });
+    ['tdsFactorP', 'tdsFactorC'].forEach(function (k) { var x = num(r[k]); r[k] = x != null && x > 0 ? x : r.tdsFactor; });
     if (r.osmModel !== 'linear') r.osmModel = 'filmtec';
     r.K = num(o.K);           // membrane TCF constant; null -> default 2640 / 3020
     return r;
@@ -73,8 +76,8 @@
     if (qf == null && qc != null && qp != null) qf = qp + qc;
     if (qc == null) miss.push('qc');
     var Cf = g('tdsf') != null ? g('tdsf') : tds(g('ecf'), o.tdsFactor);
-    var Cp = g('tdsp') != null ? g('tdsp') : tds(g('ecp'), o.tdsFactor);
-    var Cc = g('tdsc') != null ? g('tdsc') : tds(g('ecc'), o.tdsFactor);
+    var Cp = g('tdsp') != null ? g('tdsp') : tds(g('ecp'), o.tdsFactorP);
+    var Cc = g('tdsc') != null ? g('tdsc') : tds(g('ecc'), o.tdsFactorC);
     if (Cf == null) miss.push('ecf');
     if (Cp == null) miss.push('ecp');
     if (miss.length) return { ok: false, miss: miss };
@@ -91,7 +94,10 @@
     var warn = [];
     if (qf != null && g('qf') != null && g('qc') != null && Math.abs(qf - qp - qc) / qf * 100 > o.balTol) warn.push('flow');
     if (Cc != null) { var sb = (qp * Cp + qc * Cc) / ((qp + qc) * Cf); if (Math.abs(sb - 1) * 100 > o.balTol) warn.push('salt'); }
-    var R = qp / qf, dP = pf - pc;
+    var R = qp / qf, dP = pf - pc, pi = g('pi'), dP1 = null, dP2 = null;
+    // interstage pressure (stage-1 concentrate = stage-2 feed): splits the dP, so fouling at the lead end (biofouling,
+    // particles) and scaling at the tail end show separately instead of averaging out in the total
+    if (pi != null) { if (pi < pf && pi > pc) { dP1 = pf - pi; dP2 = pi - pc; } else warn.push('pi'); }
     var method = o.cfc === 'auto' ? (Cc != null ? 'arith' : 'log') : o.cfc;
     if (method === 'arith' && Cc == null) method = 'log';
     var Cfc = method === 'arith' ? (Cf + Cc) / 2 : logMean(Cf, R);
@@ -99,7 +105,7 @@
     var NDP = pf - dP / 2 - pp - (pifc - pip);
     return {
       ok: NDP > 0, miss: [], bad: NDP > 0 ? null : 'ndp', warn: warn, ppMissing: ppMissing,
-      T: T, qp: qp, qc: qc, qf: qf, R: R, pf: pf, pc: pc, pp: pp, dP: dP,
+      T: T, qp: qp, qc: qc, qf: qf, R: R, pf: pf, pc: pc, pp: pp, dP: dP, dP1: dP1, dP2: dP2,
       Cf: Cf, Cp: Cp, Cc: Cc, Cfc: Cfc, cfcMethod: method, pifc: pifc, pip: pip, NDP: NDP,
       TCF: tcf(T, o.K), K: kOf(T, o.K), SP: Cp / Cf * 100, rej: (1 - Cp / Cf) * 100, qavg: (qf + qc) / 2
     };
@@ -113,11 +119,18 @@
     o = opt(o);
     var npf = a.qp * (s.NDP / a.NDP) * (a.TCF / s.TCF);
     var nsp = a.SP * (a.qp / s.qp) * (a.TCF / s.TCF) * (s.Cfc / s.Cf) / (a.Cfc / a.Cf);
-    var ndp = a.dP * Math.pow(s.qavg / a.qavg, o.dpExp);
-    return {
+    var fq = Math.pow(s.qavg / a.qavg, o.dpExp), ndp = a.dP * fq;
+    var out = {
       npf: npf, nsp: nsp, nrej: 100 - nsp, ndp: ndp,
-      dNpf: (npf / s.qp - 1) * 100, dNsp: (nsp / s.SP - 1) * 100, dNdp: s.dP > 0 ? (ndp / s.dP - 1) * 100 : null
+      dNpf: (npf / s.qp - 1) * 100, dNsp: (nsp / s.SP - 1) * 100, dNdp: s.dP > 0 ? (ndp / s.dP - 1) * 100 : null,
+      ndp1: null, ndp2: null, dNdp1: null, dNdp2: null
     };
+    // per stage: the same flow correction (the stage flows move together with the train flow)
+    [1, 2].forEach(function (i) {
+      var x = a['dP' + i], b = s['dP' + i];
+      if (x != null && b > 0) { out['ndp' + i] = x * fq; out['dNdp' + i] = (x * fq / b - 1) * 100; }
+    });
+    return out;
   }
 
   // Baseline from several logs: the mean of each quantity the normalization uses.
@@ -126,6 +139,7 @@
     if (list.length === 1) return list[0];
     var r = Object.assign({}, list[0], { n: list.length });
     AVG.forEach(function (k) { r[k] = list.reduce(function (t, s) { return t + s[k]; }, 0) / list.length; });
+    ['dP1', 'dP2'].forEach(function (k) { var v = list.map(function (s) { return s[k]; }).filter(function (x) { return x != null; }); r[k] = v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; });
     return r;
   }
   function stamp(l) { return String(l.date || '') + 'T' + String(l.time || '00:00'); }
@@ -185,10 +199,13 @@
   function assess(row, project) {
     if (!row) return null;
     var L = limitsOf(project), n = row.n;
-    var lv = { npf: levelOf(n.dNpf, L.npf, -1), nsp: levelOf(n.dNsp, L.nsp, 1), ndp: levelOf(n.dNdp, L.ndp, 1) };
+    // dP: the worst of the total and the per-stage values (a stage-1 rise can hide in the total)
+    var dps = [[n.dNdp, 0], [n.dNdp1, 1], [n.dNdp2, 2]].filter(function (x) { return x[0] != null && isFinite(x[0]); });
+    var dw = dps.length ? dps.reduce(function (a, b) { return b[0] > a[0] ? b : a; }) : [n.dNdp, 0];
+    var lv = { npf: levelOf(n.dNpf, L.npf, -1), nsp: levelOf(n.dNsp, L.nsp, 1), ndp: levelOf(dw[0], L.ndp, 1) };
     var all = [lv.npf, lv.nsp, lv.ndp];
     return { levels: lv, limits: L, level: all.indexOf('act') > -1 ? 'act' : all.indexOf('watch') > -1 ? 'watch' : 'ok',
-      dNpf: n.dNpf, dNsp: n.dNsp, dNdp: n.dNdp };
+      dNpf: n.dNpf, dNsp: n.dNsp, dNdp: n.dNdp, dNdp1: n.dNdp1, dNdp2: n.dNdp2, dpWorst: dw[0], dpStage: dw[1] };
   }
 
   // Verdict on the mean change of the last n rows: one spike or one bad reading cannot flip it.
@@ -199,7 +216,7 @@
       var v = last.map(function (r) { return r.n[k]; }).filter(function (x) { return x != null && isFinite(x); });
       return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null;
     };
-    var a = assess({ n: { dNpf: m('dNpf'), dNsp: m('dNsp'), dNdp: m('dNdp') } }, project);
+    var a = assess({ n: { dNpf: m('dNpf'), dNsp: m('dNsp'), dNdp: m('dNdp'), dNdp1: m('dNdp1'), dNdp2: m('dNdp2') } }, project);
     a.trail = last.length;
     return a;
   }

@@ -153,5 +153,15 @@ near('FilmTec example: normalized permeate 144 m3/h', E.normalize(fa0, fs0, {}).
 near('num: decimal comma 1,5', E.num('1,5'), 1.5, 1e-12);
 near('num: thousands 1,500', E.num('1,500'), 1500, 1e-12);
 near('num: Arabic-Indic digits', E.num('١٢٠٫٥'), 120.5, 1e-12);
+// per-stage dP from the interstage pressure; verdict on the worst stage
+const S2 = Object.assign({}, S, { pi: 11.6 }), A2 = Object.assign({}, A, { pf: 12.5, pi: 11.9, pc: 11.2 });
+const s2 = E.state(S2, P), a2 = E.state(A2, P), n2 = E.normalize(a2, s2, P);
+near('stage dP1 = Pf - Pi', s2.dP1, 0.4, 1e-9); near('stage dP2 = Pi - Pc', s2.dP2, 0.6, 1e-9);
+near('NdP1 uses the train flow correction', n2.ndp1, 0.6 * Math.pow(s2.qavg / a2.qavg, 1.5), 1e-9);
+const as2 = E.assess({ n: { dNpf: 0, dNsp: 0, dNdp: 8, dNdp1: 20, dNdp2: 0 } }, {});
+check('stage-1 dP rise acts even when the total is under the limit', as2.levels.ndp === 'act' && as2.dpStage === 1);
+check('interstage pressure outside Pf..Pc -> warning, ignored', (function () { const x = E.state(Object.assign({}, S, { pi: 13 }), P); return x.dP1 == null && x.warn.indexOf('pi') > -1; })());
+near('permeate TDS factor used for Cp', E.state(S, Object.assign({}, P, { tdsFactorP: 0.5 })).Cp, 15, 1e-9);
+near('blank permeate factor -> feed factor', E.state(S, P).Cp, 30 * 0.67, 1e-9);
 
 console.log(ok ? 'ALL OK' : 'SOME FAILED'); process.exit(ok ? 0 : 1);

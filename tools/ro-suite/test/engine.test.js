@@ -167,7 +167,7 @@ eq('SMBS practical', E.smbs(1).dose, 3.0); eq('SMBS theory', E.smbs(1).theo, 1.3
 var pw0 = E.pump({ feed: 100, perm: 45, pf: 59.1, ps: 2, etaP: 80, etaM: 95 });
 eq('pump hydraulic kW', pw0.hp.hyd, 158.61, 0.01); eq('pump electrical kW', pw0.elec, 208.70, 0.01); eq('pump SEC', pw0.sec, 4.638, 0.001);
 eq('pump IEC motor (198.3 kW shaft + 10 %)', pw0.hp.motor, 250);
-var pw1 = E.pump({ feed: 100, perm: 45, pf: 59.1, ps: 2, etaP: 80, etaM: 95, erd: 'px', pc: 57.5 });
+var pw1 = E.pump({ feed: 100, perm: 45, pf: 59.1, ps: 2, etaP: 80, etaM: 95, erd: 'px', pc: 57.5, pxLub: 0 });
 eq('PX: HP on permeate flow', pw1.hp.q, 45); eq('PX: booster lifts 56.7 -> 59.1 bar', pw1.boost.dp, 2.4, 1e-9);
 eq('PX SEC', pw1.sec, 2.194, 0.001); eq('PX keeps the no-ERD SEC', pw1.secNoErd, pw0.sec, 1e-9);
 eq('pump bad efficiency', E.pump({ feed: 10, perm: 5, pf: 10, etaP: 120 }).bad, 'eta');
@@ -217,6 +217,21 @@ eq('dosing pump smaller than dose x (1 + SF) flagged', E.dose(1000, { dose: 5, c
 eq('deploy: absurd flux refused (dBig), no NaN', E.deploy({ feed: 100, perm: 50, order: ['perm', 'feed'], flux: 0.0001, area: 37.2, perPV: 6, stages: 2 }).msgs[0][1], 'dBig');
 eq('deploy: huge flux still gives >= 1 vessel', E.deploy({ feed: 100, perm: 50, order: ['perm', 'feed'], flux: 1e12, area: 37.2, perPV: 6, stages: 1 }).vessels, 1);
 eq('vessels: count over limit flagged', E.vessels(6, 1e12).big, true);
+var pw2 = E.pump({ feed: 100, perm: 45, pf: 59.1, ps: 2, etaP: 80, etaM: 95, erd: 'px', pc: 57.5 });
+eq('PX lubrication 1.5 % of 55: HP pump makes it up', pw2.hp.q, 45.825, 1e-9); eq('PX lubrication: booster carries the rest', pw2.boost.q, 54.175, 1e-9);
+eq('PX mixing 5 % x recovery 45 % = 2.25 % feed salinity rise', pw2.pxInc, 0.0225, 1e-12);
+eq('Antoine: water vapour pressure 25 degC = 0.0317 bar', E.vapour(25), 0.03167, 0.0002);
+eq('NPSHa at 2 bar(g), 25 degC, fresh water = 30.6 m', E.npsha(2, 25, 0).h, (2 + 1.01325 - E.vapour(25)) * 1e5 / (E.rho(25, 0) * 9.80665), 1e-9);
+eq('NPSHa ~30.6 m', E.npsha(2, 25, 0).h, 30.6, 0.15);
+eq('pipe 100 m3/h at max 3 m/s -> DN 125', E.pipe(100, 3).dn, 125);
+eq('pipe 100 m3/h at max 1.5 m/s -> DN 150 (1.49 m/s)', E.pipe(100, 1.5).dn, 150);
+eq('LSI: pH 13 flagged', E.lsi({ ph: 13, tds: 1000, t: 25, ca: 200, alk: 150 }).warn.indexOf('lsiPh') > -1, true);
+eq('LSI: Ca + alk above twice the TDS flagged', E.lsi({ ph: 7.5, tds: 100, t: 25, ca: 200, alk: 150 }).warn.indexOf('lsiSum') > -1, true);
+eq('gpg = 64.79891 mg / US gal', E.convert('concentration', 1, 'gpg', 'mg/L'), 64.79891 / 3.785411784, 1e-6);
+eq('Imp gpm = 4.54609 L/min', E.convert('flow', 1, 'Imp gpm', 'L/min'), 4.54609, 1e-6);
+eq('pipe material: concentrate 5,000 mg/L -> 316L', E.pipeMat(5000), 'lo'); eq('pipe material: 60,000 mg/L -> 904L / 254 SMO', E.pipeMat(60000), 'hi');
+var pjB = E.project({ memb: 'BW30-400', feed: 100, perm: 85, tds: 1500, t: 35, stages: [8, 4], perPV: 6, ff: 1, pp: 0, feedType: 'well' });
+eq('flux balance: high-recovery 2-stage BW gives the remedy note', !!(pjB && pjB.msgs && pjB.msgs.some(function (m) { return m[1] === 'pBal'; })), true);
 
 if (fails) { console.log(fails + ' of ' + n + ' checks FAILED'); process.exit(1); }
 console.log('ALL OK (' + n + ' checks)');

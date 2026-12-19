@@ -1,7 +1,7 @@
 /* TrueLoop RE adaptor - page logic: dimension table, live 2D drawings (SVG from engine.layout), 3D hand-off, PDF (jsPDF), storage. */
 (function () {
 'use strict';
-var VER = '2026.12.19.3', KEY = 'tl_re_adaptor', WA = 'https://wa.me/966560861304?text=', MAXD = 6;
+var VER = '2026.12.19.4', KEY = 'tl_re_adaptor', WA = 'https://wa.me/966560861304?text=', MAXD = 6;
 var E = window.REAdaptor;
 
 var D = {
@@ -351,7 +351,7 @@ function exportPdf() {
     doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor.apply(doc, MUTED);
     notes.forEach(function (s, i) { var ls = doc.splitTextToSize((i + 1) + '. ' + s, TW); doc.text(ls, TX, ny); ny += ls.length * 2.9; });
     // title block
-    var bh = 37, by = PH - M - bh, bx = TX - 2, bw = PW - M - bx;
+    var bh = 39.5, by = PH - M - bh, bx = TX - 2, bw = PW - M - bx;
     doc.setDrawColor.apply(doc, INK); doc.setLineWidth(0.4); doc.rect(bx, by, bw, bh);
     doc.setLineWidth(0.15);
     var rowY = [by + 9, by + 16, by + 23, by + 30]; rowY.forEach(function (yy) { doc.line(bx, yy, bx + bw, yy); });
@@ -370,7 +370,8 @@ function exportPdf() {
     cell('SCALE (A4)', '1:' + S0, bx + bw * 0.5, by + 23, bw * 0.25, { size: 7, bold: true });
     cell('SHEET', '1 / 1', bx + bw * 0.75, by + 23, bw * 0.25, { size: 7 });
     doc.setFont('helvetica', 'normal'); doc.setFontSize(5.6); doc.setTextColor.apply(doc, MUTED);
-    doc.text(['General tolerances ISO 2768-m unless agreed · Material: as the existing part', 'Seal Ø and O-ring grooves: fit to be agreed (e.g. spigot f7, groove +0.1/0, Ra 0.8) · Part works under vessel pressure: confirm material and wall'], bx + 1.5, by + 33.4);
+    // wrapped to the block width (the long line ran past the page edge)
+    doc.text(doc.splitTextToSize('General tolerances ISO 2768-m unless agreed · Material: as the existing part. Seal Ø and O-ring grooves: fit to be agreed (e.g. spigot f7, groove +0.1/0, Ra 0.8) · Part works under vessel pressure: confirm material and wall.', bw - 3), bx + 1.5, by + 32.4, { lineHeightFactor: 1.15 });
     var name = 'TrueLoop_adaptor_' + date + '.pdf';
     doc.save(name);
     window.__lastPdf = { name: name, scale: S0, pages: doc.getNumberOfPages() };
