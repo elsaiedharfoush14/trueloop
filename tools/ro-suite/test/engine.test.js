@@ -118,11 +118,18 @@ eq('fig42 last ~3300 gpd', pj.els[11].permD * 264.172, 3300, 3300 * 0.15);
 eq('fig42 12 elements', pj.els.length, 12);
 eq('fig42 dP < 1 bar', pj.maxDpEl < 1, true);
 
-// Seawater (Umluj RO-04 operating point: 62.5 m3/h permeate of 156.3 m3/h feed, 41,000 mg/L): pressure must sit above
+// Seawater (62.5 m3/h permeate of 156.3 m3/h feed, 41,000 mg/L): pressure must sit above
 // the concentrate osmotic pressure (~50 bar); a constant-B salt passage once let the solver settle on a 15 bar branch.
 var swp = E.project({ memb: 'SW30HRLE-400', feed: 156.3, perm: 62.5, tds: 41000, t: 25, stages: [20], perPV: 6, ff: 1, pp: 0.3, feedType: 'sea_open_conv' });
 eq('SWRO 41,000 mg/L 40 % feed pressure 55-70 bar', swp.pf > 55 && swp.pf < 70, true);
 eq('SWRO last element NDP positive', swp.els[5].ndp > 0, true);
+
+// Osmotic pressure from a full analysis (FilmTec Eq. 53) is lower than TDS-as-NaCl for sulfate / calcium water,
+// so the projected feed pressure drops (illustrative water, not a real site).
+var gw = { na: 300, k: 5, mg: 60, ca: 200, hco3: 20, no3: 10, cl: 500, so4: 700, sio2: 20 };
+var gNa = E.project({ memb: 'BW30-400', feed: 100, perm: 80, tds: E.ionic(gw).tds, t: 25, stages: [9, 5], perPV: 6, ff: 0.85, pp: 0 });
+var gIo = E.project({ memb: 'BW30-400', feed: 100, perm: 80, ions: gw, t: 25, stages: [9, 5], perPV: 6, ff: 0.85, pp: 0 });
+eq('ions path used', gIo.osm, 'ions'); eq('ions give lower feed pressure than NaCl', gIo.pf < gNa.pf - 0.5, true);
 
 // ---- P3: scaling (FilmTec 2.4.3-2.4.7; USBR WQeval example water at 15 degC)
 var uw = { na: 93, k: 9, ca: 196.3, mg: 120.4, ba: 0.1426, sr: 0.120, cl: 1.9, f: 0.5, hco3: 169.2, so4: 953, no3: 10, sio2: 13 };

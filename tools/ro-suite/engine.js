@@ -151,7 +151,8 @@
                                   0.070 - 0.0001 (pi - 200) up to 400 psi                                  Eq. 68-70
      SW elements are taken with a constant A. Each preset is scaled so that one element at its standard test conditions
      (data sheet) makes exactly its rated permeate; salt passage uses a B value fitted to the rated rejection
-     (salt flux = B (Cfc pf - Cp), the solution-diffusion model of Eq. 45-46). Osmotic pressure from TDS as NaCl.
+     (salt flux = B (Cfc pf - Cp), the solution-diffusion model of Eq. 45-46). Osmotic pressure from the full ion analysis
+     when given (Eq. 53, sum of all molalities), else from TDS as NaCl (higher, so conservative for brackish water rich in SO4 / Ca).
      This is a screening projection with the published equations, not a replacement for WAVE. */
   var GPM = 4.402868, PSI = 14.50377, LMH_GFD = 1.69779, FT2 = 10.76391;
   E.MEMB = {   // rated permeate gpd, test pressure psi, test NaCl mg/L, test recovery, rated rejection %, area ft2, A shape
@@ -208,11 +209,17 @@
      piF (optional feed osmotic pressure, bar, instead of TDS) */
   E.project = function (inp) {
     var d = E.MEMB[inp.memb]; if (!d || !pos(inp.feed) || !pos(inp.perm) || inp.perm >= inp.feed || !ok(inp.t)) return null;
-    if (!pos(inp.tds) && !pos(inp.piF)) return null;
+    if (!pos(inp.tds) && !pos(inp.piF) && !inp.ions) return null;
     var st = (inp.stages || []).map(Math.round).filter(function (v) { return v >= 1; }), n = Math.round(inp.perPV || 0);
     if (!st.length || !(n >= 1)) return null;
     var m = E.calibrate(inp.memb), ff = pos(inp.ff) ? inp.ff : 1, pp = (ok(inp.pp) ? inp.pp : 0) * PSI;
-    var piF0 = pos(inp.piF) ? inp.piF * PSI : null, tds = pos(inp.tds) ? inp.tds : inp.piF * PSI / E.osmNaCl(1, inp.t);
+    var piF0 = pos(inp.piF) ? inp.piF * PSI : null, tds = pos(inp.tds) ? inp.tds : inp.piF * PSI / E.osmNaCl(1, inp.t), osm = piF0 != null ? 'given' : 'nacl';
+    if (piF0 == null && inp.ions) {   // FilmTec Eq. 53 with the real analysis: sum of the molalities of all ions (and silica)
+      var an = E.ionic(inp.ions), sm = 0;
+      Object.keys(an.mol).forEach(function (k) { sm += an.mol[k]; });
+      sm += (pos(inp.ions.sio2) ? inp.ions.sio2 : 0) / 60084;
+      if (sm > 0) { if (!pos(inp.tds)) tds = an.tds; piF0 = 1.12 * (273 + inp.t) * sm * tds / an.tds; osm = 'ions'; }
+    }
     var target = inp.perm * GPM * 1440;   // gpd
     function run(Pf) {
       var q = inp.feed * GPM, P = Pf, C = tds, els = [], tot = 0, salt = 0, stg = [];
@@ -235,7 +242,7 @@
     if (run(hi).perm < target) return { bad: 'pressure' };
     for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; res = run(mid); if (res.perm < target) lo = mid; else hi = mid; }
     res = run(hi);
-    var out = { pf: hi / PSI, perm: res.perm / 1440 / GPM, cp: res.cp, cc: res.conc, pConc: res.pout / PSI, memb: d, area: d.s / FT2, ff: ff };
+    var out = { osm: osm, pif: (piF0 != null ? piF0 : E.osmNaCl(tds, inp.t)) / PSI, pf: hi / PSI, perm: res.perm / 1440 / GPM, cp: res.cp, cc: res.conc, pConc: res.pout / PSI, memb: d, area: d.s / FT2, ff: ff };
     out.rej = (1 - res.cp / tds) * 100;
     out.stages = res.stages;
     out.els = res.els.map(function (e) {

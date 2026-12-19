@@ -50,6 +50,10 @@ const ROOT = path.join(__dirname, '..', '..', '..'), PORT = 8771, OUT = process.
     await pg.waitForTimeout(150); t = await pg.textContent('#cOut');
     check('scale: USBR water I 0.0432, CaSO4 feed 27.2 %, BaSO4 concentrate over limit', t.includes('0.0432') && t.includes('27.2') && /BaSO₄ in the concentrate/.test(t));
     await shot(pg, 'scale_en');
+    await pg.goto(URL + '#deploy'); await pg.waitForTimeout(300);
+    await pg.selectOption('#d_posm', 'ions'); await pg.waitForTimeout(150);
+    check('deploy projection: osmotic pressure from the Scaling analysis', /from the full analysis/.test(await pg.textContent('#pjM')) && await pg.isHidden('#w_d_ptds'));
+    await pg.selectOption('#d_posm', 'nacl');
 
     await pg.goto(URL + '#sdi'); await pg.waitForTimeout(200);
     await pg.fill('#s_tiS', '30'); await pg.fill('#s_tfM', '1'); await pg.fill('#s_tfS', '0'); await pg.waitForTimeout(100);

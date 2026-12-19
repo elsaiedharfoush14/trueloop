@@ -113,6 +113,7 @@ ar: {
   scOk: 'كل الأملاح تحت حدود FilmTec عند الـ recovery ده من غير antiscalant.', scLimit: 'أقصى recovery من غير antiscalant ≈ \u2066{r} %\u2069، والملح اللي بيحدده \u2066{s}\u2069.',
   scNote: 'الـ Ksp للـ CaSO₄ والـ BaSO₄ من معادلات USBR لرسومات DuPont، والـ SrSO₄ والـ CaF₂ والسيليكا متقرية من رسومات كتالوج FilmTec. الحسبة بتفترض rejection 100 %. الـ Al والـ Fe لازم يكونوا أقل من \u20660.05 mg/L\u2069.',
   pjH: 'Projection عنصر بعنصر (معادلات FilmTec)', pjP: 'بيحسب ضغط الـ feed والـ flux والـ recovery والـ ΔP لكل element بمعادلات كتالوج FilmTec. ده للمراجعة السريعة ومش بديل عن WAVE.',
+  posm: 'الضغط الأسموزي من', posmNa: 'الـ TDS كـ NaCl (أحوط)', posmIons: 'التحليل الكامل في أداة الـ Scaling (أدق)', posmNote: 'الضغط الأسموزي من التحليل الكامل: \u2066π<sub>f</sub> = {p} bar\u2069.', posmNaNote: 'الضغط الأسموزي من الـ TDS كأنه NaCl (\u2066{p} bar\u2069). لو المياه فيها sulfate وcalcium كتير ده بيطلّع الضغط أعلى من الحقيقي؛ دخّل التحليل في أداة الـ Scaling واختار «التحليل الكامل».',
   memb: 'الـ element', ff: 'Flow factor', ffPh: '1 جديد · 0.85 بعد 3 سنين', ppL: 'ضغط الـ permeate', pjTds: 'TDS الـ feed', pjT: 'الحرارة',
   pjPf: 'ضغط الـ feed المحسوب', pjCp: 'TDS الـ permeate', pjLeadK: 'Flux أول element', pjRecK: 'أعلى recovery لـ element', pjDpK: 'أعلى ΔP لـ vessel', pjPc: 'ضغط الـ concentrate',
   pjBad: 'الضغط المطلوب كبير جداً: الـ array أو الـ element مش مناسبين للتصرف ده.', pjArea: 'مساحة الـ element المختار \u2066{a} m²\u2069 مش زي اللي فوق \u2066{b} m²\u2069، فالـ flux هنا هيختلف.',
@@ -223,6 +224,7 @@ en: {
   scOk: 'All salts are below the FilmTec limits at this recovery without antiscalant.', scLimit: 'Highest recovery without antiscalant ≈ {r} %, limited by {s}.',
   scNote: 'Ksp for CaSO₄ and BaSO₄ from the USBR fits of the DuPont charts; SrSO₄, CaF₂ and silica read from the FilmTec manual charts. Assumes 100 % rejection. Al and Fe must stay below 0.05 mg/L.',
   pjH: 'Element-by-element projection (FilmTec equations)', pjP: 'Feed pressure, flux, recovery and ΔP of every element with the FilmTec manual equations. A quick check, not a replacement for WAVE.',
+  posm: 'Osmotic pressure from', posmNa: 'TDS as NaCl (conservative)', posmIons: 'Full analysis in the Scaling tool (closer)', posmNote: 'Osmotic pressure from the full analysis: π<sub>f</sub> = {p} bar.', posmNaNote: 'Osmotic pressure from TDS as NaCl ({p} bar). For water rich in sulfate and calcium this overstates the pressure; enter the analysis in the Scaling tool and pick "Full analysis".',
   memb: 'Element', ff: 'Flow factor', ffPh: '1 new · 0.85 after 3 years', ppL: 'Permeate pressure', pjTds: 'Feed TDS', pjT: 'Temperature',
   pjPf: 'Calculated feed pressure', pjCp: 'Permeate TDS', pjLeadK: 'Lead element flux', pjRecK: 'Highest element recovery', pjDpK: 'Highest vessel ΔP', pjPc: 'Concentrate pressure',
   pjBad: 'The pressure needed is too high: the array or element does not suit this flow.', pjArea: 'The selected element area {a} m² differs from the area above ({b} m²), so the flux here differs.',
@@ -261,7 +263,7 @@ function icon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentC
 /* ---------------- state ---------------- */
 var DEF = {
   recovery: { feed: '100', perm: '50', rec: '', conc: '', order: ['perm', 'feed'], tf: '1000', tc: '', trec: '75', torder: ['trec', 'tf'] },
-  deploy: { feed: '100', perm: '50', rec: '', conc: '', order: ['perm', 'feed'], flux: '20', area: '37.2', perPV: '6', mode: 'flux', vessels: '', feedType: 'well', stages: '2', last: '', grade: '41', pressure: '', port: 'side', memb: 'BW30-400', ptds: '1500', pt: '25', ff: '1', pp: '0' },
+  deploy: { feed: '100', perm: '50', rec: '', conc: '', order: ['perm', 'feed'], flux: '20', area: '37.2', perPV: '6', mode: 'flux', vessels: '', feedType: 'well', stages: '2', last: '', grade: '41', pressure: '', port: 'side', memb: 'BW30-400', ptds: '1500', pt: '25', ff: '1', pp: '0', posm: 'nacl' },
   vessel: { perPV: '6', count: '12' },
   lsi: { ph: '7.6', tds: '1500', t: '25', ca: '180', caUnit: 'caco3', alk: '150', alkUnit: 'caco3', rec: '75', I: '' },
   scale: { ca: '120', mg: '40', na: '300', k: '10', ba: '0.01', sr: '1', hco3: '250', so4: '450', cl: '320', f: '0.5', no3: '10', sio2: '25', ph: '7.5', t: '25', rec: '75' },
@@ -420,7 +422,7 @@ R.deploy = function (root) {
     '<div style="display:grid;gap:16px;align-content:start;min-width:0"><div class="card"><div class="kpis" id="dKpi"></div><div class="msgs" id="dMsg"></div><p class="muted" style="font-size:.8rem">' + esc(t('dNote')) + '</p></div>' +
     '<div class="card"><h2>' + esc(t('pjH')) + '</h2><p class="muted">' + esc(t('pjP')) + '</p><div class="grid">' +
     fld('d_memb', t('memb'), '', '', { select: opts(Object.keys(E.MEMB).map(function (k) { var m = E.MEMB[k]; return [k, k + ' (' + m.s + ' ft²)']; }), st.memb) }) +
-    fld('d_ptds', t('pjTds'), 'mg/L', st.ptds) + fld('d_pt', t('pjT'), '°C', st.pt) + fld('d_ff', t('ff'), '', st.ff, { ph: t('ffPh') }) + fld('d_pp', t('ppL'), 'bar', st.pp) + '</div>' +
+    fld('d_posm', t('posm'), '', '', { select: opts([['nacl', t('posmNa')], ['ions', t('posmIons')]], st.posm) }) + fld('d_ptds', t('pjTds'), 'mg/L', st.ptds) + fld('d_pt', t('pjT'), '°C', st.pt) + fld('d_ff', t('ff'), '', st.ff, { ph: t('ffPh') }) + fld('d_pp', t('ppL'), 'bar', st.pp) + '</div>' +
     '<div class="kpis" id="pjK"></div><div class="msgs" id="pjM"></div><div class="tblw" id="pjT"></div></div>' +
     '<div class="card"><h2>' + esc(t('skidH')) + ' <span class="tag" id="skTag"></span></h2><div class="v3d" id="sk3d" style="min-height:340px"><div class="tbtn"><button type="button" id="pSide">' + esc(t('side')) + '</button><button type="button" id="pEnd">' + esc(t('end')) + '</button></div>' +
     hint3d([['lgFeed', '#1268d3'], ['lgPerm', '#16b9e0'], ['lgConc', '#c2561b']]) + '</div></div></div></div>' +
@@ -431,7 +433,7 @@ R.deploy = function (root) {
       '<p>' + (TL.lang === 'ar' ? 'الـ vessels بتتوزع على الـ stages بنسبة 2:1 أو 4:2:1، والـ concentrate لكل vessel بيتحسب على vessels آخر stage (اللي الـ concentrate بيطلع منها فعلاً). الحدود من جدول DuPont FilmTec لعناصر 8 بوصة حسب نوع المياه.' : 'Vessels are split 2:1 or 4:2:1 over the stages, and concentrate per vessel is taken over the last-stage vessels (where the concentrate actually leaves). Limits from the DuPont FilmTec 8-inch design table by feed source.') + '</p>');
   function upd() {
     flowSolve(st, 'd_');
-    $('w_d_flux').hidden = st.mode === 'fix'; $('w_d_vessels').hidden = st.mode !== 'fix';
+    $('w_d_flux').hidden = st.mode === 'fix'; $('w_d_vessels').hidden = st.mode !== 'fix'; $('w_d_ptds').hidden = st.posm === 'ions';
     var o = E.deploy({ feed: num(st.feed), perm: num(st.perm), rec: num(st.rec), conc: num(st.conc), order: st.order, flux: num(st.flux), area: num(st.area), perPV: num(st.perPV),
       vessels: st.mode === 'fix' ? num(st.vessels) : null, stages: num(st.stages), last: num(st.last), feedType: st.feedType, grade: st.grade, pressure: num(st.pressure) });
     var k = '';
@@ -445,13 +447,14 @@ R.deploy = function (root) {
     $('dKpi').innerHTML = k; $('dMsg').innerHTML = msgs(o.msgs);
     var pk = '', pm = '', pt = '';
     if (o.split && o.flows) {
-      var pj = E.project({ memb: st.memb, feed: o.flows.feed, perm: o.flows.perm, tds: num(st.ptds), t: num(st.pt), stages: o.split, perPV: num(st.perPV), ff: num(st.ff), pp: num(st.pp), feedType: st.feedType });
+      var ions = null; if (st.posm === 'ions') { ions = {}; SC_IONS.forEach(function (x) { ions[x[0]] = num(S.scale[x[0]]) || 0; }); }
+      var pj = E.project({ memb: st.memb, feed: o.flows.feed, perm: o.flows.perm, tds: st.posm === 'ions' ? null : num(st.ptds), ions: ions, t: num(st.pt), stages: o.split, perPV: num(st.perPV), ff: num(st.ff), pp: num(st.pp), feedType: st.feedType });
       if (pj && pj.bad) pm = '<div class="msg bad">' + esc(t('pjBad')) + '</div>';
       else if (pj) {
         var pl = function (key) { var m = pj.msgs.filter(function (x) { return x[1] === key; })[0]; return m ? (m[0] === 'ok' ? 'good' : 'bad') : ''; };
         pk = kpi(t('pjPf'), fmt(pj.pf, 1), 'bar', 'hl') + kpi(t('pjCp'), fmt(pj.cp, 1), 'mg/L') + kpi(t('pjLeadK'), fmt(pj.lead.flux, 1), 'LMH', pl('pLead')) +
           kpi(t('pjRecK'), fmt(pj.maxRec, 1), '%', pl('pElRec')) + kpi(t('pjDpK'), fmt(pj.maxDpPV, 2), 'bar', pl('pDpPV')) + kpi(t('pjPc'), fmt(pj.pConc, 1), 'bar');
-        pm = msgs(pj.msgs) + (Math.abs(pj.area - num(st.area)) > 0.5 ? '<div class="msg info">' + esc(t('pjArea', { a: fmt(pj.area, 1), b: fmt(num(st.area), 1) })) + '</div>' : '');
+        pm = msgs(pj.msgs) + '<div class="msg info">' + t(pj.osm === 'ions' ? 'posmNote' : 'posmNaNote', { p: fmt(pj.pif, 2) }) + '</div>' + (Math.abs(pj.area - num(st.area)) > 0.5 ? '<div class="msg info">' + esc(t('pjArea', { a: fmt(pj.area, 1), b: fmt(num(st.area), 1) })) + '</div>' : '');
         pt = '<table class="tbl"><thead><tr>' + ['thEl', 'thFeed', 'thPerm', 'thRec', 'thFlux', 'thPin', 'thDp', 'thCp'].map(function (x) { return '<th>' + esc(t(x)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
           pj.els.map(function (e) { return '<tr><td>S' + e.stage + '-' + e.pos + '</td><td>' + fmt(e.feed, 2) + '</td><td>' + fmt(e.permD, 1) + '</td><td>' + fmt(e.rec, 1) + '</td><td>' + fmt(e.flux, 1) + '</td><td>' + fmt(e.pin, 1) + '</td><td>' + fmt(e.dp, 2) + '</td><td>' + fmt(e.cp, 1) + '</td></tr>'; }).join('') + '</tbody></table>';
       }
