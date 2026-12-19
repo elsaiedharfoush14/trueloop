@@ -66,7 +66,7 @@ o = E.deploy({ feed: 100, perm: 50, flux: 15, area: 40, perPV: 6, stages: 2, fee
 eq('elRec default', E.r(o.elRec, 1), 5.6);
 o = E.deploy({ feed: 100, perm: 60, area: 40, perPV: 6, vessels: 21, stages: 2, feedType: 'sea_uf', grade: 83, pressure: 90 });
 eq('fixed array flux', E.r(o.flux, 2), 11.9); eq('pressure msg', o.msgs[3], ['bad', 'dPress', { p: 90, max: 83 }]);
-eq('feeds table', E.FEEDS.waste_conv, { sdi: '< 5', flux: [14, 20], minConc: 3.6, maxElRec: 13 });
+eq('feeds table', E.FEEDS.waste_conv, { sdi: '< 5', flux: [14, 20], minConc: 3.6, maxElRec: 13, maxElFlux: 24, feedBW: [12, 14], feedSW: null });
 
 // Tank
 eq('tank cyl', E.r(E.tank({ mode: 'cyl', d: 3, h: 4 }).vol, 3), 28.274);
@@ -80,6 +80,68 @@ eq('bar->psi', E.convert('pressure', 1, 'bar', 'psi'), 14.5038, 0.0001);
 eq('gpm->m3/h', E.convert('flow', 100, 'gpm (US)', 'm3/h'), 22.7125, 0.0001);
 eq('C->F', E.convert('temperature', 25, 'C', 'F'), 77, 1e-9);
 eq('GFD->LMH', E.convert('flux', 10, 'GFD', 'LMH'), 16.9779, 1e-4);
+
+
+// ---- P1: Stiff & Davis (FilmTec Fig. 19, 20) and the TDS > 10,000 mg/L switch
+eq('pCa 100 mg/L CaCO3', E.pCa(100), 3.0004, 1e-4); eq('pAlk 100', E.pAlk(100), 2.6993, 1e-4);
+eq('K I=0.7 25C', E.kSD(0.7, 25), 3.313, 1e-9); eq('K I=0 0C', E.kSD(0, 0), 2.523, 1e-9);
+eq('K interp T', E.kSD(0.7, 22.5), (3.402 + 3.313) / 2, 1e-9);
+eq('I from TDS 35000', E.ionicFromTds(35000), 0.7, 1e-9); eq('I from TDS 1000', E.ionicFromTds(1000), 0.025, 1e-9);
+var sw = E.lsi({ ph: 8.1, tds: 38000, t: 25, ca: 450, alk: 130, caUnit: 'ca', rec: 45 });
+eq('seawater uses S&DSI', sw.index, 'sdsi'); eq('conc decides by S&DSI', sw.conc.decide, sw.conc.sd.v, 1e-12);
+eq('S&DSI value', sw.sd.v, 8.1 - (E.pCa(450 * 2.497) + E.pAlk(130) + E.kSD(E.ionicFromTds(38000), 25)), 1e-9);
+var bw = E.lsi({ ph: 7.5, tds: 500, t: 25, ca: 100, alk: 100, rec: 75 });
+eq('brackish uses LSI', bw.conc.index, 'lsi'); eq('brackish decides by LSI', bw.conc.decide, bw.conc.lsi, 1e-12);
+eq('given I used', E.lsi({ ph: 7.5, tds: 500, t: 25, ca: 100, alk: 100, I: 0.02 }).Iest, false);
+
+// ---- P2: max feed per vessel (FilmTec 45-D01695 Table 1) and the element-by-element projection
+eq('max feed BW400 well', E.maxFeedPV('well', 37.2), 17); eq('max feed BW365 conv', E.maxFeedPV('surface_conv', 34), 13);
+eq('max feed SW400 open', E.maxFeedPV('sea_open_conv', 37.2), 14); eq('max feed 4-inch', E.maxFeedPV('well', 7.9), 3.6);
+eq('max feed SW on well', E.maxFeedPV('sea_uf', 37.2), 16);
+var dp = E.deploy({ feed: 100, perm: 75, order: ['feed', 'perm'], area: 37.2, perPV: 6, flux: 22, stages: 2, last: 0, feedType: 'well' });
+var fm = dp.msgs.filter(function (x) { return x[1] === 'dFeedPV'; })[0];
+eq('feed/PV msg', fm && fm[0], dp.feedPerPV <= 17 ? 'ok' : 'bad');
+eq('TCF 25', E.tcfFT(25), 1, 1e-12); eq('TCF 15', E.tcfFT(15), Math.exp(3020 * (1 / 298 - 1 / 288)), 1e-12);
+eq('osm 2000 NaCl psi', E.osmNaCl(2000, 25), 22.85, 0.01);
+['BW30-400', 'SW30HRLE-400', 'XLE-440'].forEach(function (nm) {   // each preset reproduces its data-sheet test
+  var d = E.MEMB[nm], m = E.calibrate(nm), qf = d.q / d.y / 1440 / 4.402868;
+  var p1 = E.project({ memb: nm, feed: qf, perm: qf * d.y, tds: d.c, t: 25, stages: [1], perPV: 1, ff: 1, pp: 0 });
+  eq('test pressure ' + nm, p1.pf * 14.50377, d.p, d.p * 0.003); eq('rated rejection ' + nm, p1.rej, d.rej, 0.02);
+});
+// FilmTec manual Fig. 42: 2:1 array of 6-element vessels, 75 %, 25 degC, feed osmotic 20 psi, average 5,800 gpd per element:
+// lead element about 7,500 gpd, last about 3,300 gpd, permeability down almost 15 % along the 12 elements.
+var permF = 18 * 5800 / 1440 / 4.402868;
+var pj = E.project({ memb: 'BW30-400', feed: permF / 0.75, perm: permF, piF: 20 / 14.50377, t: 25, stages: [2, 1], perPV: 6, ff: 0.85, pp: 0 });
+eq('fig42 total', pj.perm, permF, permF * 0.001);
+eq('fig42 lead ~7500 gpd', pj.els[0].permD * 264.172, 7500, 7500 * 0.08);
+eq('fig42 last ~3300 gpd', pj.els[11].permD * 264.172, 3300, 3300 * 0.15);
+eq('fig42 12 elements', pj.els.length, 12);
+eq('fig42 dP < 1 bar', pj.maxDpEl < 1, true);
+
+// ---- P3: scaling (FilmTec 2.4.3-2.4.7; USBR WQeval example water at 15 degC)
+var uw = { na: 93, k: 9, ca: 196.3, mg: 120.4, ba: 0.1426, sr: 0.120, cl: 1.9, f: 0.5, hco3: 169.2, so4: 953, no3: 10, sio2: 13 };
+var sc = E.scale({ ions: uw, ph: 7.5, t: 15, rec: 75 });
+eq('USBR I', sc.feed.I, 0.0433, 0.0005);
+eq('USBR Ksp CaSO4', E.ksp.caso4(0.0433), 1.80e-4, 0.03e-4); eq('USBR Ksp BaSO4', E.ksp.baso4(0.0433), 4.92e-10, 0.05e-10);
+eq('CaSO4 feed ratio', sc.f.caso4.ratio, 0.27, 0.01); eq('BaSO4 feed ratio', sc.f.baso4.ratio, 20.9, 0.2);
+eq('SrSO4 chart I=0.1', E.ksp.srso4(0.1), 2.42e-6, 1e-12); eq('CaF2 chart I=0.5', E.ksp.caf2(0.5), 2.727e-10, 1e-15);
+eq('CaF2 flat above chart', E.ksp.caf2(1.9), 3.659e-10, 1e-15);
+eq('conc CF 4', sc.c.cf, 4, 1e-12); eq('conc I', sc.c.I, sc.feed.I * 4, 1e-12);
+eq('silica sol 25C', E.silicaSol(25), 128.225, 1e-9); eq('silica pH 8.5', E.silicaPhFactor(8.5), 1.5, 1e-9);
+eq('silica pH 7.3 flat', E.silicaPhFactor(7.3), 1.0, 1e-9);
+eq('CaSO4 limit at 0.8 Ksp', E.scaleAt(sc.feed, { ions: uw, ph: 7.5, t: 15 }, sc.maxRec.caso4).caso4.ratio, 0.8, 0.001);
+eq('ion balance %', sc.feed.bal, 2.41, 0.05);
+
+// ---- P4: acid to a target pH and SMBS
+// ASTM D3739 / USBR: pH 8 -> 7 at Alk 100 mg/L as CaCO3 needs about 16.2 mg/L H2SO4 (its empirical pK 6.31);
+// the full carbonate equilibrium (pK1 6.35 at 25 degC) gives 15.3.
+var ac = E.acidDose({ ph: 8, target: 7, alk: 100, t: 25, tds: 500, acid: 'h2so4' });
+eq('acid vs ASTM D3739', ac.dose, 16.2, 1.2); eq('acid method', ac.method, 'davies');
+eq('pK1 25C', E.carb(25, 0).pK1, 6.352, 0.002); eq('pK2 25C', E.carb(25, 0).pK2, 10.329, 0.002);
+eq('pK1 seawater Mehrbach', E.carb(25, 0.7, 35).pK1, 6.000, 0.002); eq('pK2 seawater Mehrbach', E.carb(25, 0.7, 35).pK2, 9.114, 0.003);
+eq('HCl = H2SO4 eq', E.acidDose({ ph: 8, target: 7, alk: 100, t: 25, tds: 500, acid: 'hcl' }).dose, ac.dose * 36461 / 49040, 1e-9);
+eq('acid target above pH', E.acidDose({ ph: 7, target: 7.5, alk: 100, t: 25 }).bad, 'target');
+eq('SMBS practical', E.smbs(1).dose, 3.0); eq('SMBS theory', E.smbs(1).theo, 1.34);
 
 if (fails) { console.log(fails + ' of ' + n + ' checks FAILED'); process.exit(1); }
 console.log('ALL OK (' + n + ' checks)');

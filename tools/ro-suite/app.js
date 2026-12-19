@@ -51,6 +51,7 @@ ar: {
   dConc: 'الـ concentrate لكل vessel في آخر stage = \u2066{q} m³/h\u2069 (أقل حاجة \u2066{min} m³/h\u2069).',
   dElRec: 'متوسط recovery الـ element ≈ \u2066{e} %\u2069 (أقصى \u2066{max} %\u2069).',
   dPress: 'ضغط الـ feed \u2066{p} bar\u2069 والـ element أقصاه \u2066{max} bar\u2069.',
+  dFeedPV: 'الـ feed لكل vessel في أول stage = \u2066{q} m³/h\u2069 (أقصى \u2066{max} m³/h\u2069 حسب جدول FilmTec).',
   dNote: 'دي قيم استرشادية. أكّد الـ array النهائي بـ projection كامل (WAVE مثلاً)، وراجع الـ ΔP ميزيدش عن 3.5 bar لكل vessel.',
   skidH: 'الـ skid بالـ 3D', side: 'Side-port', end: 'End-port', drag: 'اسحب: لف · Scroll: زوم',
   lgFeed: 'Feed', lgPerm: 'Permeate', lgConc: 'Concentrate', lgFilt: 'Filtered feed', lgCip: 'CIP', loading3d: 'بيحمّل الـ 3D…', no3d: 'الجهاز ده مش بيدعم WebGL، الحسابات شغالة عادي.',
@@ -147,6 +148,7 @@ en: {
   dConc: 'Concentrate flow per last-stage vessel {q} m³/h (min {min} m³/h).',
   dElRec: 'Average element recovery ≈ {e} % (max {max} %).',
   dPress: 'Feed pressure {p} bar vs element max {max} bar.',
+  dFeedPV: 'Feed flow per first-stage vessel {q} m³/h (max {max} m³/h per the FilmTec table).',
   dNote: 'Guideline values only. Confirm the final array with a full projection (e.g. WAVE) and check ΔP stays below 3.5 bar per vessel.',
   skidH: '3D skid', side: 'Side-port', end: 'End-port', drag: 'Drag: orbit · Scroll: zoom',
   lgFeed: 'Feed', lgPerm: 'Permeate', lgConc: 'Concentrate', lgFilt: 'Filtered feed', lgCip: 'CIP', loading3d: 'Loading 3D…', no3d: 'This device has no WebGL; the calculations still work.',
@@ -385,7 +387,7 @@ R.deploy = function (root) {
       var lvl = function (key) { var m = o.msgs.filter(function (x) { return x[1] === key; })[0]; return m ? (m[0] === 'ok' ? 'good' : m[0] === 'bad' ? 'bad' : m[0] === 'warn' ? 'warn' : '') : ''; };
       k = kpi(t('kArray'), o.split.join(' : ') + ' × ' + Math.round(num(st.perPV)), '', 'hl') + kpi(t('kVessels'), o.vessels, 'PV') + kpi(t('kEls'), o.elements, 'pcs') +
         kpi(t('kFlux'), fmt(o.flux, 1), 'LMH', lvl(o.msgs[0][1])) + kpi(t('kConcPV'), fmt(o.concPerPV, 2), 'm³/h', lvl('dConc')) + kpi(t('kElRec'), fmt(o.elRec, 1), '%', lvl('dElRec')) +
-        kpi(t('kFeedPV'), fmt(o.feedPerPV, 2), 'm³/h') + kpi(t('rec'), fmt(o.flows.rec, 1), '%') + kpi(t('kArea'), fmt(o.area, 0), 'm²');
+        kpi(t('kFeedPV'), fmt(o.feedPerPV, 2), 'm³/h', lvl('dFeedPV')) + kpi(t('rec'), fmt(o.flows.rec, 1), '%') + kpi(t('kArea'), fmt(o.area, 0), 'm²');
       $('skTag').textContent = o.split.map(function (x, i) { return 'S' + (i + 1) + ': ' + x; }).join(' · ');
     }
     $('dKpi').innerHTML = k; $('dMsg').innerHTML = msgs(o.msgs);

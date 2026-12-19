@@ -40,20 +40,34 @@
   E.tdsFromRec = function (tf, rec) { if (!pos(tf) || !(rec > 0 && rec < 100)) return null; return tf / (1 - rec / 100); };
 
   /* ---------- 2. RO array sizing ---------- */
-  // DuPont FilmTec design guidelines for 8-inch elements, by feed water source (average system flux, minimum
-  // concentrate flow per vessel, maximum element recovery). Same table the reference tool shows.
+  // DuPont FilmTec "Design guidelines for 8-inch FilmTec elements in water treatment applications"
+  // (Form 45-D01695-en Rev 14, Feb 2026, Table 1): average design flux (LMH), minimum concentrate flow per vessel (m3/h),
+  // maximum element recovery (%), maximum element flux (LMH, the lead element), maximum feed flow per vessel (m3/h)
+  // for BW elements of 365 ft2 / 400-440 ft2 and SW elements of 370 ft2 / 380-400 ft2 (null = not recommended).
   E.FEEDS = {
-    ro_permeate:   { sdi: '< 1',   flux: [36, 43], minConc: 2.3, maxElRec: 30 },
-    well:          { sdi: '< 3',   flux: [27, 34], minConc: 3.0, maxElRec: 19 },
-    surface_uf:    { sdi: '< 2.5', flux: [27, 34], minConc: 3.0, maxElRec: 19 },
-    surface_adv:   { sdi: '< 3',   flux: [22, 29], minConc: 3.0, maxElRec: 17 },
-    surface_conv:  { sdi: '< 5',   flux: [20, 27], minConc: 3.4, maxElRec: 15 },
-    waste_uf:      { sdi: '< 2.5', flux: [19, 26], minConc: 3.2, maxElRec: 15 },
-    waste_mf:      { sdi: '< 3',   flux: [17, 24], minConc: 3.2, maxElRec: 14 },
-    waste_conv:    { sdi: '< 5',   flux: [14, 20], minConc: 3.6, maxElRec: 13 },
-    sea_uf:        { sdi: '< 2.5', flux: [15, 19], minConc: 3.0, maxElRec: 15 },
-    sea_open_mf:   { sdi: '< 3',   flux: [14, 17], minConc: 3.2, maxElRec: 14 },
-    sea_open_conv: { sdi: '< 5',   flux: [12, 17], minConc: 3.4, maxElRec: 13 }
+    ro_permeate:   { sdi: '< 1',   flux: [36, 43], minConc: 2.3, maxElRec: 30, maxElFlux: 48, feedBW: [15, 17], feedSW: [15, 16] },
+    well:          { sdi: '< 3',   flux: [27, 34], minConc: 3.0, maxElRec: 19, maxElFlux: 39, feedBW: [15, 17], feedSW: null },
+    surface_uf:    { sdi: '< 2.5', flux: [27, 34], minConc: 3.0, maxElRec: 19, maxElFlux: 39, feedBW: [15, 17], feedSW: null },
+    surface_adv:   { sdi: '< 3',   flux: [22, 29], minConc: 3.0, maxElRec: 17, maxElFlux: 34, feedBW: [14, 17], feedSW: null },
+    surface_conv:  { sdi: '< 5',   flux: [20, 27], minConc: 3.4, maxElRec: 15, maxElFlux: 31, feedBW: [13, 15], feedSW: null },
+    waste_uf:      { sdi: '< 2.5', flux: [19, 26], minConc: 3.2, maxElRec: 15, maxElFlux: 29, feedBW: [12, 14], feedSW: null },
+    waste_mf:      { sdi: '< 3',   flux: [17, 24], minConc: 3.2, maxElRec: 14, maxElFlux: 27, feedBW: [12, 14], feedSW: null },
+    waste_conv:    { sdi: '< 5',   flux: [14, 20], minConc: 3.6, maxElRec: 13, maxElFlux: 24, feedBW: [12, 14], feedSW: null },
+    sea_uf:        { sdi: '< 2.5', flux: [15, 19], minConc: 3.0, maxElRec: 15, maxElFlux: 36, feedBW: null, feedSW: [14, 16] },
+    sea_open_mf:   { sdi: '< 3',   flux: [14, 17], minConc: 3.2, maxElRec: 14, maxElFlux: 34, feedBW: null, feedSW: [13.5, 15] },
+    sea_open_conv: { sdi: '< 5',   flux: [12, 17], minConc: 3.4, maxElRec: 13, maxElFlux: 32, feedBW: null, feedSW: [13, 14] }
+  };
+  // Physical limits (FilmTec manual 45-D01504 Rev 20, sections 6 and 8): pressure drop max 1 bar per 8-inch element
+  // and 3.5 bar per multi-element vessel; keep new elements at least 20 % below. 4-inch elements: max feed 3.6 m3/h.
+  E.DP_EL = 1.0; E.DP_PV = 3.5;
+  // Max feed flow per vessel for this element: SW elements on seawater (and RO permeate), BW elsewhere;
+  // the smaller row for 365 ft2 BW / 370 ft2 SW (area < 35 m2). 4-inch (area < 10 m2): 3.6 m3/h. null = no guideline.
+  E.maxFeedPV = function (feedType, area) {
+    var g = E.FEEDS[feedType]; if (!g || !pos(area)) return null;
+    if (area < 10) return 3.6;
+    var row = /^sea_/.test(feedType) ? g.feedSW : g.feedBW;
+    if (!row) return null;
+    return area < 35 ? row[0] : row[1];
   };
   E.GRADES = { 41: 'BW30, ECO, NF270, NF90, Fortilife CR / XC-N / NF1000', 83: 'SW30, SEAMAXX', 120: 'Fortilife XC, XC-N HP, NF1000 HP, XC120UHP' };
 
@@ -112,6 +126,8 @@
       var gmax = +inp.grade || 41;
       m.push([inp.pressure <= gmax ? 'ok' : 'bad', 'dPress', { p: r(inp.pressure, 1), max: gmax }]);
     }
+    var mf = E.maxFeedPV(inp.feedType, A); out.maxFeedPV = mf;
+    if (mf != null) m.push([out.feedPerPV <= mf ? 'ok' : 'bad', 'dFeedPV', { q: r(out.feedPerPV, 2), max: mf }]);
     return out;
   };
 
@@ -122,6 +138,123 @@
     [1, 2, 3].forEach(function (s) { var sp = E.stageSplit(count, s); if (sp) res.arrays[s] = sp; });
     if (stages) res.split = E.stageSplit(count, stages);
     return res;
+  };
+
+  /* ---------- 3b. Element-by-element projection (DuPont FilmTec manual 45-D01504 Rev 20, section 3.12.2) ----------
+     Each element i, in US units as printed (gpd, psi, ft2, gpm):
+       Qi = Ai(pi_avg) S TCF FF (Pfi - dPfci/2 - Ppi - pi_avg + pi_pi)                                    Eq. 47
+       pi_avg = pi_fi (Cfc/Cf) pf,  pi_pi = pi_fi (1 - Ri),  Cfc/Cf = 1/2 (1 + Cc/Cf),
+       Cc/Cf = (1 - Yi (1 - Ri)) / (1 - Yi),  pf = exp(0.7 Yi),  pi_f = 1.12 (273 + T) sum(mj)            Eq. 48-55
+       TCF = exp[2640 (1/298 - 1/(273 + T))] at T >= 25 degC, exp[3020 (...)] at T <= 25 degC            Eq. 56-57
+       dPfc = 0.01 qfc^1.7 per 8-inch element, qfc = (feed + concentrate)/2 in gpm                         Eq. 67
+       A(pi_avg) for BW elements: 0.125 up to 25 psi, 0.125 - 0.011 (pi - 25)/35 up to 200 psi,
+                                  0.070 - 0.0001 (pi - 200) up to 400 psi                                  Eq. 68-70
+     SW elements are taken with a constant A. Each preset is scaled so that one element at its standard test conditions
+     (data sheet) makes exactly its rated permeate; salt passage uses a B value fitted to the rated rejection
+     (salt flux = B (Cfc pf - Cp), the solution-diffusion model of Eq. 45-46). Osmotic pressure from TDS as NaCl.
+     This is a screening projection with the published equations, not a replacement for WAVE. */
+  var GPM = 4.402868, PSI = 14.50377, LMH_GFD = 1.69779, FT2 = 10.76391;
+  E.MEMB = {   // rated permeate gpd, test pressure psi, test NaCl mg/L, test recovery, rated rejection %, area ft2, A shape
+    'BW30-400':     { q: 10500, p: 225, c: 2000,  y: 0.15, rej: 99.5,  s: 400, shape: 'bw', grade: 41 },
+    'BW30LE-440':   { q: 11500, p: 150, c: 2000,  y: 0.15, rej: 99.3,  s: 440, shape: 'bw', grade: 41 },
+    'XLE-440':      { q: 13000, p: 100, c: 500,   y: 0.15, rej: 99.0,  s: 440, shape: 'bw', grade: 41 },
+    'SW30HR-380':   { q: 6000,  p: 800, c: 32000, y: 0.08, rej: 99.7,  s: 380, shape: 'sw', grade: 83 },
+    'SW30HRLE-400': { q: 7500,  p: 800, c: 32000, y: 0.08, rej: 99.75, s: 400, shape: 'sw', grade: 83 },
+    'SW30XLE-400':  { q: 9000,  p: 800, c: 32000, y: 0.08, rej: 99.7,  s: 400, shape: 'sw', grade: 83 }
+  };
+  E.tcfFT = function (t) { return Math.exp((t >= 25 ? 2640 : 3020) * (1 / 298 - 1 / (273 + t))); };
+  E.osmNaCl = function (tds, t) { return 1.12 * (273 + t) * (2 * tds / 58443); };   // psi, sum(mj) as NaCl
+  function aShape(shape, pi) {
+    if (shape !== 'bw') return 1;
+    var a = pi <= 25 ? 0.125 : pi <= 200 ? 0.125 - 0.011 * (pi - 25) / 35 : 0.070 - 0.0001 * (pi - 200);
+    return Math.max(a, 0.05) / 0.125;
+  }
+  // one element: feed q (gpm), pressure P (psi), concentration C (mg/L); m = membrane with k (A scale) and B (gfd)
+  function element(m, q, P, C, t, ff, pp, piF) {
+    var tcf = E.tcfFT(t), pif = piF != null ? piF : E.osmNaCl(C, t);
+    function at(Y) {
+      var R = 0.99, res;
+      for (var it = 0; it < 4; it++) {
+        var ccr = (1 - Y * (1 - R)) / (1 - Y), cfcr = (1 + ccr) / 2, pf = Math.exp(0.7 * Y);
+        var piAvg = pif * cfcr * pf, qfc = q * (1 - Y / 2), dp = 0.01 * Math.pow(qfc, 1.7);
+        var A = m.k * aShape(m.shape, piAvg), ndp = P - dp / 2 - pp - piAvg + pif * (1 - R);
+        var Q = A * m.s * tcf * ff * ndp, J = Q / m.s;
+        var cw = C * cfcr * pf, cp = J > 0 ? cw * m.B * tcf / (J + m.B * tcf) : cw;
+        R = Math.min(Math.max(1 - cp / C, 0), 1);
+        res = { Y: Y, Q: Q, J: J, dp: dp, piAvg: piAvg, pif: pif, ndp: ndp, cp: cp, R: R, cc: C * ccr, pf: pf };
+      }
+      return res;
+    }
+    var lo = 0, hi = 0.6, e;
+    if (at(1e-6).Q <= 0) { e = at(1e-6); e.Y = 0; e.Q = 0; return e; }
+    for (var i = 0; i < 50; i++) { var mid = (lo + hi) / 2; e = at(mid); if (e.Q / (q * 1440) > mid) lo = mid; else hi = mid; }
+    return at(lo);
+  }
+  E.calibrate = function (name) {
+    var d = E.MEMB[name]; if (!d) return null;
+    var m = { s: d.s, shape: d.shape, k: 1, B: 1 }, q = d.q / d.y / 1440;
+    // k: the element makes its rated flow at test conditions (25 degC, FF 1, no permeate pressure)
+    var lo = 0.001, hi = 1, rej = function () { return 1 - element(m, q, d.p, d.c, 25, 1, 0).cp / d.c; };
+    for (var it = 0; it < 6; it++) {
+      lo = 0.001; hi = 1;
+      for (var i = 0; i < 50; i++) { m.k = (lo + hi) / 2; if (element(m, q, d.p, d.c, 25, 1, 0).Q < d.q) lo = m.k; else hi = m.k; }
+      var bl = 1e-4, bh = 5;   // B from the rated rejection
+      for (i = 0; i < 50; i++) { m.B = Math.sqrt(bl * bh); if (rej() * 100 > d.rej) bl = m.B; else bh = m.B; }
+    }
+    return m;
+  };
+  /* inp: memb (E.MEMB key), feed and perm (m3/h, whole train), tds (mg/L), t (degC), stages [vessels per stage],
+     perPV (elements per vessel), ff (flow factor, 1 new; 0.85 typical after 3 years), pp (permeate pressure, bar),
+     piF (optional feed osmotic pressure, bar, instead of TDS) */
+  E.project = function (inp) {
+    var d = E.MEMB[inp.memb]; if (!d || !pos(inp.feed) || !pos(inp.perm) || inp.perm >= inp.feed || !ok(inp.t)) return null;
+    if (!pos(inp.tds) && !pos(inp.piF)) return null;
+    var st = (inp.stages || []).map(Math.round).filter(function (v) { return v >= 1; }), n = Math.round(inp.perPV || 0);
+    if (!st.length || !(n >= 1)) return null;
+    var m = E.calibrate(inp.memb), ff = pos(inp.ff) ? inp.ff : 1, pp = (ok(inp.pp) ? inp.pp : 0) * PSI;
+    var piF0 = pos(inp.piF) ? inp.piF * PSI : null, tds = pos(inp.tds) ? inp.tds : inp.piF * PSI / E.osmNaCl(1, inp.t);
+    var target = inp.perm * GPM * 1440;   // gpd
+    function run(Pf) {
+      var q = inp.feed * GPM, P = Pf, C = tds, els = [], tot = 0, salt = 0, stg = [];
+      for (var s = 0; s < st.length; s++) {
+        var qv = q / st[s], sp = 0, s0 = { vessels: st[s], feedPV: qv / GPM, pin: P / PSI, dp: 0 };
+        for (var j = 0; j < n; j++) {
+          var piF = piF0 != null ? piF0 * C / tds : null, e = element(m, qv, P, C, inp.t, ff, pp, piF);
+          e.stage = s + 1; e.pos = j + 1; e.qf = qv; e.pin = P; e.cf = C;
+          els.push(e); sp += e.Q; salt += e.Q * e.cp * st[s];
+          var qc = qv - e.Q / 1440; C = qc > 0 ? (qv * C - e.Q / 1440 * e.cp) / qc : C;
+          P -= e.dp; s0.dp += e.dp; qv = qc;
+        }
+        s0.perm = sp * st[s]; s0.concPV = qv / GPM; s0.dp /= PSI; stg.push(s0);
+        tot += sp * st[s]; q = qv * st[s];
+        if (!(q > 0)) break;
+      }
+      return { perm: tot, els: els, stages: stg, cp: tot > 0 ? salt / tot : 0, conc: C, pout: P };
+    }
+    var lo = pp + 1, hi = 1500, res;
+    if (run(hi).perm < target) return { bad: 'pressure' };
+    for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; res = run(mid); if (res.perm < target) lo = mid; else hi = mid; }
+    res = run(hi);
+    var out = { pf: hi / PSI, perm: res.perm / 1440 / GPM, cp: res.cp, cc: res.conc, pConc: res.pout / PSI, memb: d, area: d.s / FT2, ff: ff };
+    out.rej = (1 - res.cp / tds) * 100;
+    out.stages = res.stages;
+    out.els = res.els.map(function (e) {
+      return { stage: e.stage, pos: e.pos, feed: e.qf / GPM, perm: e.Q / 1440 / GPM, permD: e.Q / 264.172, rec: e.Y * 100,
+        flux: e.J * LMH_GFD, pin: e.pin / PSI, dp: e.dp / PSI, piAvg: e.piAvg / PSI, ndp: e.ndp / PSI, cp: e.cp, beta: e.pf };
+    });
+    var g = E.FEEDS[inp.feedType] || null, msg = out.msgs = [], lead = out.els[0];
+    out.lead = lead;
+    out.maxRec = Math.max.apply(null, out.els.map(function (e) { return e.rec; }));
+    out.maxDpEl = Math.max.apply(null, out.els.map(function (e) { return e.dp; }));
+    out.maxDpPV = Math.max.apply(null, out.stages.map(function (s) { return s.dp; }));
+    if (g) {
+      msg.push([lead.flux <= g.maxElFlux ? 'ok' : 'bad', 'pLead', { j: r(lead.flux, 1), max: g.maxElFlux }]);
+      msg.push([out.maxRec <= g.maxElRec ? 'ok' : 'bad', 'pElRec', { e: r(out.maxRec, 1), max: g.maxElRec }]);
+    }
+    msg.push([out.maxDpEl <= E.DP_EL ? 'ok' : 'bad', 'pDpEl', { d: r(out.maxDpEl, 2), max: E.DP_EL }]);
+    msg.push([out.maxDpPV <= E.DP_PV ? 'ok' : 'bad', 'pDpPV', { d: r(out.maxDpPV, 2), max: E.DP_PV }]);
+    msg.push([out.pf <= d.grade ? 'ok' : 'bad', 'pPress', { p: r(out.pf, 1), max: d.grade }]);
+    return out;
   };
 
   /* ---------- 4. LSI ---------- */
@@ -143,21 +276,189 @@
     if (x <= 2) return ['warn', 'lsiScale'];
     return ['bad', 'lsiSevereScale'];
   };
-  /* inp: ph, tds, t, ca, alk, caUnit ('caco3'|'ca'), alkUnit ('caco3'|'hco3'), rec (% optional, for the concentrate) */
+  /* ---------- 4b. Stiff & Davis stability index (TDS > 10,000 mg/L) ----------
+     DuPont FilmTec manual 45-D01504 Rev 20, section 2.4.2.2: S&DSI = pH - pHs, pHs = pCa + pAlk + K.
+     pCa = log10(100,087 / Ca as CaCO3 mg/L), pAlk = log10(50,044 / Alk as CaCO3 mg/L) (Figure 19).
+     K(I, T) read point by point from Figure 20 ("K versus ionic strength and temperature", 0-50 degC, I 0-2),
+     interpolated linearly in I and T. (The USBR curve fit of ASTM D4582 disagrees with this chart by up to 0.5, so it is not used.) */
+  E.KSD = {
+    T: [0, 10, 20, 25, 30, 40, 50],
+    I: [0, 0.05, 0.075, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.6, 1.8, 2.0],
+    K: [
+      [2.523, 2.278, 2.059, 1.963, 1.861, 1.707, 1.549],
+      [2.846, 2.627, 2.405, 2.325, 2.208, 2.009, 1.851],
+      [2.955, 2.723, 2.506, 2.425, 2.315, 2.106, 1.948],
+      [3.050, 2.810, 2.598, 2.517, 2.407, 2.197, 2.035],
+      [3.190, 2.946, 2.744, 2.663, 2.552, 2.342, 2.171],
+      [3.294, 3.057, 2.862, 2.777, 2.670, 2.459, 2.281],
+      [3.366, 3.142, 2.951, 2.867, 2.760, 2.552, 2.364],
+      [3.430, 3.222, 3.035, 2.951, 2.844, 2.637, 2.441],
+      [3.517, 3.341, 3.164, 3.077, 2.973, 2.764, 2.555],
+      [3.580, 3.429, 3.258, 3.170, 3.069, 2.859, 2.637],
+      [3.641, 3.508, 3.341, 3.259, 3.156, 2.944, 2.709],
+      [3.674, 3.557, 3.402, 3.313, 3.212, 2.998, 2.757],
+      [3.705, 3.601, 3.443, 3.363, 3.259, 3.043, 2.797],
+      [3.728, 3.630, 3.477, 3.395, 3.291, 3.070, 2.817],
+      [3.747, 3.652, 3.504, 3.421, 3.319, 3.095, 2.835],
+      [3.763, 3.676, 3.535, 3.439, 3.328, 3.100, 2.838],
+      [3.770, 3.672, 3.532, 3.448, 3.351, 3.118, 2.852],
+      [3.777, 3.672, 3.535, 3.456, 3.351, 3.118, 2.852],
+      [3.777, 3.672, 3.532, 3.453, 3.351, 3.117, 2.850],
+      [3.771, 3.653, 3.513, 3.435, 3.332, 3.100, 2.838],
+      [3.753, 3.619, 3.479, 3.403, 3.298, 3.071, 2.820],
+      [3.716, 3.619, 3.473, 3.392, 3.265, 3.071, 2.790]
+    ]
+  };
+  function seg(arr, x) { // index i with arr[i] <= x <= arr[i+1] (clamped) and the fraction
+    if (x <= arr[0]) return [0, 0]; var n = arr.length - 1; if (x >= arr[n]) return [n - 1, 1];
+    for (var i = 0; i < n; i++) if (x <= arr[i + 1]) return [i, (x - arr[i]) / (arr[i + 1] - arr[i])];
+    return [n - 1, 1];
+  }
+  E.kSD = function (I, t) {
+    if (!ok(I) || !ok(t)) return null;
+    var a = seg(E.KSD.I, I), b = seg(E.KSD.T, t), K = E.KSD.K;
+    var k0 = K[a[0]][b[0]] + (K[a[0]][b[0] + 1] - K[a[0]][b[0]]) * b[1];
+    var k1 = K[a[0] + 1][b[0]] + (K[a[0] + 1][b[0] + 1] - K[a[0] + 1][b[0]]) * b[1];
+    return k0 + (k1 - k0) * a[1];
+  };
+  E.pCa = function (caCO3) { return Math.log10(100087 / caCO3); };
+  E.pAlk = function (alkCO3) { return Math.log10(50044 / alkCO3); };
+  E.sdsiPhs = function (caCO3, alkCO3, I, t) {
+    if (!pos(caCO3) || !pos(alkCO3) || !pos(I) || !ok(t)) return null;
+    var K = E.kSD(I, t);
+    return { phs: E.pCa(caCO3) + E.pAlk(alkCO3) + K, K: K, outside: I > 2 || t < 0 || t > 50 };
+  };
+  // Ionic strength from TDS when no full analysis is available: I = 2.5e-5 x TDS for fresh / brackish water (Langelier),
+  // 2.0e-5 x TDS for seawater (I = 0.7 at 35,000 mg/L); the factor moves linearly between 5,000 and 20,000 mg/L.
+  E.ionicFromTds = function (tds) {
+    if (!pos(tds)) return null;
+    var f = tds <= 5000 ? 2.5e-5 : tds >= 20000 ? 2.0e-5 : 2.5e-5 - 0.5e-5 * (tds - 5000) / 15000;
+    return f * tds;
+  };
+  E.SDSI_TDS = 10000;   // FilmTec: LSI below 10,000 mg/L TDS, S&DSI above (judged on the stream itself)
+
+  /* inp: ph, tds, t, ca, alk, caUnit ('caco3'|'ca'), alkUnit ('caco3'|'hco3'), rec (% optional, for the concentrate),
+     I (optional feed ionic strength, mol/L; else estimated from TDS) */
   E.lsi = function (inp) {
     var ca = inp.ca * (inp.caUnit === 'ca' ? E.CA_TO_CACO3 : 1), alk = inp.alk * (inp.alkUnit === 'hco3' ? E.HCO3_TO_CACO3 : 1);
     var s = E.phs(inp.tds, inp.t, ca, alk);
     if (s == null || !ok(inp.ph) || inp.ph <= 0) return null;
     var out = { phs: s, lsi: inp.ph - s, caCO3: ca, alkCO3: alk };
     out.band = E.lsiBand(out.lsi);
+    var If = pos(inp.I) ? inp.I : E.ionicFromTds(inp.tds); out.I = If; out.Iest = !pos(inp.I);
+    out.index = inp.tds > E.SDSI_TDS ? 'sdsi' : 'lsi';
+    var sd = E.sdsiPhs(ca, alk, If, inp.t);
+    if (sd) { out.sd = { phs: sd.phs, K: sd.K, v: inp.ph - sd.phs, outside: sd.outside }; out.sd.band = E.lsiBand(out.sd.v); }
     if (inp.rec > 0 && inp.rec < 100) {
-      // Concentrate: salts x CF (full rejection), CO2 passes the membrane so pH_c = pH_f + log10(CF) (bicarbonate buffer).
+      // Concentrate: salts x CF (full rejection), CO2 passes the membrane so pH_c = pH_f + log10(CF) (bicarbonate buffer,
+      // the FilmTec "Alk / free CO2 ratio" step with Cc = Cf for CO2).
       var cf = 1 / (1 - inp.rec / 100), phc = inp.ph + Math.log10(cf), sc = E.phs(inp.tds * cf, inp.t, ca * cf, alk * cf);
-      out.conc = { cf: cf, ph: phc, phs: sc, lsi: phc - sc, tds: inp.tds * cf };
+      out.conc = { cf: cf, ph: phc, phs: sc, lsi: phc - sc, tds: inp.tds * cf, I: If * cf };
       out.conc.band = E.lsiBand(out.conc.lsi);
-      var L = out.conc.lsi;
+      out.conc.index = out.conc.tds > E.SDSI_TDS ? 'sdsi' : 'lsi';
+      var sdc = E.sdsiPhs(ca * cf, alk * cf, If * cf, inp.t);
+      if (sdc) { out.conc.sd = { phs: sdc.phs, K: sdc.K, v: phc - sdc.phs, outside: sdc.outside }; out.conc.sd.band = E.lsiBand(out.conc.sd.v); }
+      // The decision uses the index FilmTec prescribes for the concentrate: LSI below 10,000 mg/L, S&DSI above.
+      var L = out.conc.index === 'sdsi' && out.conc.sd ? out.conc.sd.v : out.conc.lsi;
+      out.conc.decide = L;
       out.conc.need = L <= 0 ? 'none' : (L <= 1.8 ? 'antiscalant' : 'acid');
     }
+    return out;
+  };
+
+  /* ---------- 4c. Full water analysis: ion balance, ionic strength, sparingly soluble salts, silica ----------
+     DuPont FilmTec manual 45-D01504 Rev 20, sections 2.4.1 - 2.4.7:
+       I = 1/2 sum(mi zi^2); Ic = If / (1 - Y); IPc = product of feed molarities x CF^n (100 % rejection);
+       scaling if IPc >= Ksp(Ic) - FilmTec asks for adjustment above 0.8 Ksp for CaSO4 and SrSO4, above Ksp for BaSO4 and CaF2.
+     Ksp at 25 degC versus ionic strength:
+       CaSO4, BaSO4 - curve fits of the DuPont charts published by US Bureau of Reclamation (WQeval documentation, Eq. 4 and 5),
+                      checked against the charts (Figures 21, 22) and the USBR worked example;
+       SrSO4, CaF2  - read point by point from the DuPont charts (Figures 23, 24); log-log interpolation, held flat outside the chart.
+     Silica (section 2.4.7): solubility vs temperature from Figure 25 (straight line, 76.0 + 2.089 T mg/L, 0-38 degC),
+       times the pH correction factor of the concentrate from Figure 26. */
+  E.ION = { // mg/L key: [molar mass g/mol, charge]
+    ca: [40.078, 2], mg: [24.305, 2], na: [22.990, 1], k: [39.098, 1], nh4: [18.038, 1], ba: [137.327, 2], sr: [87.62, 2],
+    hco3: [61.017, -1], co3: [60.009, -2], so4: [96.06, -2], cl: [35.453, -1], f: [18.998, -1], no3: [62.004, -1]
+  };
+  E.ionic = function (ions) {
+    var I = 0, cat = 0, an = 0, sum = 0, mol = {};
+    Object.keys(E.ION).forEach(function (k) {
+      var c = ions[k]; if (!ok(c) || c <= 0) { mol[k] = 0; return; }
+      var M = E.ION[k][0], z = E.ION[k][1], m = c / 1000 / M;
+      mol[k] = m; I += m * z * z; sum += c;
+      if (z > 0) cat += m * z * 1000; else an += -m * z * 1000;
+    });
+    I /= 2;
+    var sio2 = ok(ions.sio2) && ions.sio2 > 0 ? ions.sio2 : 0;
+    return { I: I, mol: mol, cat: cat, an: an, bal: cat + an > 0 ? (cat - an) / (cat + an) * 100 : null, sumIons: sum, tds: sum + sio2 };
+  };
+  function logInterp(tab, x) { // tab = [[x, y], ...] ascending x, log-log, flat outside
+    if (x <= tab[0][0]) return tab[0][1]; var n = tab.length - 1; if (x >= tab[n][0]) return tab[n][1];
+    for (var i = 0; i < n; i++) if (x <= tab[i + 1][0]) {
+      var f = (Math.log(x) - Math.log(tab[i][0])) / (Math.log(tab[i + 1][0]) - Math.log(tab[i][0]));
+      return Math.exp(Math.log(tab[i][1]) + f * (Math.log(tab[i + 1][1]) - Math.log(tab[i][1])));
+    }
+    return tab[n][1];
+  }
+  E.SRSO4 = [[0.01, 4.644e-7], [0.015, 5.701e-7], [0.02, 6.709e-7], [0.03, 8.730e-7], [0.05, 1.284e-6], [0.07, 1.720e-6], [0.1, 2.420e-6],
+    [0.15, 3.718e-6], [0.2, 5.127e-6], [0.3, 8.079e-6], [0.5, 1.346e-5], [0.7, 1.762e-5], [1.0, 2.169e-5], [1.5, 2.485e-5], [2.0, 2.594e-5]];
+  E.CAF2 = [[0.01, 4.470e-11], [0.015, 5.504e-11], [0.02, 6.400e-11], [0.03, 7.891e-11], [0.05, 1.028e-10], [0.07, 1.218e-10], [0.1, 1.446e-10],
+    [0.15, 1.733e-10], [0.2, 1.953e-10], [0.3, 2.284e-10], [0.5, 2.727e-10], [0.7, 3.017e-10], [1.0, 3.321e-10], [1.5, 3.659e-10]];
+  function clampI(I) { return Math.min(Math.max(I, 0.01), 2); }
+  E.ksp = {
+    caso4: function (I) { var L = Math.log10(clampI(I)); return Math.pow(10, 1 / (-0.022 * Math.pow(L + 2.2954, 2) - 0.2478)); },
+    baso4: function (I) { var L = Math.log10(clampI(I)); return Math.pow(10, 1 / (-0.0026 * Math.pow(L + 2.8747, 2) - 0.1015)); },
+    srso4: function (I) { return logInterp(E.SRSO4, I); },
+    caf2: function (I) { return logInterp(E.CAF2, I); }
+  };
+  E.SALT_LIMIT = { caso4: 0.8, baso4: 1.0, srso4: 0.8, caf2: 1.0, sio2: 1.0 };   // FilmTec adjustment thresholds (IP / Ksp)
+  E.silicaSol = function (t) { var T = Math.min(Math.max(t, 0), 40); return 76.0 + 2.089 * T; };
+  E.SIPH = [[4, 1.357], [4.5, 1.30], [5, 1.241], [5.5, 1.181], [6, 1.123], [6.5, 1.063], [7, 1.0], [7.7, 1.0], [7.8, 1.035], [7.9, 1.085],
+    [8, 1.14], [8.25, 1.29], [8.5, 1.50], [8.75, 1.74], [9, 2.05], [9.25, 2.42], [9.5, 2.87], [9.75, 3.37], [10, 3.87]];
+  E.silicaPhFactor = function (ph) {
+    var t = E.SIPH; if (ph <= t[0][0]) return t[0][1]; var n = t.length - 1; if (ph >= t[n][0]) return t[n][1];
+    for (var i = 0; i < n; i++) if (ph <= t[i + 1][0]) return t[i][1] + (t[i + 1][1] - t[i][1]) * (ph - t[i][0]) / (t[i + 1][0] - t[i][0]);
+    return 1;
+  };
+  /* inp: ions {ca, mg, na, k, nh4, ba, sr, hco3, co3, so4, cl, f, no3, sio2} mg/L, ph, t, rec (%), tdsMeas (optional) */
+  E.scaleAt = function (a, inp, rec) {
+    var Y = rec / 100, cf = 1 / (1 - Y), mol = a.mol, Ic = a.I * cf, out = { rec: rec, cf: cf, I: Ic };
+    var tdsF = pos(inp.tdsMeas) ? inp.tdsMeas : a.tds;
+    out.tds = tdsF * cf; out.ph = inp.ph + Math.log10(cf);
+    var sat = function (ip, k) { return { ip: ip, ksp: k, ratio: ip / k }; };
+    out.caso4 = sat(mol.ca * mol.so4 * cf * cf, E.ksp.caso4(Ic));
+    out.baso4 = sat(mol.ba * mol.so4 * cf * cf, E.ksp.baso4(Ic));
+    out.srso4 = sat(mol.sr * mol.so4 * cf * cf, E.ksp.srso4(Ic));
+    out.caf2 = sat(mol.ca * mol.f * mol.f * cf * cf * cf, E.ksp.caf2(Ic));
+    var si = ok(inp.ions.sio2) ? inp.ions.sio2 : 0, sol = E.silicaSol(inp.t) * E.silicaPhFactor(out.ph);
+    out.sio2 = { c: si * cf, sol: sol, ratio: si * cf / sol };
+    // CaCO3: LSI below 10,000 mg/L in the concentrate, S&DSI above
+    var caCO3 = inp.ions.ca * E.CA_TO_CACO3 * cf, alkCO3 = ((inp.ions.hco3 || 0) * E.HCO3_TO_CACO3 + (inp.ions.co3 || 0) * 1.6675) * cf;
+    if (pos(caCO3) && pos(alkCO3)) {
+      out.lsi = out.ph - E.phs(out.tds, inp.t, caCO3, alkCO3);
+      var sd = E.sdsiPhs(caCO3, alkCO3, Ic, inp.t); out.sdsi = sd ? out.ph - sd.phs : null;
+      out.ccIndex = out.tds > E.SDSI_TDS ? 'sdsi' : 'lsi';
+      out.cc = out.ccIndex === 'sdsi' ? out.sdsi : out.lsi;
+    }
+    return out;
+  };
+  E.scale = function (inp) {
+    if (!inp || !inp.ions || !ok(inp.ph) || !ok(inp.t)) return null;
+    var a = E.ionic(inp.ions); if (!(a.I > 0)) return null;
+    var out = { feed: a, Imeas: false };
+    out.f = E.scaleAt(a, inp, 0);
+    if (ok(inp.rec) && inp.rec > 0 && inp.rec < 95) out.c = E.scaleAt(a, inp, inp.rec);
+    // Highest recovery with every salt under its FilmTec threshold (no antiscalant), and the salt that limits it.
+    var lim = {};
+    ['caso4', 'baso4', 'srso4', 'caf2', 'sio2', 'cc'].forEach(function (k) {
+      var f = function (rec) { var s = E.scaleAt(a, inp, rec); return k === 'cc' ? (s.cc == null ? -9 : s.cc) : s[k].ratio - E.SALT_LIMIT[k]; };
+      var lo = 0, hi = 95;
+      if (f(lo) >= 0) { lim[k] = 0; return; }
+      if (f(hi) < 0) { lim[k] = null; return; }   // never reached below 95 %
+      for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; if (f(mid) < 0) lo = mid; else hi = mid; }
+      lim[k] = lo;
+    });
+    out.maxRec = lim;
     return out;
   };
 
@@ -187,6 +488,61 @@
     if (pos(p.pump)) out.setPct = Lh / p.pump * 100;
     if (pos(p.tank)) out.days = p.tank / act;
     return out;
+  };
+
+  /* ---------- 6b. Acid dose to a target pH (closed carbonate system) ----------
+     Total carbonate stays constant while acid turns HCO3- into CO2: Alk = CT(a1 + 2 a2) + [OH-] - [H+].
+     Fresh / brackish water: K1, K2 of Plummer & Busenberg (1982), Kw of Harned & Owen, activity coefficients by Davies.
+     Salinity 20 g/kg and above (Davies fails there): apparent seawater constants of Mehrbach et al. (1973), NBS scale.
+     Ionic strength from the analysis when given, else from TDS (E.ionicFromTds). Result checked against the ASTM D3739 /
+     USBR acid calculation (pH = 0.4275 ln(Alk/CO2) + 6.3066). The CO2 made stays in the water (no degasser before the RO). */
+  E.carb = function (t, I, S) {
+    var T = t + 273.15, lT = Math.log10(T);
+    if (S >= 20) { // seawater: apparent constants of Mehrbach et al. (1973), NBS pH scale (as in CO2SYS), S 20-43
+      S = Math.min(S, 45); var lS = Math.log10(S);
+      return { sea: true, g1: 1, g2: 1, pKw: 13.2,   // [OH-] is negligible next to alkalinity at pH 6-8.5
+        pK1: -13.7201 + 0.031334 * T + 3235.76 / T + 1.3e-5 * S * T - 0.1032 * Math.sqrt(S),
+        pK2: 5371.9645 + 1.671221 * T + 0.22913 * S + 18.3802 * lS - 128375.28 / T - 2194.3055 * lT - 8.0944e-4 * S * T
+          - 5617.11 * lS / T + 2.136 * S / T };
+    }
+    var pK1 = -(-356.3094 - 0.06091964 * T + 21834.37 / T + 126.8339 * lT - 1684915 / (T * T));
+    var pK2 = -(-107.8871 - 0.03252849 * T + 5151.79 / T + 38.92561 * lT - 563713.9 / (T * T));
+    var pKw = 4470.99 / T - 6.0875 + 0.01706 * T;
+    var eps = 60954 / (T + 116) - 68.937, A = 1.82e6 * Math.pow(eps * T, -1.5), s = Math.sqrt(I || 0);
+    var lg = -A * (s / (1 + s) - 0.3 * (I || 0));
+    return { pK1: pK1, pK2: pK2, pKw: pKw, g1: Math.pow(10, lg), g2: Math.pow(10, 4 * lg) };
+  };
+  function carbAlk(c, ph, CT) { // returns alkalinity (eq/L) for total carbonate CT (mol/L) at pH
+    var aH = Math.pow(10, -ph), r1 = Math.pow(10, -c.pK1) / (aH * c.g1), r2 = Math.pow(10, -c.pK2) * c.g1 / (aH * c.g2);
+    var co2 = CT / (1 + r1 + r1 * r2);
+    return { alk: co2 * (r1 + 2 * r1 * r2) + Math.pow(10, -c.pKw) / (aH * c.g1) - aH / c.g1, co2: co2 };
+  }
+  E.ACIDS = { h2so4: 49040, hcl: 36461 };   // mg per equivalent of the pure acid
+  /* inp: ph (now), target (pH wanted), alk (mg/L as CaCO3), t (degC), tds or I, acid ('h2so4'|'hcl') */
+  E.acidDose = function (inp) {
+    if (!ok(inp.ph) || !ok(inp.target) || !pos(inp.alk) || !ok(inp.t)) return null;
+    if (inp.target >= inp.ph) return { bad: 'target' };
+    var I = pos(inp.I) ? inp.I : (pos(inp.tds) ? E.ionicFromTds(inp.tds) : 0);
+    var sal = (pos(inp.tds) ? inp.tds : I / 2e-5) / 1000;   // salinity g/kg ~ TDS g/L
+    var c = E.carb(inp.t, I, sal), alk0 = inp.alk / 50044;
+    var aH = Math.pow(10, -inp.ph), r1 = Math.pow(10, -c.pK1) / (aH * c.g1), r2 = Math.pow(10, -c.pK2) * c.g1 / (aH * c.g2);
+    var co2 = (alk0 - Math.pow(10, -c.pKw) / (aH * c.g1) + aH / c.g1) / (r1 + 2 * r1 * r2);
+    var CT = co2 * (1 + r1 + r1 * r2), after = carbAlk(c, inp.target, CT);
+    var eq = alk0 - after.alk, mw = E.ACIDS[inp.acid] || E.ACIDS.h2so4;
+    if (!(eq > 0)) return { bad: 'alk' };
+    return { I: I, eq: eq, dose: eq * mw, alkAfter: after.alk * 50044, co2Before: co2 * 44010, co2After: after.co2 * 44010,
+      so4Add: inp.acid === 'hcl' ? 0 : eq / 2 * 96060, clAdd: inp.acid === 'hcl' ? eq * 35453 : 0, pK1: c.pK1, pK2: c.pK2, method: c.sea ? 'sea' : 'davies' };
+  };
+
+  /* ---------- 6c. Sodium metabisulfite for dechlorination ----------
+     DuPont FilmTec manual 45-D01504 Rev 20, section 2.6.3: 1.34 mg Na2S2O5 removes 1 mg free chlorine in theory;
+     in practice dose 3.0 mg per mg chlorine. Inject after the cartridge filters' upstream chlorine has had its contact time,
+     and mix the stock to last: 10 wt% about 1 week, 20 wt% about 1 month, 30 wt% about 6 months (keep away from air). */
+  E.SMBS = { theo: 1.34, prac: 3.0, life: [[10, '1w'], [20, '1m'], [30, '6m']] };
+  E.smbs = function (cl2, factor) {
+    if (!ok(cl2) || cl2 < 0) return null;
+    var f = pos(factor) ? factor : E.SMBS.prac;
+    return { theo: cl2 * E.SMBS.theo, dose: cl2 * f, factor: f };
   };
 
   /* ---------- 7. MBR ---------- */
