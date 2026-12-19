@@ -118,6 +118,12 @@ eq('fig42 last ~3300 gpd', pj.els[11].permD * 264.172, 3300, 3300 * 0.15);
 eq('fig42 12 elements', pj.els.length, 12);
 eq('fig42 dP < 1 bar', pj.maxDpEl < 1, true);
 
+// Seawater (Umluj RO-04 operating point: 62.5 m3/h permeate of 156.3 m3/h feed, 41,000 mg/L): pressure must sit above
+// the concentrate osmotic pressure (~50 bar); a constant-B salt passage once let the solver settle on a 15 bar branch.
+var swp = E.project({ memb: 'SW30HRLE-400', feed: 156.3, perm: 62.5, tds: 41000, t: 25, stages: [20], perPV: 6, ff: 1, pp: 0.3, feedType: 'sea_open_conv' });
+eq('SWRO 41,000 mg/L 40 % feed pressure 55-70 bar', swp.pf > 55 && swp.pf < 70, true);
+eq('SWRO last element NDP positive', swp.els[5].ndp > 0, true);
+
 // ---- P3: scaling (FilmTec 2.4.3-2.4.7; USBR WQeval example water at 15 degC)
 var uw = { na: 93, k: 9, ca: 196.3, mg: 120.4, ba: 0.1426, sr: 0.120, cl: 1.9, f: 0.5, hco3: 169.2, so4: 953, no3: 10, sio2: 13 };
 var sc = E.scale({ ions: uw, ph: 7.5, t: 15, rec: 75 });

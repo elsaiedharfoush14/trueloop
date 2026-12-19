@@ -170,25 +170,25 @@
     return Math.max(a, 0.05) / 0.125;
   }
   // one element: feed q (gpm), pressure P (psi), concentration C (mg/L); m = membrane with k (A scale) and B (gfd)
+  // Solved on the element recovery Y: for a given Y the permeate flow, the flux and (from the B value) the permeate
+  // concentration are fixed, Eq. 47 then gives the flow the driving pressure supports; the root of
+  // Q_eq(Y) - Y q is unique because Q_eq falls as Y rises.
   function element(m, q, P, C, t, ff, pp, piF) {
     var tcf = E.tcfFT(t), pif = piF != null ? piF : E.osmNaCl(C, t);
     function at(Y) {
-      var R = 0.99, res;
-      for (var it = 0; it < 4; it++) {
-        var ccr = (1 - Y * (1 - R)) / (1 - Y), cfcr = (1 + ccr) / 2, pf = Math.exp(0.7 * Y);
-        var piAvg = pif * cfcr * pf, qfc = q * (1 - Y / 2), dp = 0.01 * Math.pow(qfc, 1.7);
-        var A = m.k * aShape(m.shape, piAvg), ndp = P - dp / 2 - pp - piAvg + pif * (1 - R);
-        var Q = A * m.s * tcf * ff * ndp, J = Q / m.s;
-        var cw = C * cfcr * pf, cp = J > 0 ? cw * m.B * tcf / (J + m.B * tcf) : cw;
-        R = Math.min(Math.max(1 - cp / C, 0), 1);
-        res = { Y: Y, Q: Q, J: J, dp: dp, piAvg: piAvg, pif: pif, ndp: ndp, cp: cp, R: R, cc: C * ccr, pf: pf };
+      var Q = Y * q * 1440, J = Q / m.s, R = 0.99, cp, ccr, cfcr, pf = Math.exp(0.7 * Y);
+      for (var it = 0; it < 30; it++) {   // R only enters through Cc/Cf: converges in a few steps at fixed flux
+        ccr = (1 - Y * (1 - R)) / (1 - Y); cfcr = (1 + ccr) / 2;
+        var cw = C * cfcr * pf; cp = J > 0 ? cw * m.B * tcf / (J + m.B * tcf) : cw;
+        var Rn = Math.min(Math.max(1 - cp / C, 0), 1); if (Math.abs(Rn - R) < 1e-10) { R = Rn; break; } R = Rn;
       }
-      return res;
+      var piAvg = pif * cfcr * pf, qfc = q * (1 - Y / 2), dp = 0.01 * Math.pow(qfc, 1.7);
+      var ndp = P - dp / 2 - pp - piAvg + pif * (1 - R), Qeq = m.k * aShape(m.shape, piAvg) * m.s * tcf * ff * ndp;
+      return { Y: Y, Q: Q, Qeq: Qeq, J: J, dp: dp, piAvg: piAvg, pif: pif, ndp: ndp, cp: cp, R: R, cc: C * ccr, pf: pf };
     }
     var lo = 0, hi = 0.6, e;
-    if (at(1e-6).Q <= 0) { e = at(1e-6); e.Y = 0; e.Q = 0; return e; }
-    for (var i = 0; i < 50; i++) { var mid = (lo + hi) / 2; e = at(mid); if (e.Q / (q * 1440) > mid) lo = mid; else hi = mid; }
-    return at(lo);
+    for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; e = at(mid); if (e.Qeq > e.Q) lo = mid; else hi = mid; }
+    return at((lo + hi) / 2);
   }
   E.calibrate = function (name) {
     var d = E.MEMB[name]; if (!d) return null;
