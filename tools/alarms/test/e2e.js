@@ -16,7 +16,7 @@ const FX = path.join(__dirname, 'fixtures');
     await pg.click('[data-act="gen"]'); await pg.waitForSelector('.hero');
     const t = await pg.textContent('#app');
     check('result: 42 alarms, 3 words, P1 7 %', /alarms\s*42/.test(t) && /words \(16 alarms each\)\s*3/.test(t) && t.includes('7 %'));
-    check('7 files listed (both HMIs)', (await pg.$$('[data-dl]')).length === 7);
+    check('9 files listed (both HMIs + tree + AI context)', (await pg.$$('[data-dl]')).length === 9);
     await pg.screenshot({ path: path.join(OUT, 'alarms_result.png'), fullPage: true });
     const get = async sel => { const [d] = await Promise.all([pg.waitForEvent('download'), pg.click(sel)]); return { name: d.suggestedFilename(), buf: fs.readFileSync(await d.path()) }; };
     const csv = await get('[data-dl="0"]');
@@ -42,11 +42,27 @@ const FX = path.join(__dirname, 'fixtures');
     await pg.screenshot({ path: path.join(OUT, 'alarms_io_step1.png'), fullPage: true });
     await pg.click('button[data-step="2"]'); await pg.selectOption('[data-set="hmi"]', 'comfort'); await pg.click('[data-rm="likeA"]'); await pg.click('[data-act="gen"]'); await pg.waitForSelector('.hero');
     const names = await pg.$$eval('[data-dl] b', b => b.map(x => x.textContent));
-    check('I/O: 6 files incl. equipment_from_io.csv', names.length === 6 && names.includes('equipment_from_io.csv'), names.join(','));
+    check('I/O: 8 files incl. equipment_from_io.csv', names.length === 8 && names.includes('equipment_from_io.csv'), names.join(','));
     const ioCsv = await get('[data-dl="' + names.indexOf('alarm_list.csv') + '"]');
     check('I/O: alarm_list.csv = Python fixture', ioCsv.buf.toString('utf8') === fs.readFileSync(path.join(FX, 'expected_io_alarm_list.csv'), 'utf8'));
     const ioEq = await get('[data-dl="' + names.indexOf('equipment_from_io.csv') + '"]');
     check('I/O: equipment_from_io.csv = Python fixture', ioEq.buf.toString('utf8') === fs.readFileSync(path.join(FX, 'expected_io_equipment.csv'), 'utf8'));
+    // tag_hierarchy.html opened from disk, without the site
+    const tree = await get('[data-dl="' + names.indexOf('tag_hierarchy.html') + '"]'), tf = path.join(OUT, 'tag_hierarchy.html'); fs.writeFileSync(tf, tree.buf);
+    const ai = await get('[data-dl="' + names.indexOf('llm_context.md') + '"]');
+    check('llm_context.md: 86 signals, 63 alarms, project name', /33 equipment, 86 signals, 63 alarms/.test(ai.buf.toString('utf8')) && ai.buf.toString('utf8').startsWith('# Plant context: STP I/O sample'));
+    for (const [w, name] of [[1280, 'desk'], [390, 'phone']]) {
+      const tp = await b.newPage({ viewport: { width: w, height: 844 } }), reqs = []; tp.on('pageerror', e => errs.push(e.message)); tp.on('request', r => reqs.push(r.url()));
+      await tp.goto('file://' + tf);
+      check(name + ' tree: Arabic rtl, 33 equipment + 1 not grouped', (await tp.getAttribute('html', 'dir')) === 'rtl' && (await tp.$$('.eq')).length === 34);
+      await tp.fill('#q', 'B-201A-SPDFB'); const bt = await tp.textContent('#tree');
+      check(name + ' tree: search opens the blower with its speed and mode signals', (await tp.$$('.eq[open]')).length === 1 && ['B-201A-SPEED', 'السرعة الفعلية', 'B-201A-AUTO', 'BIO-B201A-TRIP'].every(k => bt.includes(k)));
+      await tp.screenshot({ path: path.join(OUT, 'tree_' + name + '_ar.png') });
+      await tp.click('#ln'); await tp.fill('#q', ''); await tp.click('#op');
+      const et = await tp.textContent('body'), tw = await tp.evaluate(() => document.documentElement.scrollWidth);
+      check(name + ' tree: English, all open, no page scroll sideways, no network', (await tp.getAttribute('html', 'dir')) === 'ltr' && et.includes('Speed feedback') && (await tp.$$('.eq[open]')).length === 34 && tw <= w && reqs.every(u => u.startsWith('file:')), String(tw));
+      await tp.screenshot({ path: path.join(OUT, 'tree_' + name + '_en.png') }); await tp.close();
+    }
     // bad input
     await pg.click('button[data-step="1"]'); await pg.fill('#paste', 'Tag\tArea\tEquip\nX-1\tPS\tROBOT'); await pg.waitForTimeout(200);
     check('unknown type shows a clear error', (await pg.textContent('#app')).includes('unknown Equip type "ROBOT"'));

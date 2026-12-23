@@ -420,11 +420,12 @@
       var tag = get(r, 'tag'), ty = normType(get(r, 'type'));
       if (tag && ty) sigs.push({ tag: tag, type: ty, desc: get(r, 'desc'), area: get(r, 'area'), unit: get(r, 'unit'), lo: get(r, 'lo'), hi: get(r, 'hi') });
     });
-    var groups = {}, order = [];
+    var groups = {}, order = [], list = [];   // list = every signal with its equipment and role (for context.js)
     sigs.forEach(function (x) {
       var mm = /^(.*?\d+[A-Z]?)[-_. ]([A-Za-z][A-Za-z0-9_]*)$/.exec(x.tag), base = mm ? mm[1] : x.tag, suf = mm ? mm[2].toUpperCase() : '';
       if (!groups[base]) { groups[base] = []; order.push(base); }
-      groups[base].push(Object.assign({}, x, { suf: suf }));
+      var y = Object.assign({}, x, { suf: suf, base: base, role: '' });
+      groups[base].push(y); list.push(y);
     });
     var eq = [], used = {}, review = [];
     order.forEach(function (base) {
@@ -432,6 +433,7 @@
       g.forEach(function (x) {
         var role = ROLE[x.suf];
         if (x.suf === 'OPEN' || x.suf === 'CLOSE') role = x.type === 'DI' ? (x.suf === 'OPEN' ? 'ZSO' : 'ZSC') : (x.suf === 'OPEN' ? 'CmdOpen' : 'CmdClose');
+        if (role) x.role = role;
         if (role && !(role in roles)) roles[role] = x.tag;
       });
       var area = (g[0].area || 'GEN').replace(/[^A-Za-z0-9]/g, '').toUpperCase() || 'GEN', desc = commonDesc(g.map(function (x) { return x.desc; }), base);
@@ -479,7 +481,7 @@
     if (lim.length) review.push('Transmitters get SIG only: add HH / H / L / LL (and Span) from the set-point list for: ' + lim.join(', '));
     if (eq.some(function (e) { return e.Equip === 'VALVE'; })) review.push('Valves: open / close commands are read as maintained outputs; with pulse outputs use the valve block (Ref).');
     if (eq.some(function (e) { return /^SWITCH/.test(e.Equip); })) review.push('Level / pressure switches: alarm when the DI is 1; for fail-safe (NC) wiring put NOT in front in PLC_Alarms.scl.');
-    return { eq: eq, review: review, signals: sigs.length };
+    return { eq: eq, review: review, signals: sigs.length, list: list };
   }
   function eqCsv(eq) {
     var q = function (v) { v = v == null ? '' : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };

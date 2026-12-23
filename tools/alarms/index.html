@@ -76,11 +76,12 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8
 <script src="../../assets/xlsx-lite.js"></script>
 <script src="../../assets/tl-opt.js"></script>
 <script src="engine.js"></script>
+<script src="context.js"></script>
 <script src="sample.js"></script>
 <script>
 (function(){
 'use strict';
-var VER='2026.12.05.1', WA='https://wa.me/966560861304?text=', E=AlarmEngine;
+var VER='2026.12.23.1', WA='https://wa.me/966560861304?text=', E=AlarmEngine;
 var D={
  ar:{short:'مولّد الإنذارات',title:'مولّد إنذارات الـ HMI',
   intro:'ارفع قايمة المعدات، وخد كل الإنذارات العامة للمحطة في ثواني: قايمة الإنذارات، وبلوك الـ PLC بالـ SCL، وملفات الاستيراد لـ TIA Portal، بالعربي والإنجليزي. الإنذارات بتاعة منطق العملية (Interlocks) بس هي اللي بتتكتب بإيدك.',
@@ -99,7 +100,7 @@ var D={
   kA:'إنذار', kW:'Word (كل واحدة ١٦ إنذار)', kP1:'نسبة P1', kWarn:'تحذيرات', hero:'إنذار اتولّد في', sec:'ثانية',
   byType:'حسب النوع', byPrio:'حسب الأولوية', byArea:'حسب المنطقة', warnT:'راجع دول', none:'مفيش',
   filesT:'الملفات', all:'نزّل الكل (zip)',
-  fd:{'equipment_from_io.csv':'قايمة المعدات اللي اتعملت من الـ I/O — كمّل فيها الحدود والعربي','alarm_list.csv':'القايمة الأساسية + Word و Bit','PLC_Alarms.scl':'FB_Alarms + DB_Alarms للاستيراد في TIA','HMI_Alarms_comfort.xlsx':'Discrete alarms — Comfort / RT Advanced','HMI_Tags_comfort.xlsx':'تاجات ALM_W — Comfort / RT Advanced','HMI_Alarms_unified.xlsx':'Discrete alarms — Unified','HMI_Tags_unified.xlsx':'تاجات ALM_W — Unified','report.txt':'العدد والتحذيرات وخطوات TIA'},
+  fd:{'equipment_from_io.csv':'قايمة المعدات اللي اتعملت من الـ I/O — كمّل فيها الحدود والعربي','alarm_list.csv':'القايمة الأساسية + Word و Bit','PLC_Alarms.scl':'FB_Alarms + DB_Alarms للاستيراد في TIA','HMI_Alarms_comfort.xlsx':'Discrete alarms — Comfort / RT Advanced','HMI_Tags_comfort.xlsx':'تاجات ALM_W — Comfort / RT Advanced','HMI_Alarms_unified.xlsx':'Discrete alarms — Unified','HMI_Tags_unified.xlsx':'تاجات ALM_W — Unified','report.txt':'العدد والتحذيرات وخطوات TIA','tag_hierarchy.html':'شجرة المعدات والإشارات، عربي وإنجليزي، بتفتح من غير نت — للتسليم','llm_context.md':'ملف ترفعه لـ Claude أو أي AI وقت الأعطال'},
   listT:'الإنذارات', cId:'ID', cP:'P', cType:'النوع', cText:'النص', cBit:'Word.Bit', cDelay:'تأخير (ث)', more:function(n){return '… و'+n+' إنذار تاني في alarm_list.csv';},
   stepsT:'خطوات TIA (مرة واحدة في المشروع)',
   stepsL:['الـ PLC: استورد PLC_Alarms.scl كـ External source ← Generate blocks، ونادي "DB_Alarms"(); في OB1 بعد لوجيك المعدات.','أسماء المتغيرات ({Ref}.Trip, .Cmd, .RunFb, .PV …) لازم تطابق مكتبتك: لو مختلفة غيّر عمود Ref أو ارفع قوالب المعدات.','الـ HMI: اعمل Alarm classes الأربعة P1_Critical … P4_Warning بالألوان، بعدين استورد HMI_Tags ثم HMI_Alarms من Import.','Compile للـ PLC والـ HMI، وجرّب bit من كل نوع على PLCSIM وشوف النص والكلاس والـ Info text.'],
@@ -123,7 +124,7 @@ var D={
   kA:'alarms', kW:'words (16 alarms each)', kP1:'P1 share', kWarn:'warnings', hero:'alarms generated in', sec:'s',
   byType:'By type', byPrio:'By priority', byArea:'By area', warnT:'Check these', none:'none',
   filesT:'Files', all:'Download all (zip)',
-  fd:{'equipment_from_io.csv':'Equipment list made from the I/O — add limits and Arabic here','alarm_list.csv':'Master list + Word and Bit','PLC_Alarms.scl':'FB_Alarms + DB_Alarms for the TIA import','HMI_Alarms_comfort.xlsx':'Discrete alarms — Comfort / RT Advanced','HMI_Tags_comfort.xlsx':'ALM_W tags — Comfort / RT Advanced','HMI_Alarms_unified.xlsx':'Discrete alarms — Unified','HMI_Tags_unified.xlsx':'ALM_W tags — Unified','report.txt':'Counts, warnings and TIA steps'},
+  fd:{'equipment_from_io.csv':'Equipment list made from the I/O — add limits and Arabic here','alarm_list.csv':'Master list + Word and Bit','PLC_Alarms.scl':'FB_Alarms + DB_Alarms for the TIA import','HMI_Alarms_comfort.xlsx':'Discrete alarms — Comfort / RT Advanced','HMI_Tags_comfort.xlsx':'ALM_W tags — Comfort / RT Advanced','HMI_Alarms_unified.xlsx':'Discrete alarms — Unified','HMI_Tags_unified.xlsx':'ALM_W tags — Unified','report.txt':'Counts, warnings and TIA steps','tag_hierarchy.html':'Equipment and signal tree, Arabic and English, opens offline — for the handover','llm_context.md':'Attach it to Claude or any AI when troubleshooting'},
   listT:'Alarms', cId:'ID', cP:'P', cType:'Type', cText:'Text', cBit:'Word.Bit', cDelay:'Delay (s)', more:function(n){return '… and '+n+' more in alarm_list.csv';},
   stepsT:'TIA steps (once per project)',
   stepsL:['PLC: import PLC_Alarms.scl as an external source → Generate blocks, call "DB_Alarms"(); in OB1 after the equipment logic.','The variable names ({Ref}.Trip, .Cmd, .RunFb, .PV …) must match your library: if not, fill the Ref column or upload equipment templates.','HMI: create the four alarm classes P1_Critical … P4_Warning with their colours, then Import HMI_Tags and then HMI_Alarms.','Compile PLC and HMI, force one bit of each type in PLCSIM and check text, class and info text.'],
@@ -147,11 +148,12 @@ function input(){
 function preview(){try{return {R:E.build(Object.assign(input(),{hmi:'none'}))};}catch(e){return {err:e.message};}}
 function build(){
   S.error='';var t0=performance.now();
-  try{S.R=E.build(input());S.ms=performance.now()-t0;S.step=3;}catch(e){S.error=e.message;}
+  try{var inp=input(),io=inp.io?E.fromIO(inp.io):null,R=E.build(inp);
+    S.R=AlarmContext.add(R,{equipment:io?io.eq:inp.equipment,ioList:io?io.list:null},{project:S.project,date:new Date().toISOString().slice(0,10)});S.ms=performance.now()-t0;S.step=3;}catch(e){S.error=e.message;}
   render();
 }
 function blob(name,data){
-  var a=document.createElement('a'),type=/\.xlsx$/.test(name)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':/\.zip$/.test(name)?'application/zip':'text/plain;charset=utf-8';
+  var a=document.createElement('a'),type=/\.html$/.test(name)?'text/html;charset=utf-8':/\.xlsx$/.test(name)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':/\.zip$/.test(name)?'application/zip':'text/plain;charset=utf-8';
   a.href=URL.createObjectURL(new Blob([data],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
 }

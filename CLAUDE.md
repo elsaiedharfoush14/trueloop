@@ -19,7 +19,8 @@ Live: https://elsaiedharfoush14.github.io/trueloop/ — GitHub Pages from `main`
 - `tools/alarms/` (SCADA / HMI): project I/O list or equipment list -> general alarms (alarm_list.csv, PLC_Alarms.scl, TIA HMI import xlsx for
   Comfort / RT Advanced and Unified, zip). Engine = claude-kit `skills/alarm-standard/gen_alarms.py` + `equipment_types.json`
   (templates copied into `engine.js`: change both). Own .xlsx/.zip writer in `engine.js`. Tests: `node tools/alarms/test/engine.test.js`
-  (= Python byte for byte) + `node tools/alarms/test/e2e.js`. Spec `docs/specs/2026-12-05-alarms.md`.
+  (= Python byte for byte) + `node tools/alarms/test/context.test.js` + `node tools/alarms/test/e2e.js`. `context.js` (web only, no Python twin)
+  adds `tag_hierarchy.html` (offline equipment / signal / alarm tree) and `llm_context.md` (same facts for an AI assistant). Spec `docs/specs/2026-12-05-alarms.md`.
 - `tools/ro-suite/` (RO design, 10 tools + 3D plant/skid), `tools/ro-normalize/` (ASTM D4516 hub), `tools/re-adaptor/` (RO part reverse
   engineering, 2D/3D/PDF). three.js r170 in `assets/three/`. Tests: `node tools/ro-suite/test/engine.test.js` + `test/e2e.js` (and the same
   pair in the other two). Spec `docs/specs/2026-12-19-ro-suite.md`.
