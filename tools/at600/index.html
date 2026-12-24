@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TrueLoop · AquaTrans AT600 Setup</title>
+<meta name="description" content="Panametrics AquaTrans AT600 clamp-on flowmeter: pipe and transducer setup, menus in order, 4-20 mA base and full value, S7 scaling, loop check, signal diagnostics and E1-E6 faults.">
+<meta name="theme-color" content="#071b2b">
+<link rel="manifest" href="../../app/manifest.webmanifest">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/tl.css">
+<style>.lc input{min-width:84px;padding:5px 7px}.lc td{vertical-align:middle}
+textarea.scl{min-height:250px}
+.kbd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+.draw.ao svg{min-width:680px}.wrap code{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:620px){.lc th:nth-child(4),.lc td:nth-child(4){display:none}.lc th,.lc td{padding:6px 5px}.lc input{min-width:64px;padding:5px}}</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <a class="home" id="homeLink" href="../../app/"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg><span class="nm"><span class="lt">True</span>Loop · <span data-t="short"></span></span></a>
+  <span class="offline" id="offBadge" hidden></span>
+  <span class="seg" role="group" aria-label="Language"><button type="button" id="lnAr">ع</button><button type="button" id="lnEn">EN</button></span>
+  <button class="tb pri" id="copyBtn" type="button" data-t="copy"></button>
+  <button class="tb" id="printBtn" type="button" data-t="print"></button>
+  <button class="tb" id="resetBtn" type="button" data-t="reset"></button>
+  <span id="toast" class="toast" role="status"></span>
+</div></div>
+
+<main class="wrap">
+  <a class="back" id="backLink" href="../../"></a>
+  <header class="top">
+    <svg role="img" aria-label="TrueLoop logo"><use href="#mark"/></svg>
+    <div class="t"><div class="brand"><b><span class="lt">True</span>Loop</b> · <span data-t="brandSub"></span></div>
+      <h1 data-t="title"></h1><p class="muted" data-t="intro" data-html></p></div>
+  </header>
+  <p class="rep" id="repLine"></p>
+
+  <section class="card" id="live">
+    <h2><span class="num">!</span><span data-t="rvT"></span></h2>
+    <p data-t="rvP" data-html></p>
+    <ol data-t="rvL" data-html></ol>
+  </section>
+
+  <nav class="prog" style="--steps:6" aria-label="progress">
+    <a href="#s1" id="pg1"><i>1</i><span data-t="p1"></span></a><a href="#s2" id="pg2"><i>2</i><span data-t="p2"></span></a>
+    <a href="#s3" id="pg3"><i>3</i><span data-t="p3"></span></a><a href="#s4" id="pg4"><i>4</i><span data-t="p4"></span></a>
+    <a href="#s5" id="pg5"><i>5</i><span data-t="p5"></span></a><a href="#s6" id="pg6"><i>6</i><span data-t="p6"></span></a>
+  </nav>
+
+  <section class="card" id="s1">
+    <h2><span class="num">1</span><span data-t="s1"></span></h2>
+    <div class="grid">
+      <label><span data-t="site"></span><input id="site" type="text" autocomplete="off"></label>
+      <label><span data-t="mat"></span><select id="mat">
+        <option value="cs" data-t="mat_cs"></option><option value="ss" data-t="mat_ss"></option><option value="di" data-t="mat_di"></option><option value="ci" data-t="mat_ci"></option>
+        <option value="hdpe" data-t="mat_hdpe" selected></option><option value="ppr" data-t="mat_ppr"></option><option value="pvc" data-t="mat_pvc"></option><option value="grp" data-t="mat_grp"></option><option value="cu" data-t="mat_cu"></option></select></label>
+      <label><span data-t="circ"></span><input id="circ" type="number" min="0" step="0.1" inputmode="decimal"></label>
+      <label id="schL"><span>Schedule</span><select id="sch"><option value="10">Sch 10 / 10S</option><option value="40" selected>Sch 40 / 40S</option><option value="80">Sch 80</option></select></label>
+      <label id="pnL"><span>PN (PE100)</span><select id="pn"><option value="21">PN8 · SDR21</option><option value="17">PN10 · SDR17</option><option value="13.6">PN12.5 · SDR13.6</option><option value="11" selected>PN16 · SDR11</option><option value="9">PN20 · SDR9</option><option value="7.4">PN25 · SDR7.4</option></select></label>
+      <label id="sdrL"><span>SDR (PP-R)</span><select id="sdr"><option value="11">SDR11</option><option value="7.4" selected>SDR7.4</option><option value="6">SDR6</option></select></label>
+    </div>
+    <div id="sizeMsg" class="msgs"></div>
+    <div class="grid">
+      <label><span data-t="od"></span><input id="od" type="number" min="0" step="0.1" inputmode="decimal"></label>
+      <label><span data-t="wall"></span><input id="wall" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label><span data-t="lining"></span><select id="lin"><option value="" data-t="lin0"></option><option>Tar epoxy</option><option>Mortar</option><option>Rubber</option><option>Teflon</option><option>Asbestos cement</option><option>Pyrex glass</option></select></label>
+      <label id="lintL"><span data-t="lint"></span><input id="lint" type="number" min="0" step="0.1" inputmode="decimal"></label>
+    </div>
+    <div class="grid">
+      <label><span data-t="fluid"></span><select id="fluid"><option value="fresh" data-t="fl_fresh"></option><option value="sea" data-t="fl_sea"></option><option value="other" data-t="fl_other"></option></select></label>
+      <label><span data-t="temp"></span><input id="temp" type="number" step="1" value="25" inputmode="decimal"></label>
+      <label id="salL"><span data-t="sal"></span><input id="sal" type="number" min="0" step="1" value="42" inputmode="decimal"></label>
+      <label><span data-t="xfam"></span><select id="xfam"><option value="cat">AT6 (CAT)</option><option value="crs">C-RS</option><option value="oth" data-t="xoth"></option></select></label>
+      <label><span data-t="freq"></span><select id="freq"><option value="" data-t="fauto"></option><option value="2">2 MHz</option><option value="1">1 MHz</option><option value="0.5">0.5 MHz</option></select></label>
+    </div>
+    <div id="pipeInfo" class="kv"></div>
+    <div id="pipeMsg" class="msgs"></div>
+  </section>
+
+  <section class="card" id="s2">
+    <h2><span class="num">2</span><span data-t="s2"></span></h2>
+    <div class="grid">
+      <label><span data-t="units"></span><select id="units"><option value="m3h">m³/h</option><option value="ls">L/s</option><option value="lmin">L/min</option></select></label>
+      <label><span data-t="peak"></span><input id="peak" type="number" min="0" step="0.1" inputmode="decimal"></label>
+    </div>
+    <h3>Analog Output A · 4–20 mA</h3>
+    <div class="grid">
+      <label><span>Base Value = 4 mA</span><input id="base" type="number" step="0.1" value="0" inputmode="decimal"></label>
+      <label><span>Full Value = 20 mA</span><input id="full" type="number" step="0.1" inputmode="decimal"></label>
+      <label><span>Error Handling</span><select id="eh"><option value="Low">Low · 3.6 mA</option><option value="High">High · 21.6 mA</option><option value="Hold">Hold</option></select></label>
+    </div>
+    <h3 data-t="digT"></h3>
+    <div class="grid">
+      <label><span data-t="doFn"></span><select id="dofn"><option value="off" data-t="do_off"></option><option value="pulse" data-t="do_pulse"></option><option value="freq" data-t="do_freq"></option><option value="alarm" data-t="do_alarm"></option></select></label>
+      <label id="pvL"><span data-t="pv"></span><input id="pv" type="number" min="0" step="0.01" value="100" inputmode="decimal"></label>
+      <label id="ptL"><span data-t="pt"></span><input id="pt" type="number" min="1" step="1" value="50" inputmode="decimal"></label>
+      <label id="ffL"><span>Full Frequency (Hz)</span><input id="ff" type="number" min="1" step="1" value="1000" inputmode="decimal"></label>
+      <label id="atL"><span>Alarm Type</span><select id="at"><option value="Fault" data-t="at_fault"></option><option value="Low" data-t="at_low"></option><option value="High" data-t="at_high"></option></select></label>
+      <label id="avL"><span>Alarm Value</span><input id="av" type="number" step="0.1" inputmode="decimal"></label>
+      <label id="asL"><span>Alarm State</span><select id="as"><option value="Fail safe" data-t="as_fs"></option><option value="Normal" data-t="as_no"></option></select></label>
+    </div>
+    <div id="outMsg" class="msgs"></div>
+  </section>
+
+  <section class="card" id="s3">
+    <h2><span class="num">3</span><span data-t="s3"></span></h2>
+    <div class="msgs"><div class="msg warn" data-t="progWarn"></div></div>
+    <ol data-t="enter" data-html></ol>
+    <div class="tbl stack"><table><thead><tr><th data-t="thMenu"></th><th data-t="thVal"></th><th data-t="thWhy"></th></tr></thead><tbody id="fmRows"></tbody></table></div>
+  </section>
+
+  <section class="card" id="s4">
+    <h2><span class="num">4</span><span data-t="s4"></span></h2>
+    <div class="tbl"><table><thead><tr><th data-t="thTrav"></th><th data-t="thFix"></th><th data-t="thSpc"></th></tr></thead><tbody id="fixRows"></tbody></table></div>
+    <div class="grid">
+      <label><span data-t="trav"></span><select id="trav"></select></label>
+      <label><span data-t="spc"></span><input id="spc" type="number" min="0" step="0.1" inputmode="decimal"></label>
+    </div>
+    <div id="spcMsg" class="msgs"></div>
+    <ul data-t="mount" data-html></ul>
+  </section>
+
+  <section class="card" id="s5">
+    <h2><span class="num">5</span><span data-t="s5"></span></h2>
+    <div class="draw ao" dir="ltr"><svg viewBox="0 0 700 270" role="img" aria-label="AT600 output wiring">
+      <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8b5cf6"/></marker></defs>
+      <rect class="box" x="20" y="16" width="190" height="238" rx="6"/><text class="t-title" x="36" y="40">AT600 · I/O</text>
+      <rect class="term" x="140" y="58" width="70" height="26"/><text x="150" y="75">0  A+</text>
+      <rect class="term" x="140" y="96" width="70" height="26"/><text x="150" y="113">1  A−</text>
+      <text class="t-sub" x="36" y="80">4–20 mA</text><text class="t-sub" x="36" y="96">active 24 V</text>
+      <rect class="term" x="140" y="166" width="70" height="26"/><text x="150" y="183">8  B+</text>
+      <rect class="term" x="140" y="204" width="70" height="26"/><text x="150" y="221">9  B−</text>
+      <text class="t-sub" x="36" y="188">Digital out B</text><text class="t-sub" x="36" y="204">passive</text>
+      <rect class="box" x="490" y="16" width="190" height="238" rx="6"/><text class="t-title" x="506" y="40">PLC</text>
+      <rect class="term" x="490" y="58" width="70" height="26"/><text x="500" y="75">AI  I+</text>
+      <rect class="term" x="490" y="96" width="70" height="26"/><text x="500" y="113">AI  I−</text>
+      <text class="t-sub" x="572" y="80">4-wire input</text><text class="t-sub" x="572" y="96">4–20 mA</text>
+      <rect class="term" x="490" y="166" width="70" height="26"/><text x="500" y="183">+24 V</text>
+      <rect class="term" x="490" y="204" width="70" height="26"/><text x="500" y="221">DI</text>
+      <text class="t-sub" x="572" y="204">DI common = 0 V</text>
+      <path class="w-sig" d="M210 71H488" marker-end="url(#ar)"/><path class="w-sig" d="M488 109H212" marker-end="url(#ar)"/>
+      <text class="l-sig" x="276" y="64">loop ≤ 600 Ω</text><text class="l-sig" x="276" y="128">no external 24 V</text>
+      <path class="w-run" d="M488 179H210"/><path class="w-run" d="M210 217H488"/><text class="l-run" x="276" y="172">max 100 VDC · 1 A / 1 W</text>
+    </svg></div>
+    <div class="tbl"><table><thead><tr><th data-t="thTerm"></th><th data-t="thSig"></th></tr></thead><tbody data-t="terms" data-html></tbody></table></div>
+    <h3 data-t="lcT"></h3><p class="muted" data-t="lcP" data-html></p>
+    <div class="grid"><label><span data-t="tol"></span><input id="tol" type="number" min="0.05" step="0.05" value="0.5" inputmode="decimal"></label></div>
+    <div class="tbl lc"><table><thead><tr><th>%</th><th data-t="thFlow"></th><th>mA</th><th>S7 raw</th><th data-t="thMaR"></th><th data-t="thPlcR"></th><th data-t="thRes"></th></tr></thead><tbody id="lcRows"></tbody></table></div>
+    <h3 data-t="nowT"></h3><p class="muted" data-t="nowP"></p>
+    <div class="grid">
+      <label><span data-t="nQ"></span><input id="nq" type="number" step="0.1" inputmode="decimal"></label>
+      <label><span data-t="nMa"></span><input id="nma" type="number" step="0.01" inputmode="decimal"></label>
+      <label><span data-t="nPlc"></span><input id="nplc" type="number" step="0.1" inputmode="decimal"></label>
+    </div>
+    <div id="nowMsg" class="msgs"></div>
+    <details class="how"><summary data-t="sclT"></summary><p class="muted" data-t="sclP" data-html></p><textarea class="sum scl" id="scl" readonly aria-label="SCL"></textarea><div><button id="sclBtn" type="button" data-t="sclCopy"></button></div></details>
+    <details class="how"><summary data-t="mbT"></summary><ul data-t="mbL" data-html></ul>
+      <div class="tbl"><table><thead><tr><th data-t="thReg"></th><th>Hex</th><th data-t="thName"></th></tr></thead><tbody id="mbRows"></tbody></table></div></details>
+  </section>
+
+  <section class="card" id="s6">
+    <h2><span class="num">6</span><span data-t="s6"></span></h2>
+    <p class="muted" data-t="s6p" data-html></p>
+    <div class="grid">
+      <label><span>Up signal quality</span><input id="squ" type="number" step="1" inputmode="decimal"></label>
+      <label><span>Dn signal quality</span><input id="sqd" type="number" step="1" inputmode="decimal"></label>
+      <label><span>Up amp disc</span><input id="adu" type="number" step="0.1" inputmode="decimal"></label>
+      <label><span>Dn amp disc</span><input id="add" type="number" step="0.1" inputmode="decimal"></label>
+      <label><span>SNR up</span><input id="snu" type="number" step="0.1" inputmode="decimal"></label>
+      <label><span>SNR dn</span><input id="snd" type="number" step="0.1" inputmode="decimal"></label>
+      <label><span>Gain up</span><input id="gau" type="number" step="0.1" inputmode="decimal"></label>
+      <label><span>Gain dn</span><input id="gad" type="number" step="0.1" inputmode="decimal"></label>
+      <label><span>Sound Speed (m/s)</span><input id="ss" type="number" step="0.1" inputmode="decimal"></label>
+    </div>
+    <div id="sigMsg" class="msgs"></div>
+  </section>
+
+  <section class="card" id="s7">
+    <h2><span class="num">7</span><span data-t="s7"></span></h2>
+    <div class="tbl stack"><table><thead><tr><th data-t="thSign"></th><th data-t="thCause"></th><th data-t="thDo"></th></tr></thead><tbody data-t="trRows" data-html></tbody></table></div>
+    <details class="how"><summary data-t="totT"></summary><ul data-t="tot" data-html></ul></details>
+  </section>
+
+  <section class="card" id="s8">
+    <h2><span class="num">8</span><span data-t="s8"></span></h2>
+    <textarea class="sum" id="summary" readonly aria-label="summary"></textarea>
+    <p class="muted" data-t="srcP" data-html></p>
+  </section>
+
+  <section class="card share-card no-print">
+    <div class="share">
+      <div class="qrb"><img src="qr.png" alt="QR"><span class="ql"><svg aria-hidden="true"><use href="#mark"/></svg></span></div>
+      <div style="display:grid;gap:8px;min-width:0"><h2 data-t="shareT"></h2><p class="muted" data-t="shareP"></p><div class="linkline" id="appLink"></div>
+        <div><button class="pri" id="linkBtn" type="button" data-t="copyLink"></button></div><p class="muted" data-t="installHow" data-html></p></div>
+    </div>
+  </section>
+
+  <section class="cta no-print">
+    <svg class="mk" role="img" aria-label="TrueLoop logo"><use href="#mark"/></svg>
+    <div style="display:grid;gap:4px"><b style="font-family:var(--f-display);font-size:1.08rem" data-t="ctaT"></b><p data-t="ctaP"></p>
+      <p>WhatsApp <a href="https://wa.me/966560861304" target="_blank" rel="noopener">+966 56 086 1304</a> · <span data-t="city"></span></p></div>
+  </section>
+  <p class="foot">TrueLoop · AquaTrans AT600 · <span id="verTxt"></span></p>
+</main>
+
+<script src="../../assets/tl-core.js"></script>
+<script src="engine.js"></script>
+<script>
+(function(){
+var VER='2026.12.24.1',URL_APP='https://elsaiedharfoush14.github.io/trueloop/tools/at600/';
+var D={ar:{
+short:'AT600',title:'برمجة فلوميتر AquaTrans AT600',
+intro:'لفلوميتر <code>Panametrics AquaTrans AT600</code> اللي بيتربط على الماسورة من بره. دخّل الماسورة والمدى، وخد المنيوهات بالترتيب، وتحويل الـ <code>4–20 mA</code> على الـ PLC، وفحص الـ loop، ومراجعة الإشارة، والأعطال. لو جهازك من نوع <code>TUF</code> استخدم <a href="../flowmeter/">الأداة التانية</a>.',
+rvT:'الجهاز شغال؟ اقرا الإعدادات من غير ما توقفه',
+rvP:'استخدم <code>Program Review</code>: للعرض بس ومن غير باسورد. أما <code>Program</code> فبيوقف القياس، والخارج بيثبت على <code>3.6 mA</code>.',
+rvL:'<li>من شاشة القراية علّم القفل ودوس <code>√</code>، واختار <code>Program Review</code>.</li><li>دوس <code>►</code> لحد <code>Inputs/Outputs</code>، وافتح <code>Analog Output A</code>.</li><li>اكتب <code>Measurement</code> و<code>Base Value</code> و<code>Full Value</code> بالوحدة، و<code>Error Handling</code>، وحطهم في خطوة 2.</li>',
+p1:'الماسورة',p2:'المخارج',p3:'المنيوهات',p4:'التركيب',p5:'الـ PLC',p6:'الإشارة',
+s1:'الماسورة والسائل والحساسات',site:'الموقع / التاج',mat:'الخامة',mat_cs:'حديد كربون',mat_ss:'استانلس',mat_di:'زهر مرن (Ductile)',mat_ci:'زهر (Cast iron)',mat_hdpe:'HDPE / PE100',mat_ppr:'PP-R',mat_pvc:'PVC / uPVC',mat_grp:'GRP / FRP',mat_cu:'نحاس',
+circ:'المحيط بالمتر (cm)',od:'القطر الخارجي OD (mm)',wall:'سُمك الجدار (mm)',lining:'البطانة',lin0:'مفيش',lint:'سُمك البطانة (mm)',
+fluid:'السائل',fl_fresh:'مية عذبة',fl_sea:'مية بحر / مالحة',fl_other:'سائل تاني',temp:'حرارة السائل (°C)',sal:'الملوحة (g/L)',xfam:'نوع الحساس',xoth:'نوع تاني',freq:'تردد الحساس',fauto:'حسب المقاس',
+idTxt:'القطر الداخلي',perMs:'1 m/s =',velPeak:'السرعة عند أقصى فلو',sosTxt:'سرعة الصوت المحسوبة',
+size:'المحيط بيدّي قطر {m} mm، وأقرب مقاس قياسي {od} mm{lbl}.',sizeFar:' الفرق {d}%: قيس تاني على حتة نضيفة.',noWall:'السُمك مش في الجدول للخامة دي. اكتبه من على الماسورة أو قيسه بجهاز سُمك.',
+grpW:'المانوال بيقول راجع Panametrics في المواسير المركبة (composite). اطلب سرعة الصوت في الجدار من مصنع الماسورة.',linW:'المانوال بيقول راجع Panametrics في المواسير المبطنة.',
+small:'أقل من DN50: محتاج fixture نوع CF-ES وحساس 4 MHz (CF-LP أو UTXDR). خطوات تركيبه في مستند Panametrics رقم 916-082.',
+velHi:'السرعة {v} m/s أعلى من مدى الجهاز (12 m/s). راجع المقاس أو الفلو.',velLo:'السرعة عند أقصى فلو {v} m/s بس. دقة ±1% مضمونة فوق 0.3 m/s.',tempR:'معادلة سرعة الصوت مظبوطة من 0 لـ 35 °C و 0 لـ 45 g/L. القيمة برّه المدى ده تقريبية.',badPipe:'السُمك والبطانة أكبر من القطر. راجع الأرقام.',
+s2:'المخارج',units:'وحدة الفلو',peak:'أقصى فلو متوقع',digT:'Digital Output B (أو C)',doFn:'الوظيفة',do_off:'مش مستخدم',do_pulse:'نبضات عدّاد',do_freq:'تردد',do_alarm:'إنذار',
+pv:'كل نبضة = (لتر)',pt:'عرض النبضة (ms)',at_fault:'عطل الجهاز (Fault)',at_low:'فلو قليل (Low)',at_high:'فلو عالي (High)',as_fs:'Fail safe (مقفول في السليم)',as_no:'Normal (مفتوح في السليم)',
+fullAuto:'Full Value المقترح {f} {u}: أقصى فلو + 20% ومقرّب. لو الجهاز متبرمج أصلًا، اكتب الرقم اللي على شاشته.',fullLow:'أقصى فلو {p} أعلى من Full Value. الخارج هيقف عند آخره.',fullBad:'Full Value لازم يكون أكبر من Base Value.',needFull:'اكتب Full Value من شاشة الجهاز، أو أقصى فلو وأنا أقترحه.',
+ehHold:'Hold بيثبّت آخر قراية سليمة، فالـ PLC مش هيعرف إن فيه عطل. Low أو High أوضح.',velFull:'السرعة عند Full Value = {v} m/s.',
+puOk:'على أقصى فلو: {n} نبضة في الثانية، والحد بالعرض ده {m}.',puBad:'على أقصى فلو محتاج {n} نبضة في الثانية، والحد بالعرض ده {m}. كبّر كمية النبضة أو صغّر العرض.',puAdv:'بداية المانوال: كل نبضة = {l} لتر، وعرض {ms} ms. اتأكد إن العدّاد بيقدر يقراها.',needPeak:'اكتب أقصى فلو علشان أراجع النبضات.',
+doNote:'الخارج الرقمي passive: محتاج مصدر DC من بره، لحد 100 VDC و 1 A / 1 W. حمّله على دخل PLC أو ريليه صغير، مش على كونتاكتور.',needAv:'اكتب Alarm Value.',
+s3:'المنيوهات بالترتيب',progWarn:'الدخول على Program بيوقف القياس ويثبّت الخارج على 3.6 mA. بلّغ غرفة التحكم، وخلّي الـ loop على Manual الأول.',
+enter:'<li>علّم القفل من شاشة القراية ودوس <code>√</code> ← <code>Program</code> ← <code>√</code>.</li><li>الباسورد الافتراضي <code>1111</code>، وبعده <code>√</code>.</li><li><code>◄ ►</code> بيختاروا الرقم أو القايمة، و<code>▲ ▼</code> بيغيّروا، و<code>√</code> بيحفظ، و<code>x</code> بيرجع.</li>',
+needPipe:'دخّل بيانات الماسورة.',gUnits:'User Preference → Units Setting',gMount:'Sensor Setup',gPipe:'Sensor Setup → Pipe',gXdr:'Sensor Setup → Transducer → STD',gFluid:'Sensor Setup',gAo:'Inputs/Outputs → Analog Output A',gDo:'Inputs/Outputs → Digital Output B',gEnd:'الخروج',
+r_unit:'وحدة الفلو على الشاشة وفي Base و Full.',r_metric:'علشان المقاسات تبقى بالـ mm.',r_zc:'أي سرعة أقل من كده تتقري صفر. ده الرقم اللي في مثال المانوال.',r_mt:'الحساسات من بره الماسورة.',r_od:'القطر الخارجي.',r_wall:'القطر الداخلي بيتحسب لوحده: {id} mm من غير البطانة.',r_mat:'من قايمة الجهاز.',r_matO:'مش في القايمة. بعدها اكتب Pipe SOS.',r_psos:'سرعة الصوت في الجدار، من مصنع الماسورة.',ask:'من المصنع',r_lin:'البطانة وسُمكها.',r_linN:'مفيش بطانة.',
+r_x:'{n}. طابق الرقم مع المكتوب على الحساس.',r_xo:'الرقم من على الحساس أو جدول 5 في المانوال.',lbl:'من الحساس',r_trav:'من جدول التركيب في خطوة 4.',r_fw:'مية عذبة: الجهاز بيحسبها من الحرارة.',r_fo:'اختار Other، وبعدها Tracking Window = No، واكتب Fluid SOS.',r_fsos:'محسوبة لمية {s} g/L عند {t} °C. دي معادلة، مش من المانوال.',r_ft:'Other، وبعدها Tracking Window = Yes، واكتب أقل وأعلى سرعة صوت للسائل.',r_temp:'بتدخل في حساب سرعة الصوت.',r_spc:'دوس √ واقرا الرقم، وما تعدلوش. اكتبه في خطوة 4.',readIt:'اقرا الرقم',
+r_meas:'الفلو الحجمي.',r_b:'الفلو عند 4 mA.',r_f:'الفلو عند 20 mA. لازم يساوي الـ MAX في الـ PLC.',r_eh:'الخارج وقت العطل: {v}.',eh_Low:'3.6 mA أو أقل',eh_High:'21.6 mA أو أكتر',eh_Hold:'آخر قراية سليمة',
+r_pm:'عدّاد أمامي.',r_pv:'كمية كل نبضة. اكتبها بوحدة العدّاد اللي على الشاشة.',r_pt:'عرض النبضة = نص الدورة.',r_pe:'النبضات تقف وقت العطل.',r_fb:'الفلو عند 0 Hz.',r_ff:'الفلو عند أقصى تردد.',r_fq:'أقصى تردد. راجع إن الدخل السريع في الـ PLC يقراه.',r_fe:'0 Hz وقت العطل.',r_as:'Fail safe بيفتح في العطل وفي قطع الكهربا كمان.',r_at:'سبب الإنذار.',r_av:'حد الإنذار.',r_x3:'كرّر لحد شاشة القراية. اللمبة الخضرا ترجع، والقياس والخارج يشتغلوا.',
+s4:'تركيب الحساسات',thTrav:'عدد المرات (Traverses)',thFix:'الـ fixtures',thSpc:'المسافة المسموحة',trav:'الطريقة المستخدمة',spc:'Transducer Spacing من الجهاز (mm)',
+fx:'{n} مرة',rec:'الأنسب',opp:'على جنبين الماسورة',same:'على نفس الجنب',fxNone:'مفيش تركيبة في جدول 2 لـ DN{d} مع {f} MHz. جرّب تردد {a} MHz.',
+sp_out:'المسافة {s} mm برّه مدى التركيبة دي ({a}). راجع OD والسُمك ورقم الحساس وعدد الـ traverses.',sp_one:'الحساسين على نفس الـ fixture: الأول على صفر، والتاني على {s} mm.',sp_usl1:'اتنين fixture ورا بعض على نفس الجنب: الـ upstream على USL1 في الأول، والـ downstream على {s} mm في التاني. البارتين لازم يلمسوا بعض.',sp_lsl1:'اتنين fixture ورا بعض على نفس الجنب: الـ upstream على LSL1 (صفر) في الأول، والـ downstream على {s} mm في التاني. البارتين لازم يلمسوا بعض.',sp_opp:'fixture على كل جنب من الماسورة قصاد بعض: الـ upstream على صفر، والـ downstream على {s} mm.',sp_oppFar:'fixture على كل جنب من الماسورة ومتزحزحين عن بعض: الـ upstream على الصفر، والـ downstream على {s} mm منه بالشريط.',
+mount:'<li><b>المكان:</b> 10D مستقيم قبل الحساسات و 5D بعدها، بعيد عن الكيعان والمحابس والطلمبات.</li><li><b>الجنب:</b> ساعة 3 أو 9 في المواسير الأفقية. فوق فيه هوا وتحت فيه رواسب. الرأسية لازم الفلو فيها طالع.</li><li><b>السطح:</b> شيل الدهان والتغليف لحد الجدار، وحط couplant على وش الحساسين.</li><li><b>الكابلات:</b> الجاكيت الأبيض <code>UP</code> والأصفر <code>DN</code>. فرّغ الكهربا الساكنة قبل التوصيل.</li>',
+s5:'التوصيل والـ PLC',thTerm:'الطرف',thSig:'الإشارة',
+terms:'<tr><td class="v">0 / 1</td><td>Analog A موجب / سالب (<code>4–20 mA</code> و HART)</td></tr><tr><td class="v">8 / 9</td><td>Digital B موجب / سالب</td></tr><tr><td class="v">A / B</td><td>Digital C موجب / سالب</td></tr><tr><td class="v">D / E</td><td>Gate input: تشغيل وإيقاف العدّاد بكونتاكت</td></tr><tr><td class="v">5 / 6 / 7</td><td>Modbus للعميل: موجب / سالب / أرضي</td></tr><tr><td class="v">2 / 3 / 4</td><td>Modbus للصيانة: موجب / سالب / أرضي</td></tr><tr><td class="v">L1(+) / L2(−)</td><td>الكهربا: <code>85–264 VAC</code> أو <code>12–28 VDC</code>. اقرا الاستيكر جوه الجهاز الأول.</td></tr>',
+lcT:'فحص الـ loop',lcP:'من <code>Analog Output A → Calibrate → Percentage of Scale</code> اطلع كل نسبة، واكتب قراية الملتيميتر والـ PLC. لو <code>4</code> أو <code>20 mA</code> مش مظبوطين، اعمل trim من <code>Calibrate 4mA</code> و<code>Calibrate 20mA</code>.',tol:'السماحية (% من المدى)',thFlow:'الفلو',thMaR:'mA مقاس',thPlcR:'قراية الـ PLC',thRes:'النتيجة',pass:'ناجح',fail:'راسب',
+nowT:'مقارنة والجهاز شغال',nowP:'اكتب الأرقام في نفس اللحظة والفلو ثابت. الأداة بتقولك الغلط في الجهاز ولا في الـ PLC.',nQ:'شاشة الجهاز',nMa:'تيار الـ loop (mA)',nPlc:'قراية الـ PLC',
+n_open:'{m} mA: الـ loop مفتوح أو مفيش كهربا. راجع الأطراف 0 و 1.',n_errLow:'{m} mA: الجهاز في عطل، أو حد فاتح Program. بص على سطر الخطأ على الشاشة.',n_errHigh:'{m} mA: الجهاز في عطل و Error Handling = High، أو الفلو عدّى Full Value.',
+n_outOk:'خارج الجهاز مظبوط (فرق {e}%).',n_out:'الشاشة والتيار مش متوافقين (فرق {e}%). ',n_full:'التيار ده معناه إن Full Value في الجهاز حوالي {f}. راجعه من Program Review.',n_outC:'راجع Base و Full و Measurement في الجهاز.',
+n_plcOk:'الـ PLC بيقرا التيار صح (فرق {e}%).',n_plc:'الـ PLC بيحوّل التيار غلط (فرق {e}%). ',n_plcF:'شكل الـ MAX عنده {f} بدل {g}.',n_plcC:'راجع MIN و MAX ونوع القناة.',n_allOk:'الشاشة والـ PLC متوافقين (فرق {e}%).',n_all:'الشاشة والـ PLC مختلفين (فرق {e}%). قيس التيار علشان نعرف الغلط فين.',
+sclT:'كود SCL للـ S7',sclP:'القناة: <code>Current 4-wire · 4..20 mA</code>، علشان خارج الـ AT600 بيغذّي نفسه. الكود بيعلن العطل تحت <code>3.7 mA</code> وفوق <code>21 mA</code>.',sclCopy:'نسخ الكود',
+mbT:'Modbus RTU (اختياري في الجهاز)',mbL:'<li>الأطراف 5 / 6 / 7. الإعداد الافتراضي: <code>115200</code>، <code>8/none</code>، stop <code>1</code>، عنوان <code>1</code>. راجعه على الشاشة.</li><li>القراية بـ <code>FC03</code> أو <code>FC04</code>، والكتابة بـ <code>FC16</code>. سيب <code>15 ms</code> بين كل طلب والتاني.</li><li>كل قيمة <code>REAL</code> على 2 register. لو الرقم طلع غريب جرّب تعكس ترتيب الـ words، أو تزحزح العنوان 1.</li>',thReg:'العنوان',
+s6:'مراجعة الإشارة',s6p:'من شاشة القراية علّم نوع القراية ودوس <code>√</code>، واختار <code>Diagnostics</code>. الحدود من صفحة 75 في المانوال.',
+d_ok:'{n} = {v}: سليم.',d_sq_warn:'{n} = {v}: بين 400 و 1200، مقبول بس محتاج تحسين.',d_sq_bad:'{n} = {v}: ضعيف (أقل من 400). couplant أكتر، نضّف السطح، راجع المسافة.',d_ad_bad:'{n} = {v}: المفروض 19–29. راجع الـ couplant، وهل فيه هوا أو رواسب في المية.',d_snr_bad:'{n} = {v}: المفروض 4 أو أكتر. راجع الكابل والأرضي، وابعد عن كابلات الدرايفات.',d_gain_bad:'{n} = {v}: المفروض 9–85. راجع تثبيت الحساس والـ couplant والكابل.',
+ssOk:'سرعة الصوت {v} m/s قريبة من المحسوب {c}. المقاس والمسافة منطقيين.',ssW:'سرعة الصوت {v} m/s والمحسوب {c} (فرق {d}%). راجع الحرارة والملوحة، وبعدهم OD والسُمك والمسافة.',ssB:'سرعة الصوت {v} m/s بعيدة عن المحسوب {c} (فرق {d}%). غالبًا OD أو السُمك أو رقم الحساس أو المسافة غلط.',
+s7:'الأعطال وحلولها',
+trRows:'<tr><td><b>E1</b> Low signal</td><td>couplant قليل، كابل أو حساس تالف، الماسورة فاضية، أو Signal Low Limit غلط</td><td>اتأكد إن الماسورة مليانة، جدّد الـ couplant، راجع الكابلات، وبعدها الحد في <code>Advanced → Error Limits</code>.</td></tr><tr><td><b>E2</b> Sound speed</td><td>بيانات الماسورة أو السائل غلط، أو الحساسات مش في مكانها</td><td>راجع OD والسُمك والخامة والسائل والحرارة، وركّب على المسافة بالظبط.</td></tr><tr><td><b>E3</b> Velocity range</td><td>الفلو برّه الحدود، أو اضطراب قوي</td><td>راجع الفلو الحقيقي، وبعده <code>Velocity Low/High Limit</code>، ومكان التركيب.</td></tr><tr><td><b>E4</b> Signal quality</td><td>تشويش كهربي، أو الحساسات مكانها وحش</td><td>ابعد عن كابلات القوى، راجع الأرضي، وانقل الحساسات لو لزم.</td></tr><tr><td><b>E5</b> Amplitude</td><td>هوا أو رواسب في المية، أو couplant وحش</td><td>هات هوا الخط، وجدّد الـ couplant، وركّب على جنب الماسورة.</td></tr><tr><td><b>E6</b> Cycle skip</td><td>فلو مضطرب، أو الحساسات مش على خط واحد</td><td>راجع استقامة الحساسات، و 10D قبل و 5D بعد.</td></tr><tr><td>الـ PLC ثابت على 3.6 mA</td><td>حد فاتح Program، أو عطل و Error Handling = Low</td><td>اخرج بـ <code>x</code> لحد شاشة القراية، وبص على سطر الخطأ.</td></tr><tr><td>الـ PLC بيقرا رقم غير الشاشة</td><td>MAX في الـ PLC غير Full Value، أو الوحدة مختلفة</td><td>استخدم المقارنة في خطوة 5.</td></tr><tr><td>مفيش تيار خالص</td><td>القناة على 2-wire، أو 24 V من بره على الـ loop</td><td>خلّي القناة 4-wire، وشيل أي مصدر من على الأطراف 0 و 1.</td></tr><tr><td>الفلو بالسالب</td><td>كابل UP و DN متبدلين</td><td>الأبيض UP ناحية دخول المية، والأصفر DN.</td></tr><tr><td>اللمبتين مطفيين</td><td>Program مفتوح، أو مفيش كهربا</td><td>اخرج من البرمجة، أو قيس الكهربا.</td></tr>',
+totT:'العدّاد والقفل',tot:'<li><b>تشغيل وإيقاف العدّاد:</b> من شاشة العدّاد علّم علامة السهم أو الشرطتين ودوس <code>√</code>.</li><li><b>تصفير:</b> علّم علامة السهم الدايري ودوس <code>√</code>. ده بيصفّر الـ batch. الـ inventory من <code>Advanced → Reset Inventory</code>.</li><li><b>الكيبورد مقفول:</b> دوس <code>x</code> وبعدها <code>√</code> وبعدها <code>x</code>.</li><li><b>أرقام الجهاز والحساس:</b> <code>Advanced → Inventory</code>.</li>',
+s8:'الملخص',srcP:'المصدر: <a href="https://rshydro.co.uk/files/AquaTrans-AT600-Manual.pdf" target="_blank" rel="noopener">AquaTrans AT600 User\'s manual, BH001C11 Rev. F</a>. اقتراح Full Value وسرعة الصوت وحدود المقارنة بتاعتها وكود الـ SCL من TrueLoop، مش من المانوال.'
+},en:{
+short:'AT600',title:'AquaTrans AT600 Flowmeter Setup',
+intro:'For the <code>Panametrics AquaTrans AT600</code> clamp-on flowmeter. Enter the pipe and range to get the menus in order, <code>4–20 mA</code> scaling for the PLC, a loop check, signal diagnostics and faults. For a <code>TUF</code> meter use <a href="../flowmeter/">the other tool</a>.',
+rvT:'Meter already running? Read its settings without stopping it',
+rvP:'Use <code>Program Review</code>: view only, no password. <code>Program</code> stops the measurement and holds the output at <code>3.6 mA</code>.',
+rvL:'<li>On the reading screen highlight the lock, press <code>√</code> and choose <code>Program Review</code>.</li><li>Press <code>►</code> to <code>Inputs/Outputs</code> and open <code>Analog Output A</code>.</li><li>Note <code>Measurement</code>, <code>Base Value</code>, <code>Full Value</code> with its unit, and <code>Error Handling</code>, then enter them in step 2.</li>',
+p1:'Pipe',p2:'Outputs',p3:'Menus',p4:'Mounting',p5:'PLC',p6:'Signal',
+s1:'Pipe, fluid and transducers',site:'Site / tag',mat:'Material',mat_cs:'Carbon steel',mat_ss:'Stainless steel',mat_di:'Ductile iron',mat_ci:'Cast iron',mat_hdpe:'HDPE / PE100',mat_ppr:'PP-R',mat_pvc:'PVC / uPVC',mat_grp:'GRP / FRP',mat_cu:'Copper',
+circ:'Circumference by tape (cm)',od:'Outer diameter OD (mm)',wall:'Wall thickness (mm)',lining:'Lining',lin0:'None',lint:'Lining thickness (mm)',
+fluid:'Fluid',fl_fresh:'Fresh water',fl_sea:'Seawater / brine',fl_other:'Other fluid',temp:'Fluid temperature (°C)',sal:'Salinity (g/L)',xfam:'Transducer type',xoth:'Other',freq:'Transducer frequency',fauto:'By pipe size',
+idTxt:'Inner diameter',perMs:'1 m/s =',velPeak:'Velocity at peak flow',sosTxt:'Calculated sound speed',
+size:'The circumference gives {m} mm; nearest standard size {od} mm{lbl}.',sizeFar:' {d}% off: measure again on a clean part of the pipe.',noWall:'No wall table for this material. Enter it from the pipe marking or a thickness gauge.',
+grpW:'The manual says to consult Panametrics for composite pipe. Get the wall sound speed from the pipe maker.',linW:'The manual says to consult Panametrics for lined pipe.',
+small:'Below DN50 you need the CF-ES fixture and a 4 MHz transducer (CF-LP or UTXDR). Mounting is in Panametrics document 916-082.',
+velHi:'{v} m/s is above the meter range (12 m/s). Check the size or the flow.',velLo:'Only {v} m/s at peak flow. The ±1% accuracy applies above 0.3 m/s.',tempR:'The sound speed formula holds for 0–35 °C and 0–45 g/L. Outside that the value is approximate.',badPipe:'Wall and lining are larger than the diameter. Check the numbers.',
+s2:'Outputs',units:'Flow unit',peak:'Expected peak flow',digT:'Digital Output B (or C)',doFn:'Function',do_off:'Not used',do_pulse:'Totaliser pulses',do_freq:'Frequency',do_alarm:'Alarm',
+pv:'Each pulse = (litres)',pt:'Pulse time (ms)',at_fault:'Meter fault (Fault)',at_low:'Low flow (Low)',at_high:'High flow (High)',as_fs:'Fail safe (closed when healthy)',as_no:'Normal (open when healthy)',
+fullAuto:'Suggested Full Value {f} {u}: peak flow + 20%, rounded up. If the meter is already set, enter the value on its screen.',fullLow:'Peak flow {p} is above the Full Value. The output will saturate.',fullBad:'Full Value must be larger than Base Value.',needFull:'Enter the Full Value from the meter, or the peak flow to get a suggestion.',
+ehHold:'Hold keeps the last good reading, so the PLC will not see a fault. Low or High is clearer.',velFull:'Velocity at Full Value = {v} m/s.',
+puOk:'At peak flow: {n} pulses/s; this pulse time allows {m}.',puBad:'At peak flow you need {n} pulses/s but this pulse time allows {m}. Use more volume per pulse or a shorter pulse.',puAdv:'Starting point from the manual: {l} litres per pulse, {ms} ms. Make sure the counter can read it.',needPeak:'Enter the peak flow to check the pulses.',
+doNote:'The digital output is passive: it needs an external DC supply, up to 100 VDC and 1 A / 1 W. Drive a PLC input or a small relay, not a contactor.',needAv:'Enter the Alarm Value.',
+s3:'Menus in order',progWarn:'Entering Program stops the measurement and holds the output at 3.6 mA. Tell the control room and put the loop in manual first.',
+enter:'<li>Highlight the lock on the reading screen, press <code>√</code> → <code>Program</code> → <code>√</code>.</li><li>Default password <code>1111</code>, then <code>√</code>.</li><li><code>◄ ►</code> pick the digit or menu, <code>▲ ▼</code> change it, <code>√</code> saves, <code>x</code> goes back.</li>',
+needPipe:'Enter the pipe data.',gUnits:'User Preference → Units Setting',gMount:'Sensor Setup',gPipe:'Sensor Setup → Pipe',gXdr:'Sensor Setup → Transducer → STD',gFluid:'Sensor Setup',gAo:'Inputs/Outputs → Analog Output A',gDo:'Inputs/Outputs → Digital Output B',gEnd:'Exit',
+r_unit:'Flow unit on the display and for Base and Full.',r_metric:'So dimensions are in mm.',r_zc:'Any lower velocity reads zero. This is the value in the manual\'s example.',r_mt:'Transducers outside the pipe.',r_od:'Outer diameter.',r_wall:'The inner diameter follows by itself: {id} mm before lining.',r_mat:'From the meter list.',r_matO:'Not in the list. Then enter Pipe SOS.',r_psos:'Wall sound speed, from the pipe maker.',ask:'From maker',r_lin:'Lining and its thickness.',r_linN:'No lining.',
+r_x:'{n}. Match the number to the transducer label.',r_xo:'Number from the transducer label or Table 5 in the manual.',lbl:'From label',r_trav:'From the mounting table in step 4.',r_fw:'Fresh water: the meter works it out from temperature.',r_fo:'Choose Other, then Tracking Window = No, and enter Fluid SOS.',r_fsos:'Calculated for {s} g/L at {t} °C. This is a formula, not from the manual.',r_ft:'Other, then Tracking Window = Yes, and enter the minimum and maximum sound speed of the fluid.',r_temp:'Used for the sound speed.',r_spc:'Press √ and read it; do not edit it. Enter it in step 4.',readIt:'Read it',
+r_meas:'Volumetric flow.',r_b:'Flow at 4 mA.',r_f:'Flow at 20 mA. Must equal MAX in the PLC.',r_eh:'Output during a fault: {v}.',eh_Low:'3.6 mA or below',eh_High:'21.6 mA or above',eh_Hold:'last good reading',
+r_pm:'Forward totaliser.',r_pv:'Volume per pulse. Enter it in the totaliser unit shown on the screen.',r_pt:'Pulse width = half the period.',r_pe:'Pulses stop during a fault.',r_fb:'Flow at 0 Hz.',r_ff:'Flow at full frequency.',r_fq:'Maximum frequency. Check that the PLC high-speed input can read it.',r_fe:'0 Hz during a fault.',r_as:'Fail safe also opens on power failure.',r_at:'What trips the alarm.',r_av:'Alarm threshold.',r_x3:'Repeat until the reading screen. The green LED returns and the measurement and output resume.',
+s4:'Mounting the transducers',thTrav:'Traverses',thFix:'Fixtures',thSpc:'Allowed spacing',trav:'Method used',spc:'Transducer Spacing from the meter (mm)',
+fx:'{n} traverse(s)',rec:'preferred',opp:'opposite sides',same:'same side',fxNone:'Table 2 has no arrangement for DN{d} at {f} MHz. Try {a} MHz.',
+sp_out:'{s} mm is outside the range of this arrangement ({a}). Check OD, wall, transducer number and traverses.',sp_one:'Both transducers in one fixture: the first at zero, the second at {s} mm.',sp_usl1:'Two fixtures in line on the same side: upstream at USL1 in the first, downstream at {s} mm in the second. The two bars must touch.',sp_lsl1:'Two fixtures in line on the same side: upstream at LSL1 (zero) in the first, downstream at {s} mm in the second. The two bars must touch.',sp_opp:'One fixture on each side, facing each other: upstream at zero, downstream at {s} mm.',sp_oppFar:'One fixture on each side, offset along the pipe: upstream at zero, downstream {s} mm from it by band tape.',
+mount:'<li><b>Location:</b> 10D straight before the transducers and 5D after, away from bends, valves and pumps.</li><li><b>Side:</b> 3 or 9 o\'clock on horizontal pipes. Gas collects on top and sediment at the bottom. On vertical pipes the flow must go up.</li><li><b>Surface:</b> remove paint and coating down to the wall; couplant on both transducer faces.</li><li><b>Cables:</b> white jacket <code>UP</code>, yellow <code>DN</code>. Discharge static before connecting.</li>',
+s5:'Wiring and PLC',thTerm:'Terminal',thSig:'Signal',
+terms:'<tr><td class="v">0 / 1</td><td>Analog A + / − (<code>4–20 mA</code> and HART)</td></tr><tr><td class="v">8 / 9</td><td>Digital B + / −</td></tr><tr><td class="v">A / B</td><td>Digital C + / −</td></tr><tr><td class="v">D / E</td><td>Gate input: contact to start and stop the totaliser</td></tr><tr><td class="v">5 / 6 / 7</td><td>Customer Modbus + / − / ground</td></tr><tr><td class="v">2 / 3 / 4</td><td>Service Modbus + / − / ground</td></tr><tr><td class="v">L1(+) / L2(−)</td><td>Power: <code>85–264 VAC</code> or <code>12–28 VDC</code>. Read the label inside the enclosure first.</td></tr>',
+lcT:'Loop check',lcP:'In <code>Analog Output A → Calibrate → Percentage of Scale</code> send each percentage and enter the multimeter and PLC readings. If <code>4</code> or <code>20 mA</code> is off, trim it with <code>Calibrate 4mA</code> and <code>Calibrate 20mA</code>.',tol:'Tolerance (% of span)',thFlow:'Flow',thMaR:'Measured mA',thPlcR:'PLC reading',thRes:'Result',pass:'Pass',fail:'Fail',
+nowT:'Compare while running',nowP:'Enter the values at the same moment with steady flow. The tool tells you whether the meter or the PLC is wrong.',nQ:'Meter display',nMa:'Loop current (mA)',nPlc:'PLC reading',
+n_open:'{m} mA: open loop or no power. Check terminals 0 and 1.',n_errLow:'{m} mA: the meter is in error, or someone has Program open. Look at the error line on the display.',n_errHigh:'{m} mA: the meter is in error with Error Handling = High, or flow is above Full Value.',
+n_outOk:'Meter output is right ({e}% off).',n_out:'Display and current do not agree ({e}% off). ',n_full:'This current means the Full Value in the meter is about {f}. Check it in Program Review.',n_outC:'Check Base, Full and Measurement in the meter.',
+n_plcOk:'The PLC reads the current correctly ({e}% off).',n_plc:'The PLC scales the current wrongly ({e}% off). ',n_plcF:'Its MAX looks like {f} instead of {g}.',n_plcC:'Check MIN, MAX and the channel type.',n_allOk:'Display and PLC agree ({e}% off).',n_all:'Display and PLC differ ({e}% off). Measure the current to find which one is wrong.',
+sclT:'SCL code for S7',sclP:'Channel: <code>Current 4-wire · 4..20 mA</code>, because the AT600 output powers itself. The code flags a fault below <code>3.7 mA</code> and above <code>21 mA</code>.',sclCopy:'Copy code',
+mbT:'Modbus RTU (optional on the meter)',mbL:'<li>Terminals 5 / 6 / 7. Defaults: <code>115200</code>, <code>8/none</code>, stop <code>1</code>, address <code>1</code>. Confirm on the screen.</li><li>Read with <code>FC03</code> or <code>FC04</code>, write with <code>FC16</code>. Leave <code>15 ms</code> between requests.</li><li>Each value is a <code>REAL</code> over 2 registers. If the number looks wrong, try swapping the word order or shifting the address by 1.</li>',thReg:'Address',
+s6:'Signal check',s6p:'On the reading screen highlight the measurement type, press <code>√</code> and choose <code>Diagnostics</code>. Limits are from page 75 of the manual.',
+d_ok:'{n} = {v}: good.',d_sq_warn:'{n} = {v}: between 400 and 1200, usable but improve it.',d_sq_bad:'{n} = {v}: bad (below 400). More couplant, clean surface, check the spacing.',d_ad_bad:'{n} = {v}: should be 19–29. Check couplant, and air or solids in the water.',d_snr_bad:'{n} = {v}: should be 4 or more. Check cable and earth, and keep away from drive cables.',d_gain_bad:'{n} = {v}: should be 9–85. Check transducer seating, couplant and cable.',
+ssOk:'Sound speed {v} m/s is close to the calculated {c}. Size and spacing make sense.',ssW:'Sound speed {v} m/s against a calculated {c} ({d}% off). Check temperature and salinity, then OD, wall and spacing.',ssB:'Sound speed {v} m/s is far from the calculated {c} ({d}% off). OD, wall, transducer number or spacing is probably wrong.',
+s7:'Faults and fixes',
+trRows:'<tr><td><b>E1</b> Low signal</td><td>Too little couplant, bad cable or transducer, empty pipe, or wrong Signal Low Limit</td><td>Make sure the pipe is full, renew couplant, check cables, then the limit in <code>Advanced → Error Limits</code>.</td></tr><tr><td><b>E2</b> Sound speed</td><td>Wrong pipe or fluid data, or transducers out of place</td><td>Check OD, wall, material, fluid and temperature; mount at the exact spacing.</td></tr><tr><td><b>E3</b> Velocity range</td><td>Flow outside the limits, or strong turbulence</td><td>Check the real flow, then <code>Velocity Low/High Limit</code> and the location.</td></tr><tr><td><b>E4</b> Signal quality</td><td>Electrical noise, or a poor transducer location</td><td>Keep away from power cables, check earth, relocate if needed.</td></tr><tr><td><b>E5</b> Amplitude</td><td>Air or solids in the water, or poor couplant</td><td>Vent the line, renew couplant, mount on the side of the pipe.</td></tr><tr><td><b>E6</b> Cycle skip</td><td>Disturbed flow, or misaligned transducers</td><td>Check alignment, and 10D before and 5D after.</td></tr><tr><td>PLC stuck at 3.6 mA</td><td>Program is open, or an error with Error Handling = Low</td><td>Press <code>x</code> back to the reading screen and read the error line.</td></tr><tr><td>PLC differs from the display</td><td>PLC MAX is not the Full Value, or units differ</td><td>Use the comparison in step 5.</td></tr><tr><td>No current at all</td><td>Channel set to 2-wire, or external 24 V on the loop</td><td>Set the channel to 4-wire and remove any supply from terminals 0 and 1.</td></tr><tr><td>Negative flow</td><td>UP and DN cables swapped</td><td>White UP on the inlet side, yellow DN.</td></tr><tr><td>Both LEDs off</td><td>Program is open, or no power</td><td>Leave programming, or measure the supply.</td></tr>',
+totT:'Totaliser and keypad lock',tot:'<li><b>Start and stop:</b> on the totaliser screen highlight the arrow or two-bar icon and press <code>√</code>.</li><li><b>Reset:</b> highlight the circular arrow and press <code>√</code>. This resets the batch total. Inventory totals are in <code>Advanced → Reset Inventory</code>.</li><li><b>Keypad locked:</b> press <code>x</code>, then <code>√</code>, then <code>x</code>.</li><li><b>Serial numbers:</b> <code>Advanced → Inventory</code>.</li>',
+s8:'Summary',srcP:'Source: <a href="https://rshydro.co.uk/files/AquaTrans-AT600-Manual.pdf" target="_blank" rel="noopener">AquaTrans AT600 User\'s manual, BH001C11 Rev. F</a>. The Full Value suggestion, the sound speed with its limits, and the SCL code are from TrueLoop, not the manual.'
+}};
+
+var F=['site','mat','circ','sch','pn','sdr','od','wall','lin','lint','fluid','temp','sal','xfam','freq','units','peak','base','full','eh','dofn','pv','pt','ff','at','av','as','spc','tol','nq','nma','nplc','squ','sqd','adu','add','snu','snd','gau','gad','ss'];
+var P=[0,1,2,3,4];P.forEach(function(i){F.push('m'+i,'k'+i);});
+var $=TL.$,num=TL.num,E=AT600,t=function(k,v){return TL.t(k,v);},st=TL.store('tl_at600_v1',F),x={od:false,wall:false,full:false,trav:''};
+var UL={m3h:'m³/h',ls:'L/s',lmin:'L/min'},MAT={cs:'CARBON STEEL',ss:'SS STEEL',di:'DUCT IRON',ci:'CAST IRON',hdpe:'Plastic: POLYE PLSTC',ppr:'Plastic: POLYP PLSTC',pvc:'Plastic: PVC PLSTC',cu:'Cu',grp:'Other'};
+var MB=[[8706,'2202','Volumetric'],[8704,'2200','Velocity'],[8776,'2248','Inventory fwd totals'],[8768,'2240','Batch fwd totals'],[8896,'22C0','Sound speed'],[8838,'2286','Up signal quality'],[8840,'2288','Dn signal quality'],[3080,'C08','Analog out base value'],[3082,'C0A','Analog out full value'],[3584,'E00','Analog out measurement value']];
+function n(v,d){return String(+(+v).toFixed(d==null?2:d));}
+function rng(r){return r.max===Infinity?'> '+r.min+' mm':r.min+' – '+r.max+' mm';}
+$('lcRows').innerHTML=P.map(function(i){return '<tr><td class="v">'+i*25+'</td><td class="v" id="q'+i+'"></td><td class="v">'+(4+4*i)+'</td><td class="v">'+E.toRaw(4+4*i)+'</td><td><input id="m'+i+'" type="number" step="0.001" inputmode="decimal" aria-label="mA '+i*25+'%"></td><td><input id="k'+i+'" type="number" step="0.1" inputmode="decimal" aria-label="PLC '+i*25+'%"></td><td id="v'+i+'"></td></tr>';}).join('');
+$('mbRows').innerHTML=MB.map(function(r){return '<tr><td class="v">'+r[0]+'</td><td class="v">'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join('');
+
+function render(){
+  var mat=$('mat').value,u=$('units').value,ul=UL[u],peak=num('peak');
+  $('schL').hidden=!(mat==='cs'||mat==='ss');$('pnL').hidden=mat!=='hdpe';$('sdrL').hidden=mat!=='ppr';
+  $('lintL').hidden=!$('lin').value;$('salL').hidden=$('fluid').value!=='sea';
+  /* 1 pipe */
+  var sz=TL.pipe.sizeFromCirc(mat,num('circ'),{sch:$('sch').value,pn:parseFloat($('pn').value),sdr:parseFloat($('sdr').value)}),sm=[];
+  if(sz){if(!x.od)$('od').value=sz.od;if(!x.wall)$('wall').value=sz.wall!=null?sz.wall:'';
+    var far=sz.diffPct>3;sm.push([far?'warn':'ok',t('size',{m:sz.measured,od:sz.od,lbl:sz.label?' ('+sz.label+')':''})+(far?t('sizeFar',{d:sz.diffPct.toFixed(1)}):'')]);
+    if(sz.wall==null&&!x.wall)sm.push(['warn',t('noWall')]);}
+  TL.msg($('sizeMsg'),sm);
+  var od=num('od'),wall=num('wall'),lt=$('lin').value?(num('lint')||0):0,ok=od>0&&wall>0&&od>2*(wall+lt),id0=ok?od-2*wall:0,id=id0-2*lt;
+  var T=num('temp'),fl=$('fluid').value,S=fl==='sea'?(num('sal')||0):0,sos=fl!=='other'&&T!=null?E.sos(T,S):null;
+  var d=od>0?E.dn(od):null,fz=$('freq').value?parseFloat($('freq').value):(d?E.autoFreq(d):null),small=d&&d<50;
+  var pm=[],vp=ok&&peak>0?E.velocity(peak,u,id):null;
+  if(od>0&&wall>0&&!ok)pm.push(['bad',t('badPipe')]);
+  if(mat==='grp')pm.push(['warn',t('grpW')]);if($('lin').value)pm.push(['warn',t('linW')]);if(small)pm.push(['warn',t('small')]);
+  if(vp>12)pm.push(['bad',t('velHi',{v:n(vp)})]);else if(vp&&vp<.3)pm.push(['warn',t('velLo',{v:n(vp)})]);
+  if(sos&&(T<0||T>35||S>45))pm.push(['warn',t('tempR')]);
+  TL.msg($('pipeMsg'),pm);
+  var kv=function(a,b){return '<span>'+TL.esc(a)+' <b>'+TL.esc(b)+'</b></span>';};
+  $('pipeInfo').innerHTML=(ok?kv(t('idTxt'),n(id,1)+' mm')+kv('DN',d)+kv(t('perMs'),n(E.flowAt(1,u,id),1)+' '+ul)+(vp?kv(t('velPeak'),n(vp)+' m/s'):''):'')+(sos?kv(t('sosTxt'),n(sos,0)+' m/s'):'');
+  TL.prog(1,ok?(TL.worst(sm.concat(pm))||'ok'):(TL.worst(pm)==='bad'?'bad':''));
+
+  /* 2 outputs */
+  if(!x.full)$('full').value=peak>0?E.nice(peak*1.2):'';
+  var b=num('base')||0,f=num('full'),sp=f!=null&&f>b,om=[],eh=$('eh').value,fn=$('dofn').value;
+  ['pv','pt'].forEach(function(k){$(k+'L').hidden=fn!=='pulse';});$('ffL').hidden=fn!=='freq';['at','as'].forEach(function(k){$(k+'L').hidden=fn!=='alarm';});$('avL').hidden=fn!=='alarm'||$('at').value==='Fault';
+  if(f==null)om.push(['warn',t('needFull')]);else if(!sp)om.push(['bad',t('fullBad')]);
+  else{if(!x.full)om.push(['ok',t('fullAuto',{f:n(f),u:ul})]);if(peak>f)om.push(['bad',t('fullLow',{p:n(peak)+' '+ul})]);
+    if(ok){var vf=E.velocity(f,u,id);om.push([vf>12?'bad':'ok',t('velFull',{v:n(vf)})]);}}
+  if(eh==='Hold')om.push(['warn',t('ehHold')]);
+  var pv=num('pv'),pt=num('pt'),av=num('av');
+  if(fn==='pulse'){if(peak>0&&pv>0&&pt>0){var pu=E.pulse(peak,u,pv,pt),ad=E.pulseAdvice(peak,u);om.push([pu.ok?'ok':'bad',t(pu.ok?'puOk':'puBad',{n:n(pu.hz),m:n(pu.max)})]);if(!pu.ok)om.push(['warn',t('puAdv',{l:n(ad.litres),ms:ad.ms})]);}else om.push(['warn',t('needPeak')]);}
+  if(fn==='alarm'&&$('at').value!=='Fault'&&av==null)om.push(['warn',t('needAv')]);
+  if(fn!=='off')om.push(['warn',t('doNote')]);
+  TL.msg($('outMsg'),om);TL.prog(2,sp?(TL.worst(om)==='bad'?'bad':'ok'):(f!=null?'bad':''));
+
+  /* 4 mounting (before the menus: it gives the traverses) */
+  var fx=ok&&!small?E.fixtures(d,fz):[],tr=$('trav');
+  if(!fx.some(function(r){return r.trav+'|'+r.fix===x.trav;}))x.trav=fx.length?fx[0].trav+'|'+fx[0].fix:'';
+  tr.innerHTML=fx.map(function(r){var v=r.trav+'|'+r.fix;return '<option value="'+v+'"'+(v===x.trav?' selected':'')+'>'+TL.esc(t('fx',{n:r.trav})+' · '+r.fix+' fixture')+'</option>';}).join('');
+  var row=fx.filter(function(r){return r.trav+'|'+r.fix===x.trav;})[0],spc=num('spc'),pos=row&&spc!=null?E.spacing(row,spc):null,xm=[];
+  $('fixRows').innerHTML=fx.length?fx.map(function(r,i){return '<tr'+(i?'':' class="key"')+'><td>'+TL.esc(r.trav+(i?'':' · '+t('rec')))+'</td><td>'+TL.esc(r.fix+' · '+t(r.trav===1?'opp':'same'))+'</td><td class="v">'+TL.esc(rng(r))+'</td></tr>';}).join(''):'<tr><td colspan="3" class="muted">'+TL.esc(!ok?t('needPipe'):small?t('small'):t('fxNone',{d:d,f:fz,a:E.autoFreq(d)}))+'</td></tr>';
+  if(pos)xm.push([pos==='out'?'bad':'ok',t('sp_'+pos,{s:n(spc,1),a:rng(row)})]);
+  TL.msg($('spcMsg'),xm);TL.prog(4,pos?(pos==='out'?'bad':'ok'):'');
+
+  /* 3 menus */
+  var R=[];
+  if(ok){
+    var xd=small?null:E.xdr($('xfam').value,fz);
+    R.push(['§',t('gUnits')],['Act Volumetric','Metric → '+ul,t('r_unit')],['Dimension','Metric → mm',t('r_metric')],
+      ['§',t('gMount')],['Meter Setup → Zero Cutoff','0.05 m/s',t('r_zc')],['Mounting Type','Clamp-on',t('r_mt')],
+      ['§',t('gPipe')],['Pipe OD',n(od)+' mm',t('r_od'),1],['Wall Thickness',n(wall)+' mm',t('r_wall',{id:n(id0,1)}),1],['Pipe Material',MAT[mat],t(mat==='grp'?'r_matO':'r_mat')]);
+    if(mat==='grp')R.push(['Pipe SOS',t('ask'),t('r_psos'),1]);
+    R.push(['Lining',$('lin').value?'Yes → '+$('lin').value+', '+(lt||'?')+' mm':'No',t($('lin').value?'r_lin':'r_linN')],
+      ['§',t('gXdr')],['Transducer number',xd?xd[0]:t('lbl'),xd?t('r_x',{n:xd[1]}):t('r_xo'),1],
+      ['§',t('gFluid')],['Traverses',row?row.trav:'2',t('r_trav')]);
+    if(fl==='fresh')R.push(['Fluid Type','Water',t('r_fw')]);
+    else if(fl==='sea')R.push(['Fluid Type','Other',t('r_fo')],['Fluid SOS',sos?n(sos,0)+' m/s':'?',t('r_fsos',{s:S,t:T==null?'?':T}),1]);
+    else R.push(['Fluid Type','Other',t('r_ft')]);
+    R.push(['Fluid Temperature',(T==null?'?':T)+' °C',t('r_temp')],['Transducer Spacing',spc!=null?n(spc,1)+' mm':t('readIt'),t('r_spc'),1]);
+  }
+  R.push(['§',t('gAo')],['Measurement','Act Volumetric',t('r_meas')],['Base Value',n(b)+' '+ul,t('r_b'),1],['Full Value',(f!=null?n(f):'?')+' '+ul,t('r_f'),1],['Error Handling',eh,t('r_eh',{v:t('eh_'+eh)}),1]);
+  if(fn!=='off')R.push(['§',t('gDo')]);
+  if(fn==='pulse')R.push(['Pulse → Measurement','Fwd Batch',t('r_pm')],['Pulse Value',(pv||'?')+' L',t('r_pv'),1],['Pulse Time',(pt||'?')+' ms',t('r_pt'),1],['Error Handling','Stop',t('r_pe')]);
+  if(fn==='freq')R.push(['Frequency → Measurement','Act Volumetric',t('r_meas')],['Base Value',n(b)+' '+ul,t('r_fb')],['Full Value',(f!=null?n(f):'?')+' '+ul,t('r_ff'),1],['Full Frequency',(num('ff')||'?')+' Hz',t('r_fq'),1],['Error Handling','Low',t('r_fe')]);
+  if(fn==='alarm'){R.push(['Alarm → Alarm State',$('as').value,t('r_as'),1],['Alarm Type',$('at').value,t('r_at'),1]);if($('at').value!=='Fault')R.push(['Measurement','Act Volumetric',t('r_meas')],['Alarm Value',(av!=null?n(av):'?')+' '+ul,t('r_av'),1]);}
+  R.push(['§',t('gEnd')],['x','x  x  x',t('r_x3')]);
+  $('fmRows').innerHTML=(ok?'':'<tr><td colspan="3" class="muted">'+TL.esc(t('needPipe'))+'</td></tr>')+TL.rows(R);TL.prog(3,ok&&sp?'ok':'');
+
+  /* 5 PLC */
+  var tol=num('tol')||.5,lc=[],tb=sp?E.table(b,f):null;
+  P.forEach(function(i){
+    $('q'+i).textContent=tb?n(tb[i].q):'—';var m=num('m'+i),k=num('k'+i),c=$('v'+i),e=[];
+    if(tb&&m!=null)e.push((m-tb[i].ma)/16*100);if(tb&&k!=null)e.push((k-tb[i].q)/(f-b)*100);
+    if(!e.length){c.textContent='';return;}
+    var w=e.reduce(function(a,y){return Math.abs(y)>Math.abs(a)?y:a;}),good=Math.abs(w)<=tol+1e-9;lc.push([good?'ok':'bad','']);
+    c.innerHTML='<span class="tag" style="color:var(--'+(good?'good':'crit')+')">'+TL.esc(t(good?'pass':'fail')+' '+(w>0?'+':'')+n(w))+'%</span>';});
+  var nm=[],q=num('nq'),ma=num('nma'),pl=num('nplc'),nb=function(v){return n(v,1)+' '+ul;},ee=function(v){return (v>0?'+':'')+n(v,1);};
+  if(sp){var o=E.live(q,ma,pl,b,f,Math.max(tol,1));
+    if(o.maState&&o.maState!=='ok')nm.push(['bad',t('n_'+o.maState,{m:ma})]);
+    if(o.eOut!=null)nm.push(o.outOk?['ok',t('n_outOk',{e:ee(o.eOut)})]:['bad',t('n_out',{e:ee(o.eOut)})+(o.full?t('n_full',{f:nb(o.full)}):t('n_outC'))]);
+    if(o.ePlc!=null)nm.push(o.plcOk?['ok',t('n_plcOk',{e:ee(o.ePlc)})]:['bad',t('n_plc',{e:ee(o.ePlc)})+(o.plcFull?t('n_plcF',{f:nb(o.plcFull),g:nb(f)}):t('n_plcC'))]);
+    if(o.eAll!=null)nm.push([o.allOk?'ok':'bad',t(o.allOk?'n_allOk':'n_all',{e:ee(o.eAll)})]);
+  }else if(q!=null||ma!=null||pl!=null)nm.push(['warn',t('needFull')]);
+  TL.msg($('nowMsg'),nm);TL.prog(5,TL.worst(lc.concat(nm)));
+  $('scl').value=sp?scl(b,f,ul):t('needFull');
+
+  /* 6 signal */
+  var sg=[];[['squ','sq','Up signal quality'],['sqd','sq','Dn signal quality'],['adu','ad','Up amp disc'],['add','ad','Dn amp disc'],['snu','snr','SNR up'],['snd','snr','SNR dn'],['gau','gain','Gain up'],['gad','gain','Gain dn']].forEach(function(r){
+    var v=num(r[0]);if(v==null)return;var g=E.diag(r[1],v);sg.push([g,t(g==='ok'?'d_ok':'d_'+r[1]+'_'+g,{n:r[2],v:v})]);});
+  var ss=num('ss');if(ss>0&&sos){var dd=(ss-sos)/sos*100,ad2=Math.abs(dd);sg.push([ad2<=1?'ok':ad2<=3?'warn':'bad',t(ad2<=1?'ssOk':ad2<=3?'ssW':'ssB',{v:ss,c:n(sos,0),d:ee(dd)})]);}
+  TL.msg($('sigMsg'),sg);TL.prog(6,TL.worst(sg));
+
+  $('summary').value=summary(R,sg,nm,lc);
+  $('repLine').textContent=t('repLine',{s:$('site').value||'—',d:new Date().toLocaleDateString(TL.lang==='ar'?'ar-EG':'en-GB')});
+  st.save(x);
+}
+function real(v){var s=String(+(+v).toFixed(4));return s.indexOf('.')<0?s+'.0':s;}
+function scl(b,f,ul){return ['FUNCTION_BLOCK "FB_AT600_Flow"','{ S7_Optimized_Access := \'TRUE\' }','VAR_INPUT','   iRaw : Int;   // %IW, 4-wire 4..20 mA','END_VAR','VAR_OUTPUT','   oFlow : Real;   // '+ul,'   oFault : Bool;   // < 3.7 mA or > 21 mA','END_VAR','VAR_TEMP','   tNorm : Real;','END_VAR','VAR CONSTANT','   cBase : Real := '+real(b)+';   // Base Value','   cFull : Real := '+real(f)+';   // Full Value','END_VAR','BEGIN',
+  '   #oFault := #iRaw < '+E.toRaw(3.7)+' OR #iRaw > '+E.toRaw(21)+';','   IF NOT #oFault THEN','      #tNorm := NORM_X(MIN := 0, VALUE := #iRaw, MAX := 27648);','      #oFlow := SCALE_X(MIN := #cBase, VALUE := #tNorm, MAX := #cFull);','   END_IF;   // on fault the last value is kept: use oFault','END_FUNCTION_BLOCK'].join('\n');}
+function summary(R,sg,nm,lc){
+  var L=['*TrueLoop · AquaTrans AT600* '+$('site').value];
+  R.slice(0,-2).forEach(function(r){if(r[0]==='§')L.push('','*'+r[1]+'*');else L.push(r[0]+' = '+r[1]);});
+  if(lc.length)L.push('','*Loop check* '+lc.filter(function(r){return r[0]==='ok';}).length+'/'+lc.length+' OK');
+  nm.concat(sg).forEach(function(m,i){if(!i)L.push('','*Checks*');L.push((m[0]==='ok'?'✓ ':m[0]==='bad'?'✕ ':'! ')+m[1]);});
+  L.push('',URL_APP);return L.join('\n');
+}
+TL.init({root:'../../',dict:D,title:'title',ver:VER,id:'at600',onLang:render});
+var sv=st.load();if(sv)x=sv;
+F.forEach(function(k){var el=$(k);el.addEventListener('input',function(){
+  if(k==='od'||k==='wall'||k==='full')x[k]=el.value!=='';
+  if(['circ','mat','sch','pn','sdr'].indexOf(k)>-1){x.od=false;x.wall=false;}render();});});
+$('trav').addEventListener('change',function(){x.trav=this.value;render();});
+$('copyBtn').onclick=function(){TL.copy($('summary').value,null,$('summary'));};
+$('sclBtn').onclick=function(){TL.copy($('scl').value,null,$('scl'));};
+$('linkBtn').onclick=function(){TL.copy(URL_APP,TL.t('linkCopied'));};
+$('printBtn').onclick=function(){window.print();};
+$('resetBtn').onclick=function(){var b=this;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=TL.t('resetConfirm');setTimeout(function(){b.dataset.armed='';b.textContent=TL.t('reset');},3000);return;}
+  st.clear();location.reload();};
+$('appLink').textContent=URL_APP;$('verTxt').textContent='v'+VER;
+TL.applyLang();
+})();
+</script>
+</body>
+</html>
